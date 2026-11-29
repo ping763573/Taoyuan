@@ -830,7 +830,61 @@
         display: none;
       }
     }
+  
+    /* ===== 下載功能 ===== */
+    .dl-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .dl-btn {
+      border: 1px solid var(--theme-color, #0f766e);
+      background: #fff;
+      color: var(--theme-color, #0f766e);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .dl-btn:hover { background: var(--theme-color, #0f766e); color: #fff; }
+    .dl-btn.solid { background: var(--theme-color, #0f766e); color: #fff; }
+    .dl-btn.solid:hover { filter: brightness(0.88); }
+    .mini-dl {
+      position: absolute; right: 0.55rem; bottom: 0.45rem;
+      border: none; border-radius: 6px; padding: 0.2rem 0.5rem;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      background: rgba(255,255,255,0.92); color: #0f172a;
+    }
+    .mini-dl:hover { background: #fff; color: var(--card-accent, #0f766e); }
+    .dl-overlay {
+      position: fixed; inset: 0; z-index: 300; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .dl-overlay.open { display: flex; }
+    .dl-panel {
+      background: #fff; border-radius: 18px; padding: 1.5rem 1.75rem;
+      width: min(380px, calc(100% - 2rem)); text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .dl-panel h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .dl-panel p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem; }
+    .dl-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 1rem; }
+    .dl-fill { height: 100%; width: 0; background: #0f766e; transition: width 0.25s ease; }
+    #exportHost { position: fixed; left: -10000px; top: 0; pointer-events: none; }
+    .export-page {
+      width: 1280px; height: 905px; padding: 36px;
+      background: #f6f8fa; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text-main);
+    }
+    .export-page .month-layout { height: 100%; max-width: none; width: 100%; }
+    .export-page .scenic-photo { transition: none; }
+    .export-page .cal-month-big { font-size: 2.2rem; }
+    .export-page .scenic-title-group h2 { font-size: 2rem; }
+    .export-page .scenic-desc { font-size: 0.95rem; }
+    .export-page .day-num { font-size: 1.1rem; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -864,6 +918,9 @@
         <div>
           <h2>2027 桃園十二月實景行旅總覽</h2>
           <p>點擊下方任一月份景點卡片，即可立即查看該月完整日曆與旅遊攻略</p>
+        </div>
+        <div class="dl-actions">
+          <button class="dl-btn solid" onclick="downloadAllPdf()">📄 下載全年 12 個月 PDF</button>
         </div>
       </div>
       <div class="year-grid" id="yearOverviewGrid"></div>
@@ -913,6 +970,13 @@
       <span class="btn-label">下一頁</span> ▶
     </button>
     <div class="nav-divider"></div>
+    <button class="nav-btn" id="dlImgBtn" onclick="downloadMonthImage(currentSlide - 2)" title="下載目前月份圖片">
+      🖼 <span class="btn-label">本月圖片</span>
+    </button>
+    <button class="nav-btn" onclick="downloadAllPdf()" title="下載全年 12 個月 PDF">
+      📄 <span class="btn-label">全年 PDF</span>
+    </button>
+    <div class="nav-divider"></div>
     <button class="nav-btn" onclick="toggleOverview(true)" title="總覽網格 (G)">
       ⊞ <span class="btn-label">總覽</span>
     </button>
@@ -920,6 +984,17 @@
       ⛶ <span class="btn-label">全螢幕</span>
     </button>
   </nav>
+
+  <!-- Download progress -->
+  <div class="dl-overlay" id="dlOverlay">
+    <div class="dl-panel">
+      <h3 id="dlTitle">處理中…</h3>
+      <p id="dlText"></p>
+      <div class="dl-track"><div class="dl-fill" id="dlFill"></div></div>
+      <button class="dl-btn" id="dlCancel" onclick="cancelExport()">取消</button>
+    </div>
+  </div>
+  <div id="exportHost"></div>
 
   <!-- Overview Grid Modal -->
   <div class="overview-modal" id="overviewModal">
@@ -1272,6 +1347,7 @@
             <img src="${m.imageUrl}" alt="${m.spot}" loading="lazy" onerror="this.style.display='none'" />
             <span class="mini-month-badge">2027 / ${String(m.month).padStart(2, "0")}</span>
             <span class="mini-dist-badge">${m.district}</span>
+            <button class="mini-dl" title="下載 ${m.month} 月圖片" onclick="event.stopPropagation(); downloadMonthImage(${idx})">⬇ 圖片</button>
           </div>
           <div class="mini-card-body">
             <div class="mini-month-spot">${m.spot}</div>
@@ -1340,7 +1416,10 @@
               </div>
               <div class="cal-footer-note">
                 <span>🗓️ ${m.note}</span>
-                <span>漫遊桃園・2027 實景月曆</span>
+                <div class="dl-actions">
+                  <button class="dl-btn" onclick="downloadMonthImage(${idx})">🖼 下載本月圖片</button>
+                  <button class="dl-btn solid" onclick="downloadAllPdf()">📄 全年 PDF</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1401,6 +1480,7 @@
 
       const progress = ((currentSlide + 1) / total) * 100;
       document.getElementById("progressBar").style.width = `${progress}%`;
+      document.getElementById("dlImgBtn").disabled = !(currentSlide >= 2 && currentSlide <= 13);
 
       document.querySelectorAll(".overview-item").forEach((item, idx) => {
         item.classList.toggle("current", idx === currentSlide);
@@ -1509,6 +1589,124 @@
         else prevSlide();
       }
     }, { passive: true });
+
+    // ===== 圖片 / PDF 下載 =====
+    let exportBusy = false;
+    let exportCancelled = false;
+    const imgOk = new Map();
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    function showProgress(title, text, pct, cancellable) {
+      document.getElementById("dlOverlay").classList.add("open");
+      document.getElementById("dlTitle").textContent = title;
+      document.getElementById("dlText").textContent = text;
+      document.getElementById("dlFill").style.width = pct + "%";
+      document.getElementById("dlCancel").style.display = cancellable ? "" : "none";
+    }
+    function hideProgress() { document.getElementById("dlOverlay").classList.remove("open"); }
+    function cancelExport() { exportCancelled = true; }
+
+    function tryLoad(img, url) {
+      return new Promise((resolve) => {
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.crossOrigin = "anonymous";
+        img.src = url;
+      });
+    }
+
+    // 先直接載入（需對方允許 CORS），失敗再改走公開影像代理；都失敗則保留漸層底色
+    async function prepareImage(img) {
+      const orig = img.getAttribute("src");
+      if (!orig) return;
+      img.style.display = "";
+      if (imgOk.has(orig)) { img.src = imgOk.get(orig); return; }
+      const proxy = "https://images.weserv.nl/?url=" + encodeURIComponent(orig.replace(/^https?:\/\//, ""));
+      for (const url of [orig, proxy]) {
+        if (await tryLoad(img, url)) { imgOk.set(orig, url); return; }
+      }
+      img.style.display = "none";
+    }
+
+    async function renderMonthCanvas(idx) {
+      if (typeof html2canvas === "undefined") throw new Error("html2canvas 尚未載入，請確認網路連線後重新整理頁面。");
+      const slide = getSlides()[idx + 2];
+      const layout = slide.querySelector(".month-layout").cloneNode(true);
+      layout.querySelectorAll(".dl-actions").forEach((el) => el.remove());
+
+      const stage = document.createElement("div");
+      stage.className = "export-page";
+      stage.style.setProperty("--theme-color", monthsData[idx].themeColor);
+      stage.style.setProperty("--theme-gradient", monthsData[idx].gradient);
+      stage.appendChild(layout);
+      document.getElementById("exportHost").appendChild(stage);
+
+      try {
+        await Promise.all(Array.from(layout.querySelectorAll("img")).map(prepareImage));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        return await html2canvas(stage, {
+          scale: 2, useCORS: true, backgroundColor: "#f6f8fa", logging: false,
+          width: 1280, height: 905
+        });
+      } finally {
+        stage.remove();
+      }
+    }
+
+    function saveBlob(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    async function downloadMonthImage(idx) {
+      if (idx < 0 || idx > 11 || exportBusy) return;
+      exportBusy = true; exportCancelled = false;
+      const m = monthsData[idx];
+      try {
+        showProgress("正在產生圖片", `2027 年 ${m.month} 月・${m.spot}`, 30, false);
+        const canvas = await renderMonthCanvas(idx);
+        showProgress("正在產生圖片", "即將開始下載", 90, false);
+        const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+        saveBlob(blob, `桃園2027月曆_${pad2(m.month)}月_${m.spot}.png`);
+      } catch (err) {
+        console.error(err);
+        alert("圖片產生失敗：" + err.message);
+      } finally {
+        exportBusy = false; hideProgress();
+      }
+    }
+
+    async function downloadAllPdf() {
+      if (exportBusy) return;
+      if (!window.jspdf) { alert("jsPDF 尚未載入，請確認網路連線後重新整理頁面。"); return; }
+      exportBusy = true; exportCancelled = false;
+      try {
+        const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+        for (let i = 0; i < monthsData.length; i++) {
+          if (exportCancelled) return;
+          const m = monthsData[i];
+          showProgress("正在產生全年 PDF", `第 ${i + 1} / 12 頁：${m.month} 月・${m.spot}`, (i / 12) * 100, true);
+          const canvas = await renderMonthCanvas(i);
+          if (exportCancelled) return;
+          if (i > 0) pdf.addPage("a4", "landscape");
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210);
+        }
+        showProgress("正在產生全年 PDF", "整理檔案中…", 98, false);
+        pdf.setProperties({ title: "漫遊桃園・四季行旅 2027 月曆" });
+        pdf.save("桃園2027月曆_全年12個月.pdf");
+      } catch (err) {
+        console.error(err);
+        alert("PDF 產生失敗：" + err.message);
+      } finally {
+        exportBusy = false; hideProgress();
+      }
+    }
 
     // Run Initialization
     initPresentation();
