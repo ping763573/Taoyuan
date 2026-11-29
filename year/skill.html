@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>Gemini Skill 與 Gemini Notebook 實戰手冊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Semantic & Focus */
+      --positive: #248a3d;
+      --positive-container: #e8f5ec;
+      --warning: #bf4800;
+      --warning-container: #fdf0e8;
+      --focus: #006bd6;
+
+      /* Fonts (Non-Latin zh-TW first per design_foundation) */
+      --font-headline: 'Noto Sans TC', 'Inter Tight', sans-serif;
+      --font-body: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-label: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --headline-tracking: -0.015em;
+      --figure-tracking: -0.02em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.32);
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.375rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.375rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+    .container * { min-width: 0; }
+
+    /* Top Navigation Bar (Static, clean Showroom style) */
+    .top-nav {
+      padding-block: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+    .top-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    /* Tonal Bands */
+    .band {
+      padding-block: var(--space-2xl);
+      background: var(--background);
+    }
+    .band.alt {
+      background: var(--surface-container-low);
+    }
+
+    /* Showroom Centered Headline Stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-xl) var(--space-xl);
+    }
+    .headline-stack.hero-stack {
+      padding-block: var(--space-2xl) var(--space-xl);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      letter-spacing: 0;
+      margin-bottom: var(--space-sm);
+    }
+    .headline-stack h1,
+    .headline-stack h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 auto;
+      max-width: 24ch;
+    }
+    .headline-stack h1 { font-size: var(--display-size); }
+    .headline-stack h2 { font-size: var(--headline-size); }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.6;
+      max-width: 56ch;
+      margin: var(--space-md) auto 0;
+    }
+
+    /* Hero Action Row */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    /* Showroom Pills & Links */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+
+    .link-more {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--primary);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      padding-inline: var(--space-sm);
+    }
+    .link-more:hover {
+      text-decoration: underline;
+    }
+
+    /* Showroom Borderless Tiles */
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      border: 0;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .band.alt .tile {
+      background: var(--background);
+    }
+    .tile.interactive {
+      cursor: pointer;
+    }
+    .tile.interactive:hover {
+      box-shadow: var(--tile-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Key Figures Grid */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-2xl);
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-xl) var(--space-lg);
+    }
+    .tile.figure .fig-label {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: var(--space-sm);
+    }
+    .tile.figure .value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: var(--space-sm);
+    }
+    .tile.figure .caption {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      max-width: 30ch;
+      margin: 0 auto;
+    }
+
+    /* Segmented Control */
+    .segmented-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+    }
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.active {
+      background: var(--background);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: var(--tile-shadow-hover);
+    }
+
+    /* Efficiency Comparison Layout */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .step-timeline {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-timeline li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      background: var(--background);
+    }
+    .band:not(.alt) .tile .step-timeline li {
+      background: var(--background);
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-box {
+      width: 100%;
+      min-height: 220px;
+    }
+
+    /* Bento Grids */
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .bento-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .tile-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .tile-meta {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+      display: inline-block;
+    }
+    .tile-body {
+      color: var(--on-surface-variant);
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .chip.neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .chip.positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    /* Interactive 5-Step Workflow */
+    .workflow-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-top: var(--space-xl);
+    }
+    .step-rail {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .rail-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .rail-btn:hover {
+      background: var(--surface-container);
+    }
+    .rail-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .rail-btn.active .rail-idx {
+      background: var(--on-primary);
+      color: var(--primary);
+    }
+    .rail-idx {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rail-label {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+
+    /* Prose & Lists inside Panels */
+    .clean-list {
+      margin: var(--space-md) 0 0;
+      padding-left: var(--space-lg);
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .clean-list strong {
+      color: var(--on-surface);
+    }
+
+    /* Notice Banner inside Tile */
+    .callout-box {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+    }
+    .callout-box.warn {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Skill Builder Studio */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .pill-filter {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .pill-filter:hover {
+      background: var(--surface-container-high);
+    }
+    .pill-filter.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .form-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      line-height: 1.5;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Code / Markdown Output Box */
+    .code-panel {
+      background: var(--tertiary);
+      color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+    }
+    .output-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .status-msg {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--positive);
+      min-height: 1.4em;
+    }
+
+    /* Simulated Chat Box */
+    .chat-sim {
+      margin-top: var(--space-lg);
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .chat-prompt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-size: 0.875rem;
+      margin-bottom: var(--space-md);
+    }
+    .at-token {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.8125rem;
+    }
+
+    /* Role Skill Explorer */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .search-box {
+      min-width: 240px;
+      flex: 0 1 280px;
+    }
+    .skill-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .skill-card {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      cursor: pointer;
+      text-align: left;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .skill-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .skill-card.selected {
+      background: var(--primary-container);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .skill-code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Inline Detail Inspector */
+    .inspector-panel {
+      margin-top: var(--space-xl);
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Notebook Table & Limits */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-md);
+      font-size: 0.9375rem;
+    }
+    .spec-table th {
+      text-align: left;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .spec-table td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .spec-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Studio Showcase & Interactive Flashcard */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-top: var(--space-xl);
+    }
+    .flashcard-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      cursor: pointer;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .flashcard-box:hover {
+      box-shadow: var(--tile-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Checklist Progress */
+    .checklist-panel {
+      margin-top: var(--space-2xl);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      overflow: hidden;
+      margin-block: var(--space-md);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+      width: 0%;
+    }
+    .check-items {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      cursor: pointer;
+      min-height: 52px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .band.alt .check-row {
+      background: var(--surface-container-low);
+    }
+    .check-row:hover {
+      background: var(--surface-container);
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-row.done .check-text {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    /* Container queries for responsive component inner grids */
+    .card-wrapper { container-type: inline-size; }
+    @container (min-width: 520px) {
+      .inner-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-lg);
+      }
+    }
+    @container (max-width: 519px) {
+      .inner-split {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+    }
+
+    /* Footer */
+    .page-footer {
+      padding-block: var(--space-2xl);
+      border-top: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 820px) {
+      .compare-grid,
+      .workflow-shell,
+      .builder-grid,
+      .inspector-panel,
+      .studio-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding-inline: var(--space-md); }
+      .band { padding-block: var(--space-xl); }
+      .headline-stack { padding-block: var(--space-lg); }
+      .tile { padding: var(--space-lg) var(--space-md); }
+      .nav-links { gap: var(--space-xs); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <div class="brand-title">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Gemini 實戰雙引擎指南</span>
+      </div>
+      <nav aria-label="章節導覽">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="#overview">核心總覽</a></li>
+          <li><a class="nav-link" href="#skill-workflow">Skill 建立與排錯</a></li>
+          <li><a class="nav-link" href="#skill-builder">SKILL.md 生成器</a></li>
+          <li><a class="nav-link" href="#skill-library">職能範本庫</a></li>
+          <li><a class="nav-link" href="#notebook-workflow">Notebook 三階段</a></li>
+          <li><a class="nav-link" href="#dual-synergy">實務與檢核</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 1: Overview & Time Comparison -->
+    <section id="overview" class="band">
+      <div class="container">
+        <div class="headline-stack hero-stack">
+          <span class="eyebrow">2026 工作流實戰指南</span>
+          <h1>用 Gemini Skill 與 Notebook 重塑你的日常工作流</h1>
+          <p class="lede">
+            把重複繁瑣的提示詞化為隨叫隨用的「專屬小秘書」，並將散落的會議記錄、簡報與文件沉澱為有憑有據的「AI 研究夥伴」。
+          </p>
+          <div class="hero-actions">
+            <a href="#skill-builder" class="btn-primary">
+              <i data-lucide="sparkles" aria-hidden="true" style="width:18px;height:18px;"></i>
+              <span>建立專屬 Skill</span>
+            </a>
+            <a href="#notebook-workflow" class="link-more">探索 Notebook 三階段工作流 &rsaquo;</a>
+          </div>
+        </div>
+
+        <div class="figures-grid">
+          <div class="tile figure reveal">
+            <div class="fig-label">每週專案進度彙整耗時</div>
+            <div class="value">2 分鐘</div>
+            <p class="caption">輸入 <code>@Status-Update-Generator</code> 自動彙整，相較手動整理 45 分鐘大幅提速。</p>
+          </div>
+          <div class="tile figure reveal">
+            <div class="fig-label">Notebook 單本資料容量</div>
+            <div class="value">2,500 萬字</div>
+            <p class="caption">免費版即支援 100 本筆記本、每本 50 個來源，搭載 Gemini 3.5 精準引文模型。</p>
+          </div>
+          <div class="tile figure reveal">
+            <div class="fig-label">開放標準與架構升級</div>
+            <div class="value">SKILL.md</div>
+            <p class="caption">以純文字 Markdown 標準取代舊版 Gem，支援跨聊天串聯與檔案匯出遷移。</p>
+          </div>
+        </div>
+
+        <!-- Interactive Efficiency Comparison -->
+        <div class="tile reveal">
+          <div class="headline-stack" style="padding-block: 0 var(--space-lg);">
+            <span class="eyebrow">情境實測：每週團隊專案進度報告</span>
+            <h2 style="font-size: var(--headline-size);">同樣一份週報，三種做法的時間落差</h2>
+            <p class="lede">切換下方模式，檢視在「從 5 份會議紀錄與 4 串郵件產出團隊標準週報」任務中，各階段步驟如何簡化。</p>
+          </div>
+
+          <div class="segmented-wrap">
+            <div class="segmented" role="group" aria-label="工作模式切換">
+              <button type="button" class="seg-btn active" id="mode-btn-manual" onclick="setEfficiencyMode('manual')" aria-pressed="true">傳統手動（45 分鐘）</button>
+              <button type="button" class="seg-btn" id="mode-btn-prompt" onclick="setEfficiencyMode('prompt')" aria-pressed="false">一般 AI 提示詞（10 分鐘）</button>
+              <button type="button" class="seg-btn" id="mode-btn-skill" onclick="setEfficiencyMode('skill')" aria-pressed="false">Gemini Skill（2 分鐘）</button>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+                <strong id="eff-title" style="font-size: var(--subhead-size);">傳統手動作業方式</strong>
+                <span id="eff-badge" class="chip neutral">總耗時 45 分鐘</span>
+              </div>
+              <p id="eff-desc" class="tile-body">
+                需自行翻找散落各處的紀錄、手動複製貼上並逐條改寫為團隊標準格式，每次週五都得重複相同勞動。
+              </p>
+              <ul id="eff-steps" class="step-timeline"></ul>
+            </div>
+
+            <div class="tile" style="background: var(--background);">
+              <div style="font-weight:600; font-size:0.9375rem; margin-bottom:var(--space-md); color:var(--on-surface);">
+                單次彙整耗時對比（分鐘）
+              </div>
+              <div class="chart-box">
+                <svg viewBox="0 0 380 200" width="100%" height="200" role="img" aria-label="週報產出時間長條比較圖：傳統手動 45 分鐘、一般提示詞 10 分鐘、Gemini Skill 2 分鐘">
+                  <line x1="20" y1="30" x2="360" y2="30" stroke="var(--outline-variant)" stroke-width="1" />
+                  <line x1="20" y1="85" x2="360" y2="85" stroke="var(--outline-variant)" stroke-width="1" />
+                  <line x1="20" y1="140" x2="360" y2="140" stroke="var(--outline-variant)" stroke-width="1" />
+                  <line x1="20" y1="170" x2="360" y2="170" stroke="var(--outline)" stroke-width="1" />
+
+                  <!-- Manual 45m -->
+                  <g id="svg-bar-manual">
+                    <rect x="48" y="34" width="64" height="136" rx="6" fill="var(--data-2)" />
+                    <text x="80" y="25" text-anchor="middle" fill="var(--on-surface)" font-size="13" font-weight="700">45 分</text>
+                    <text x="80" y="190" text-anchor="middle" fill="var(--on-surface-variant)" font-size="12">傳統手動</text>
+                  </g>
+
+                  <!-- Prompt 10m -->
+                  <g id="svg-bar-prompt">
+                    <rect x="158" y="140" width="64" height="30" rx="6" fill="var(--data-context)" />
+                    <text x="190" y="131" text-anchor="middle" fill="var(--on-surface)" font-size="13" font-weight="700">10 分</text>
+                    <text x="190" y="190" text-anchor="middle" fill="var(--on-surface-variant)" font-size="12">一般提示詞</text>
+                  </g>
+
+                  <!-- Skill 2m -->
+                  <g id="svg-bar-skill">
+                    <rect x="268" y="162" width="64" height="8" rx="4" fill="var(--data-1)" />
+                    <text x="300" y="152" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">2 分</text>
+                    <text x="300" y="190" text-anchor="middle" fill="var(--on-surface)" font-size="12" font-weight="600">Gemini Skill</text>
+                  </g>
+                </svg>
+              </div>
+              <p class="tile-body" style="font-size:0.8125rem; margin-top:var(--space-sm);">
+                註：初次建立 Skill 的時間與撰寫完整提示詞相當，但後續每次重複執行皆可省下 80% 至 95% 的時間。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Gemini Skill Deep-Dive & Workflow -->
+    <section id="skill-workflow" class="band alt">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">模組一：Gemini Skill 核心教學</span>
+          <h2>將重複指令封裝為「專屬小秘書」</h2>
+          <p class="lede">
+            Skill 由原本的 Gem 升級而來，收納於左側選單「自訂 ＞ 技能」。你不必每次重打落落長的角色與格式要求，只要在任何對話輸入 <code>@</code> 或 <code>/</code> 即可喚起。
+          </p>
+        </div>
+
+        <!-- Platforms & Gem Transition -->
+        <div class="bento-3 reveal">
+          <div class="tile">
+            <span class="tile-meta">適用入口 01</span>
+            <h3 class="tile-title">Gemini 網頁版與企業版</h3>
+            <p class="tile-body">
+              於 gemini.google.com 或 Gemini Enterprise 的「技能」頁面建立與管理。對話中輸入 <code>@</code> 或 <code>/</code> 即可在同一次提問內組合多個 Skill，無需切換獨立視窗。
+            </p>
+          </div>
+          <div class="tile">
+            <span class="tile-meta">適用入口 02</span>
+            <h3 class="tile-title">Google Workspace 內嵌助理</h3>
+            <p class="tile-body">
+              先在 Workspace Studio（studio.workspace.google.com）建立 Skill，即可在 Gmail、Docs、Drive、Slides、Sheets 與 Chat 中即時呼叫並附加雲端文件。
+            </p>
+          </div>
+          <div class="tile">
+            <span class="tile-meta">重要遷移須知</span>
+            <h3 class="tile-title">跨平台搬移與 Gem 退場時程</h3>
+            <p class="tile-body">
+              目前 Gemini App 與 Workspace Studio 的 Skill 尚未自動同步，可透過下載與上傳 <code>SKILL.md</code> 檔案遷移。企業版預計於 2027 年 3 月 1 日後全面以 Skill 取代 Gem，原有 Gem 將自動轉為「自訂」下的未啟用草稿。
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive 5-Step Creation & Troubleshooting Flow -->
+        <div class="workflow-shell reveal">
+          <div class="step-rail" role="tablist" aria-label="Skill 建立與操作步驟">
+            <button type="button" class="rail-btn active" id="skill-step-btn-0" onclick="selectSkillStep(0)">
+              <span class="rail-idx">1</span>
+              <span class="rail-label">盤點任務與命名技巧</span>
+            </button>
+            <button type="button" class="rail-btn" id="skill-step-btn-1" onclick="selectSkillStep(1)">
+              <span class="rail-idx">2</span>
+              <span class="rail-label">兩種建立方式與限制</span>
+            </button>
+            <button type="button" class="rail-btn" id="skill-step-btn-2" onclick="selectSkillStep(2)">
+              <span class="rail-idx">3</span>
+              <span class="rail-label">撰寫原則與四要素</span>
+            </button>
+            <button type="button" class="rail-btn" id="skill-step-btn-3" onclick="selectSkillStep(3)">
+              <span class="rail-idx">4</span>
+              <span class="rail-label">呼叫語法與常見排錯</span>
+            </button>
+            <button type="button" class="rail-btn" id="skill-step-btn-4" onclick="selectSkillStep(4)">
+              <span class="rail-idx">5</span>
+              <span class="rail-label">團隊共創與公開發布</span>
+            </button>
+          </div>
+
+          <div class="tile" id="skill-step-panel" style="min-height: 360px;">
+            <div id="skill-step-content"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive SKILL.md Builder & @ Simulator -->
+    <section id="skill-builder" class="band">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">互動工作坊</span>
+          <h2>即時設計並匯出你的 SKILL.md</h2>
+          <p class="lede">
+            套用範本或自行修改下方設定，右側會即時產生符合官方規範的 Markdown 指令檔（可複製至「手動建立」或直接下載 <code>SKILL.md</code>），並模擬 <code>@</code> 呼叫的實際產出。
+          </p>
+        </div>
+
+        <div class="tile reveal">
+          <div style="margin-bottom: var(--space-md);">
+            <span class="field-label" style="display:block; margin-bottom:var(--space-sm);">快速載入實戰範本：</span>
+            <div class="preset-row">
+              <button type="button" class="pill-filter active" id="preset-btn-status" onclick="loadSkillPreset('status', this)">週五進度彙整</button>
+              <button type="button" class="pill-filter" id="preset-btn-slides" onclick="loadSkillPreset('slides', this)">HTML 簡報小秘書</button>
+              <button type="button" class="pill-filter" id="preset-btn-onboard" onclick="loadSkillPreset('onboard', this)">專案新人懶人包</button>
+              <button type="button" class="pill-filter" id="preset-btn-brand" onclick="loadSkillPreset('brand', this)">品牌語氣審校官</button>
+            </div>
+          </div>
+
+          <div class="builder-grid">
+            <form class="form-stack" onsubmit="return false;">
+              <div class="field-group">
+                <label class="field-label" for="input-skill-name">Skill 捷徑名稱（建議使用好辨識的繁體中文或短代號）</label>
+                <input type="text" id="input-skill-name" class="field-input" value="週報小秘書-Status-Update" oninput="updateSkillBuilder()">
+                <span class="field-hint">呼叫時將使用 @ 此名稱，避免自動生成的長英文代號造成搜尋困難。</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-skill-persona">角色定位（Persona）</label>
+                <input type="text" id="input-skill-persona" class="field-input" value="資深專案管理顧問與團隊溝通秘書" oninput="updateSkillBuilder()">
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-skill-task">核心任務與來源範圍（Task &amp; Scope）</label>
+                <textarea id="input-skill-task" class="field-textarea" oninput="updateSkillBuilder()">掃描使用者指定的近期專案 Google 文件、Gmail 郵件與會議逐字稿，自動萃取出本週關鍵成果（Wins）、卡關風險（Blockers）與下週待辦行動項目（Next Steps）。</textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-skill-format">輸出格式規範（Format）</label>
+                <select id="input-skill-format" class="field-select" onchange="updateSkillBuilder()">
+                  <option value="tldr">繁體中文結構化週報（含頂部 TL;DR 重點摘要）</option>
+                  <option value="html_slides">單頁式 HTML 互動投影片簡報（10 頁以上、視覺美觀且零錯字）</option>
+                  <option value="table">結構化對照表（負責人 / 狀態 / 截止日）</option>
+                  <option value="checklist">可追蹤行動檢核清單（Markdown Checkbox）</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-skill-guardrails">禁止事項與邊界規則（Guardrails）</label>
+                <textarea id="input-skill-guardrails" class="field-textarea" oninput="updateSkillBuilder()">1. 嚴禁捏造來源檔案中未出現的數據或進度日期。
+2. 若缺乏關鍵負責人資訊，請明確標示「待確認」而非自行推測。
+3. 語氣保持精簡客觀，總長度控制在 600 字以內。</textarea>
+              </div>
+            </form>
+
+            <div>
+              <div class="output-toolbar">
+                <strong style="font-size:0.9375rem;">即時生成的 SKILL.md 檔案</strong>
+                <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+                  <button type="button" class="btn-secondary" onclick="copySkillMarkdown()">
+                    <i data-lucide="copy" aria-hidden="true" style="width:16px;height:16px;"></i>
+                    <span>複製指令</span>
+                  </button>
+                  <button type="button" class="btn-primary" onclick="downloadSkillMarkdown()">
+                    <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+                    <span>下載 SKILL.md</span>
+                  </button>
+                </div>
+              </div>
+              <div id="builder-status" class="status-msg" aria-live="polite"></div>
+
+              <pre id="skill-md-preview" class="code-panel"></pre>
+
+              <div class="chat-sim">
+                <div class="chat-prompt-bar">
+                  <span style="color:var(--on-surface-variant); font-weight:500;">對話框模擬輸入：</span>
+                  <span class="at-token" id="sim-at-name">@週報小秘書-Status-Update</span>
+                  <span id="sim-prompt-text" style="color:var(--on-surface);">請根據本週 Q4 產品會議紀錄產出週報</span>
+                </div>
+                <div style="font-size:0.875rem; color:var(--on-surface-variant); line-height:1.6;" id="sim-output-preview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Role-Based Skill Explorer -->
+    <section id="skill-library" class="band alt">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">官方六大職能實戰靈感庫</span>
+          <h2>依你的工作角色挑選 Skill 範本</h2>
+          <p class="lede">
+            涵蓋知識工作者、行銷、業務、人資、客服與財務六大領域。點選任一張卡片即可檢視完整說明，並一鍵載入上方的生成器進行微調。
+          </p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="職能分類篩選">
+            <button type="button" class="pill-filter active" onclick="filterRole('all', this)">全部 (25)</button>
+            <button type="button" class="pill-filter" onclick="filterRole('knowledge', this)">知識工作者</button>
+            <button type="button" class="pill-filter" onclick="filterRole('marketing', this)">行銷</button>
+            <button type="button" class="pill-filter" onclick="filterRole('sales', this)">業務</button>
+            <button type="button" class="pill-filter" onclick="filterRole('hr', this)">人資</button>
+            <button type="button" class="pill-filter" onclick="filterRole('support', this)">客服</button>
+            <button type="button" class="pill-filter" onclick="filterRole('finance', this)">財務</button>
+          </div>
+          <div class="field-group search-box">
+            <label class="field-label" for="skill-search">關鍵字搜尋 Skill</label>
+            <input type="search" id="skill-search" class="field-input" placeholder="輸入名稱或用途，例如：簡報、RFP、會議" oninput="renderSkillCards()">
+          </div>
+        </div>
+
+        <div id="skill-cards-grid" class="skill-cards-grid"></div>
+
+        <!-- Inline Inspector Panel (Spatial Contiguity + Container Query) -->
+        <div class="card-wrapper">
+          <div id="skill-inspector" class="inspector-panel inner-split reveal" aria-live="polite">
+          <div>
+            <span class="chip" id="insp-role">知識工作者</span>
+            <h3 class="tile-title" id="insp-title" style="margin-top:var(--space-sm); font-size:var(--headline-size);">Status-Update-Generator</h3>
+            <p class="tile-body" id="insp-desc"></p>
+            <div style="margin-top:var(--space-lg); display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn-primary" onclick="applySelectedToBuilder()">
+                <i data-lucide="wand-2" aria-hidden="true" style="width:16px;height:16px;"></i>
+                <span>套用至上方生成器</span>
+              </button>
+              <a href="#skill-builder" class="link-more">前往生成器檢視 &rsaquo;</a>
+            </div>
+          </div>
+          <div class="tile" style="background: var(--surface-container-low);">
+            <div style="font-weight:600; font-size:0.875rem; margin-bottom:var(--space-sm); color:var(--on-surface);">建議串聯資料與提示架構</div>
+            <p class="tile-body" id="insp-prompt" style="font-size:0.875rem;"></p>
+            <div style="margin-top:var(--space-md); display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="insp-apps"></div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Gemini Notebook 3-Stage Workflow & Studio -->
+    <section id="notebook-workflow" class="band">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">模組二：Gemini Notebook 深度教學</span>
+          <h2>三階段工作流：從資料匯入到 Studio 零錯字產出</h2>
+          <p class="lede">
+            原名 NotebookLM（2026 年 7 月正式更名為 Gemini Notebook 並升級 Gemini 3.5）。最大優勢是「完全根據你提供的來源回答」，附帶精準引文並大幅降低 AI 幻覺。
+          </p>
+        </div>
+
+        <!-- 3-Stage Workflow Cards -->
+        <div class="bento-3 reveal">
+          <div class="tile">
+            <span class="tile-meta">階段 01 / 來源匯入</span>
+            <h3 class="tile-title">建立單一決策筆記本</h3>
+            <p class="tile-body">
+              建議以「單一專案或單一決策」為單位建立筆記本。可匯入 PDF、Google Docs/Slides、會議逐字稿、訪談錄音、網頁與影片圖表。
+            </p>
+            <ul class="clean-list">
+              <li><strong>容量優勢</strong>：每本上限 50 個來源、高達 2,500 萬字。</li>
+              <li><strong>資料防護</strong>：教育版與企業版內容不經人工審閱亦不用於訓練模型；個人帳號請避免上傳 NDA 機密文件。</li>
+            </ul>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">階段 02 / 來源對話</span>
+            <h3 class="tile-title">結構化提問與保存記事</h3>
+            <p class="tile-body">
+              下達提示詞時，清楚設定「決策目的 ＋ 來源邊界 ＋ 時間範圍 ＋ 證據標準 ＋ 不確定性規則（未覆蓋處必須明示）」。
+            </p>
+            <div class="callout-box warn">
+              <strong>關鍵實作提醒：</strong>與 Notebook 對話產出的高品質分析，請務必點擊「儲存至記事」，否則關閉視窗後對話紀錄將不會自動留存為來源。
+            </div>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">階段 03 / Studio 工作室</span>
+            <h3 class="tile-title">一鍵生成多元互動成果</h3>
+            <p class="tile-body">
+              利用右側「工作室（Studio）」面板，將驗證過的筆記直接轉化為零錯字投影片簡報、一句指令生成的互動網頁、心智圖、Podcast 語音摘要、影片摘要與適性學習卡。
+            </p>
+            <ul class="clean-list">
+              <li><strong>行動學習</strong>：支援 web（notebook.google）與 iOS / Android App 背景及離線收聽語音摘要。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Plan Specs Comparison Table -->
+        <div class="tile reveal" style="margin-top: var(--space-xl);">
+          <h3 class="tile-title">Gemini Notebook 核心規格與額度一覽</h3>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>免費版規格與限制</th>
+                <th>實務操作建議</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>筆記本數量</strong></td>
+                <td>最多 100 本筆記本</td>
+                <td>依「單一專案／單一決策」切分，維持檢索精準度</td>
+              </tr>
+              <tr>
+                <td><strong>單本來源容量</strong></td>
+                <td>50 個來源／本（合計最高 2,500 萬字）</td>
+                <td>長篇合約建議依章節拆分上傳，可獲更精準條款引用</td>
+              </tr>
+              <tr>
+                <td><strong>每日互動額度</strong></td>
+                <td>每日 50 次對話、3 次語音摘要生成</td>
+                <td>累積足夠有效來源與儲存記事後再生成語音，避免浪費額度</td>
+              </tr>
+              <tr>
+                <td><strong>安全性與共用權限</strong></td>
+                <td>支援「完整存取」與「僅限對話」分享模式</td>
+                <td>與客戶或團隊分享時可設為「僅限對話」，防止來源被誤改</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Studio Outputs Explorer -->
+        <div id="notebook-studio" class="studio-layout reveal">
+          <div class="step-rail" role="tablist" aria-label="Notebook 工作室產出類型">
+            <button type="button" class="rail-btn active" id="studio-btn-0" onclick="selectStudioOutput(0)">
+              <span class="rail-idx">A</span>
+              <span class="rail-label">互動網頁與投影片簡報</span>
+            </button>
+            <button type="button" class="rail-btn" id="studio-btn-1" onclick="selectStudioOutput(1)">
+              <span class="rail-idx">B</span>
+              <span class="rail-label">心智圖（Mind Map）</span>
+            </button>
+            <button type="button" class="rail-btn" id="studio-btn-2" onclick="selectStudioOutput(2)">
+              <span class="rail-idx">C</span>
+              <span class="rail-label">Podcast 風格語音摘要</span>
+            </button>
+            <button type="button" class="rail-btn" id="studio-btn-3" onclick="selectStudioOutput(3)">
+              <span class="rail-idx">D</span>
+              <span class="rail-label">影片摘要（Video Overview）</span>
+            </button>
+            <button type="button" class="rail-btn" id="studio-btn-4" onclick="selectStudioOutput(4)">
+              <span class="rail-idx">E</span>
+              <span class="rail-label">學習卡與適性測驗</span>
+            </button>
+            <button type="button" class="rail-btn" id="studio-btn-5" onclick="selectStudioOutput(5)">
+              <span class="rail-idx">F</span>
+              <span class="rail-label">結構化資料表</span>
+            </button>
+          </div>
+
+          <div class="tile" id="studio-panel" style="min-height: 360px;">
+            <div id="studio-content"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Dual-Engine Synergy, Real Scenarios & Persistent Checklist -->
+    <section id="dual-synergy" class="band alt">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">實務應用與雙引擎協作</span>
+          <h2>六大真實工作劇本與個人實作檢核表</h2>
+          <p class="lede">
+            用 Gemini Notebook 進行「高可信度知識查證與結構化整理」，再交由 Gemini Skill 執行「標準化格式產出與自動化發布」，發揮 1+1 大於 2 的生產力。
+          </p>
+        </div>
+
+        <div class="bento-3 reveal">
+          <div class="tile">
+            <span class="tile-meta">劇本 01 / 補助與標案申請</span>
+            <h3 class="tile-title">Grant Writer 審標模式</h3>
+            <p class="tile-body">
+              將徵件簡章、評分標準與過去未通過的草稿上傳至 Notebook，直接比對遺漏的評分指標；驗證論點後，再透過 <code>@RFP-Decoder</code> 或 <code>@Executive-Narrative-Writer</code> 統整撰寫。
+            </p>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">劇本 02 / 產品與市場研究</span>
+            <h3 class="tile-title">15 份訪談逐字稿探勘</h3>
+            <p class="tile-body">
+              在 Notebook 彙整客戶訪談，萃取重複痛點、付費意願訊號與附引文的真實原話；接著呼叫行銷 Skill <code>@User-Interview-Synthesizer</code> 轉為產品賣點與登陸頁文案。
+            </p>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">劇本 03 / 法務預審準備</span>
+            <h3 class="tile-title">合約條款風險預檢</h3>
+            <p class="tile-body">
+              將長篇合約依章節拆分匯入 Notebook 並搭配公開法規指南，標註需請律師優先審閱的條款與白話摘要，節省律師計費工時（註：AI 分析不取代正式法律意見）。
+            </p>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">劇本 04 / 募資與高階匯報</span>
+            <h3 class="tile-title">投資人與主管視角演練</h3>
+            <p class="tile-body">
+              Notebook 匯入簡報、財務模型筆記與投資人部落格文章，預測可能的尖銳提問；再透過 <code>@Executive-Reviewer</code> 模擬挑剔副總裁審稿，最終生成零錯字 HTML 簡報。
+            </p>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">劇本 05 / 自由工作者與顧問</span>
+            <h3 class="tile-title">客戶專屬知識庫 FAQ</h3>
+            <p class="tile-body">
+              接案設計師或顧問將客戶品牌指南、官網與過往行銷活動匯入 Notebook，建立內部常見問答庫避免反覆詢問客戶；並用 <code>@Brand-Voice-Enforcer</code> 自動審核新稿件。
+            </p>
+          </div>
+
+          <div class="tile">
+            <span class="tile-meta">劇本 06 / 團隊訓練與教育</span>
+            <h3 class="tile-title">新人培訓與考前複習</h3>
+            <p class="tile-body">
+              教師與培訓團隊用 Notebook 將內部流程文件與教材轉為影片摘要與互動學習卡；搭配 <code>@Project-Onboarder</code> 搜尋近 30 天 Drive 與 Gmail，產出時間軸式專案懶人包。
+            </p>
+          </div>
+        </div>
+
+        <!-- Persistent Practical Checklist -->
+        <div class="tile checklist-panel reveal">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-md);">
+            <div>
+              <span class="tile-meta">實戰行動清單（自動保存進度）</span>
+              <h3 class="tile-title" style="margin-bottom:0;">完成這 6 步，正式將雙引擎導入日常作業</h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-md);">
+              <span id="checklist-count" class="chip">已完成 0 / 6 項 (0%)</span>
+              <button type="button" class="btn-secondary" id="reset-checklist-btn" onclick="handleResetChecklist(this)">重設清單</button>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="checklist-progress-bar"></div>
+          </div>
+
+          <div class="check-items" id="checklist-items"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="container">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-md);">
+        <div>
+          <strong style="color:var(--on-surface);">資料來源與內容依據</strong>
+          <p style="margin:var(--space-xs) 0 0; max-width:68ch;">
+            本互動手冊整理自 Google Workspace《AI skills 101: Customizing AI from Google for your role》官方手冊、Gemini Gems 轉移至 Skills 官方指南、Google Workspace for Education Gemini Notebook 介紹文件，以及 Gemini Skill 與 Notebook 實戰應用課程紀錄（2026 年 11 月版本）。
+          </p>
+        </div>
+        <div style="align-self:flex-end;">
+          <span>繁體中文（台灣）教學導覽版</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    /* ---------- Data Definitions (Backtick literals only) ---------- */
+    const EFFICIENCY_DATA = {
+      manual: {
+        title: `傳統手動作業方式`,
+        badge: `總耗時 45 分鐘`,
+        badgeClass: `chip neutral`,
+        desc: `需自行翻找散落各處的紀錄、手動複製貼上並逐條改寫為團隊標準格式，每次週五都得重複相同勞動。`,
+        steps: [
+          `翻找並搜尋散落於 5 份會議紀錄與 4 串郵件／聊天討論串的資訊。`,
+          `手動複製、貼上並逐一擷取本週進度與卡關項目。`,
+          `人工統整與消化擷取下來的零散重點，避免遺漏重要決策。`,
+          `重新調整項目符號與段落格式，以符合團隊週報規範後寄出。`
+        ]
+      },
+      prompt: {
+        title: `單次 AI 提示詞做法`,
+        badge: `總耗時 10 分鐘`,
+        badgeClass: `chip neutral`,
+        desc: `能加速資料檢索與彙整，但每次開啟新對話都必須重新撰寫角色、任務、背景與格式要求，容易遺漏規則。`,
+        steps: [
+          `仔細構思並輸入包含「角色、任務、背景、格式」的長篇提示詞後送出。`,
+          `Gemini 自動檢索 Google Drive 與 Gmail 內容並產出初版摘要。`,
+          `人工審閱確認細節並進行微調，即可發送給團隊成員。`
+        ]
+      },
+      skill: {
+        title: `使用 Gemini Skill 捷徑`,
+        badge: `總耗時 2 分鐘`,
+        badgeClass: `chip positive`,
+        desc: `將提示詞規範永久儲存為專屬技能，未來只需輸入 @ 呼叫名稱即可執行，兼具速度與長期輸出一致性。`,
+        steps: [
+          `在 Gemini 對話框輸入「@Status-Update-Generator」並按下 Enter。`,
+          `Gemini 依預設規則檢索 Drive 與 Gmail，直接套用標準團隊格式產出。`,
+          `人工快速覆核後即可寄出（長期重複使用可省下超過 90% 工時）。`
+        ]
+      }
+    };
+
+    const SKILL_STEPS = [
+      {
+        eyebrow: `步驟 1／5：盤點與命名`,
+        title: `從重複性工作出發，取一個好搜尋的名稱`,
+        body: `先回顧日常工作中最耗時或反覆執行的行政與整理任務（例如：統整多份會議記錄、撰寫週報、品牌語氣審校、轉換白板照片）。建立 Skill 時，務必給予好記且易於觸發的名稱。`,
+        points: [
+          `<strong>命名實務技巧</strong>：若交由系統自動生成，名稱常為英文檔案代號而難以搜尋；建議於手動微調時改為「<strong>好辨識的繁體中文</strong>」（如：<code>簡報小秘書</code>）或直覺英文短代號（如：<code>/Brand-Reviewer</code>）。`,
+          `<strong>觸發效率</strong>：Gemini 會優先判讀 Skill 的「名稱」與「說明」來決定是否自動套用，因此標題與一句話簡介必須精準明確。`
+        ],
+        callout: `小秘訣：思考「我上週哪一段提示詞複製貼上了超過三次？」——那正是最適合做成 Skill 的任務。`
+      },
+      {
+        eyebrow: `步驟 2／5：建立方式對比`,
+        title: `「運用 Gemini 自動建立」vs「手動建立」`,
+        body: `進入 Gemini 左側選單「自訂 ＞ 技能 ＞ 建立」，共有兩種建立途徑，可依需求與帳戶額度彈性搭配：`,
+        points: [
+          `<strong>1. 運用 Gemini 自動建立</strong>：直接用白話描述用途、輸出格式（推薦指定產出 <code>HTML 投影片</code>，視覺美觀且無錯字）、指定語言為「繁體中文」與頁數限制（如 10 頁以上）。註：免費帳號每日自動建立有次數上限（約 3 次）。`,
+          `<strong>2. 手動建立（不受額度限制）</strong>：若自動建立達上限，可先在一般對話框請 Gemini 規劃好「名稱、說明、使用說明（Markdown 格式）」，再直接複製貼入「手動建立」欄位完成。`
+        ],
+        callout: `若需要跨 Gemini App 與 Google Workspace Studio 搬移，可下載或上傳包含 SKILL.md 的資料夾直接匯入。`
+      },
+      {
+        eyebrow: `步驟 3／5：指令寫作心法`,
+        title: `AI 提示詞四要素 ＋ Skill 寫作三原則`,
+        body: `優質的 Skill 指令檔（SKILL.md）不需要寫得像程式，但必須結構分明，建議結合官方建議的四要素與實戰三原則：`,
+        points: [
+          `<strong>四要素（PTCF）</strong>：明確定義 <strong>Persona（角色）</strong>、<strong>Task（任務）</strong>、<strong>Context（背景）</strong> 與 <strong>Format（輸出格式）</strong>。`,
+          `<strong>寫作三原則</strong>：清楚寫出「<strong>範圍</strong>（只看哪些資料）」、「<strong>格式</strong>（條列、表格或 HTML）」以及「<strong>禁止事項</strong>（不得捏造未提及數據）」。`,
+          `<strong>動態測試與微調</strong>：建立後先用真實檔案測試一次，針對不滿意的語氣或版面調整指令再重新儲存，並可直接在介面關聯 Google Drive 參考規範檔。`
+        ],
+        callout: `進階用法：若在對話中想要強化特定標準，可於呼叫 Skill 時搭配「+」號上傳最新財報、風格指南或範本文件。`
+      },
+      {
+        eyebrow: `步驟 4／5：呼叫與排錯`,
+        title: `用 @ 或 / 呼叫，並掌握 HTML 渲染排錯`,
+        body: `建立完成後，不需跳轉至獨立視窗，在任何對話框輸入 <code>@</code> 或 <code>/</code> 即可從清單選取 Skill，甚至在同一則提問中串聯多個 Skill 協同作業。`,
+        points: [
+          `<strong>常見狀況排錯（僅輸出原始碼時）</strong>：當要求產出 HTML 簡報卻只顯示程式碼而未渲染預覽畫面時，有兩種快速解法：第一，點擊程式碼區塊右上角「<strong>下載程式碼</strong>」，再以 Chrome 瀏覽器直接開啟；第二，直接在對話框追問指令：「<strong>直接呈現 HTML 投影片簡報</strong>」。`,
+          `<strong>多技能串聯範例</strong>：先用 <code>@Cross-Meeting-Synthesizer</code> 整理會議重點，接著於同一對話呼叫 <code>@Executive-Reviewer</code> 從副總裁角度挑剔審稿。`
+        ],
+        callout: `搭配排程功能（Tasks / Schedules），更可讓固定格式的彙整報告定期產出。`
+      },
+      {
+        eyebrow: `步驟 5／5：分享與團隊規模化`,
+        title: `從個人小秘書到全團隊的標準化資產`,
+        body: `寫好的成果或 Skill 本身都能快速分享，讓整個部門省下重複摸索的成本：`,
+        points: [
+          `<strong>產出成果發布</strong>：可使用對話右側的「共用」產生分享連結，或將生成的 HTML 簡報匯出至 <strong>Google 協作平台（Google Sites）</strong>，命名英文網址後即可公開發布。`,
+          `<strong>主管推動四部曲</strong>：帶領團隊腦力激盪重複任務 → 將指令放入 <strong>Google Docs 共同修訂</strong>（可請 Gemini in Docs 協助起草）→ 發布至 Workspace Studio 或 Gemini → 像分享 Google Doc 一樣授權給全體成員使用。`
+        ],
+        callout: `組織管理員提醒：可提前於 Workspace 管理後台開啟 Skills 功能，並將「Ask a Gem」流程圖節點更新為「Ask Gemini」。`
+      }
+    ];
+
+    const SKILL_PRESETS = {
+      status: {
+        name: `週報小秘書-Status-Update`,
+        persona: `資深專案管理顧問與團隊溝通秘書`,
+        task: `掃描使用者指定的近期專案 Google 文件、Gmail 郵件與會議逐字稿，自動萃取出本週關鍵成果（Wins）、卡關風險（Blockers）與下週待辦行動項目（Next Steps）。`,
+        format: `tldr`,
+        guardrails: `1. 嚴禁捏造來源檔案中未出現的數據或進度日期。\n2. 若缺乏關鍵負責人資訊，請明確標示「待確認」而非自行推測。\n3. 語氣保持精簡客觀，總長度控制在 600 字以內。`,
+        samplePrompt: `請根據本週 Q4 產品會議紀錄產出週報`
+      },
+      slides: {
+        name: `HTML簡報設計師-Slide-Deck`,
+        persona: `專精視覺排版與資訊架構的資深簡報設計師`,
+        task: `將使用者提供的長篇報告、財報或企劃書，拆解為結構清晰的簡報大綱並直接產出可互動的單頁式 HTML 投影片。`,
+        format: `html_slides`,
+        guardrails: `1. 全程使用繁體中文，確保專有名詞與數據零錯字。\n2. 簡報頁數需達 10 頁以上，每頁聚焦單一核心觀點避免文字擁擠。\n3. 嚴禁省略關鍵數據，需附帶清楚的圖表或重點卡片呈現。`,
+        samplePrompt: `請將這份年度營運檢討 PDF 轉成 12 頁 HTML 簡報`
+      },
+      onboard: {
+        name: `專案新人懶人包-Onboarder`,
+        persona: `熟悉跨部門協作脈絡的專案導入專家（Project Onboarding Specialist）`,
+        task: `搜尋 Google Drive 與 Gmail 中過去 30 天提及特定專案代號的所有文件與往來郵件，整理成依時間軸排列的新人快速上手簡報。`,
+        format: `checklist`,
+        guardrails: `1. 必須依時間先後順序整理關鍵里程碑、重要決策與尚在討論中的議題。\n2. 每項重點後方須附上對應的參考文件或郵件來源名稱。\n3. 不可遺漏待辦交接事項。`,
+        samplePrompt: `請幫新同事整理 Project-Alpha 近 30 天的所有背景資料`
+      },
+      brand: {
+        name: `品牌語氣審校官-Brand-Reviewer`,
+        persona: `嚴謹且具同理心的品牌內容主編`,
+        task: `依據已連結的公司官方品牌訊息規範文件（Drive），逐段檢查新撰寫的部落格文章或社群文案草稿，標記不符合品牌調性或禁用詞彙的段落並提供改寫建議。`,
+        format: `table`,
+        guardrails: `1. 僅依據公司規範文件進行判讀，不可套用外部主觀審美。\n2. 改寫建議必須保留原意且不可誇大產品功能承諾。\n3. 明確區分「必須修正（違反規範）」與「建議優化（語氣更佳）」。`,
+        samplePrompt: `請依雲端硬碟的品牌指南審核這篇新品發布稿`
+      }
+    };
+
+    const ROLE_SKILLS = [
+      { id: `status-update`, code: `Status-Update-Generator`, zhName: `週五進度彙整`, role: `knowledge`, roleLabel: `知識工作者`, desc: `掃描近期專案 Google Docs、郵件與會議筆記，瞬間產出包含頂部 TL;DR 摘要、本週成果、卡關障礙與下一步行動的週五進度報告。`, prompt: `在對話框輸入 @Status-Update-Generator 並指定專案名稱，搭配 Drive 與 Gmail 存取權限即可自動彙整。`, apps: [`Gemini`, `Drive`, `Gmail`, `Docs`] },
+      { id: `proj-researcher`, code: `Project-Researcher`, zhName: `產業趨勢研究員`, role: `knowledge`, roleLabel: `知識工作者`, desc: `將公司內部 Drive 檔案與即時網路趨勢結合分析，迅速產出新興產業變化的深度簡報。`, prompt: `指定內部報告文件並請 Skill 結合近期網路市場動態進行交叉對照。`, apps: [`Gemini`, `Drive`, `Web Search`] },
+      { id: `proj-onboarder`, code: `Project-Onboarder`, zhName: `專案新人引導師`, role: `knowledge`, roleLabel: `知識工作者`, desc: `搜尋 Drive 與 Gmail 中過去 30 天所有提及專案代號的檔案與對話串，為新成員產出時間軸式快速銜接指南。`, prompt: `提供 [專案代號]，自動彙整關鍵里程碑、重要決策、進行中討論與必讀連結。`, apps: [`Drive`, `Gmail`] },
+      { id: `cross-meeting`, code: `Cross-Meeting-Synthesizer`, zhName: `跨會議脈絡整理`, role: `knowledge`, roleLabel: `知識工作者`, desc: `分析特定團隊或成員在一段時間內的多份會議逐字稿，精準歸納共同主題、阻礙與待辦事項。`, prompt: `指定「對象／團隊」與「時間區間」，快速看清跨週會議的決策演變。`, apps: [`Docs`, `Meet Transcripts`] },
+      { id: `exec-reviewer`, code: `Executive-Reviewer`, zhName: `高階主管模擬審稿`, role: `knowledge`, roleLabel: `知識工作者`, desc: `切換為特定高階主管人設（例如：對數據要求極高的挑剔副總裁），針對你的策略提案草稿提出尖銳批判與補強建議。`, prompt: `貼上策略草案並指定審稿人設，提前找出邏輯漏洞與投資報酬率疑點。`, apps: [`Gemini`, `Docs`] },
+      { id: `preread-sum`, code: `Pre-Read-Summarizer`, zhName: `會前報告五點濃縮`, role: `knowledge`, roleLabel: `知識工作者`, desc: `從冗長密集的 PDF 報告中，提煉出精準的 5 點高階主管摘要，讓你在會前 3 分鐘掌握全局。`, prompt: `上傳或關聯 PDF 報告檔案，要求輸出 5 點高層核心決策摘要。`, apps: [`Gemini`, `Drive`] },
+      { id: `tone-polisher`, code: `Tone-Polisher`, zhName: `郵件語氣潤飾師`, role: `knowledge`, roleLabel: `知識工作者`, desc: `將寫得過於倉促、生硬或帶有情緒的草稿，改寫為專業、清晰且具建設性的協作口吻。`, prompt: `貼上草稿並說明收件對象關係（如跨部門合作夥伴或外部供應商）。`, apps: [`Gmail`, `Chat`] },
+      { id: `whiteboard-parser`, code: `Whiteboard-Parser`, zhName: `白板手寫數位化`, role: `knowledge`, roleLabel: `知識工作者`, desc: `將實體會議室拍攝的白板照片，直接轉譯為結構化的數位文字清單與對應行動項目。`, prompt: `透過對話框 + 上傳白板照片，呼叫此 Skill 自動辨識分類並指派行動。`, apps: [`Gemini Multimodal`] },
+      { id: `agenda-architect`, code: `Agenda-Architect`, zhName: `工作坊議程建築師`, role: `knowledge`, roleLabel: `知識工作者`, desc: `根據專案啟動資料與目標，規劃詳細的跨部門共識營（Offsite）每日行程與討論議程。`, prompt: `提供專案背景文件、參與人數與時長，產出含時間分配與破冰設計的議程表。`, apps: [`Docs`, `Slides`] },
+      { id: `vendor-eval`, code: `Vendor-Evaluator`, zhName: `供應商提案比較表`, role: `knowledge`, roleLabel: `知識工作者`, desc: `讀取多家供應商的報價與提案文件，自動建立並排對照表，一目了然呈現價格、優勢與風險。`, prompt: `同時關聯 A、B、C 三家廠商提案 PDF，產出決策評分比較矩陣。`, apps: [`Drive`, `Sheets`] },
+
+      { id: `launch-strat`, code: `Launch-Strategist`, zhName: `上市策略藍圖師`, role: `marketing`, roleLabel: `行銷`, desc: `依據內部產品上市目標，規劃完整的 Go-To-Market 路徑圖，包含通路組合、預算分配建議與時間軸 KPI。`, prompt: `匯入產品定位書與上市時程表，生成階段性行銷執行藍圖。`, apps: [`Gemini`, `Docs`, `Sheets`] },
+      { id: `comp-analyst`, code: `Competitor-Analyst`, zhName: `競品白皮書拆解`, role: `marketing`, roleLabel: `行銷`, desc: `關聯 Drive 中下載的競爭對手白皮書，與自家產品價值主張逐項對比，找出可切入攻擊的差異化缺口。`, prompt: `同時標籤競品白皮書與自家產品優勢文件，要求列出對方弱點與我方話術。`, apps: [`Drive`, `Docs`] },
+      { id: `brand-enforcer`, code: `Brand-Voice-Enforcer`, zhName: `品牌語氣把關官`, role: `marketing`, roleLabel: `行銷`, desc: `連結公司官方品牌語言規範，自動審查新撰寫的部落格或文案草稿，標出不符品牌調性的詞彙並建議替換字詞。`, prompt: `關聯品牌指南文件並貼上文章草稿，快速確保跨團隊文案風格一致。`, apps: [`Drive`, `Docs`] },
+      { id: `blog-angle`, code: `Blog-Angle-Innovator`, zhName: `逆向思考選題手`, role: `marketing`, roleLabel: `行銷`, desc: `貼上熱門產業關鍵字，結合即時網路新聞與自家新品資訊，激盪出 5 個具話題性的逆向思考領袖觀點角度。`, prompt: `輸入產業熱門話題，搭配組織新品介紹檔，生成 5 組高點擊率深度觀點切角。`, apps: [`Gemini`, `Web Search`] },
+      { id: `user-interview`, code: `User-Interview-Synthesizer`, zhName: `用戶訪談洞察儀`, role: `marketing`, roleLabel: `行銷`, desc: `從客戶訪談逐字稿中提煉最高頻出現的痛點，並依功能需求分類彙整真實客戶原話引用。`, prompt: `關聯訪談逐字稿資料夾，輸出「痛點排行 ＋ 功能需求原話引用表」。`, apps: [`Drive`, `Docs`] },
+
+      { id: `prospect-res`, code: `Prospect-Researcher`, zhName: `潛在客戶探索簡報`, role: `sales`, roleLabel: `業務`, desc: `透過分析目標企業 SWOT、競品對比、10-K 財報中的買家優先事項與產業價值鏈，產出完整的初次探索會議（Discovery Call）準備簡報。`, prompt: `輸入目標客戶公司名稱，自動對齊我方解決方案與目標決策者角色。`, apps: [`Gemini`, `Web Search`, `Drive`] },
+      { id: `acc-sync`, code: `Account-Sync-Summarizer`, zhName: `客戶往來 BANT 彙整`, role: `sales`, roleLabel: `業務`, desc: `搜尋 Drive 與 Gmail 中與特定客戶的所有技術及探索會議紀錄，統整為一致的 BANT（預算/權限/需求/時程）摘要與總體跟進計畫。`, prompt: `輸入 [客戶公司名稱]，自動檢索過往所有郵件與會議紀錄形成統一戰情摘要。`, apps: [`Drive`, `Gmail`] },
+      { id: `rfp-decoder`, code: `RFP-Decoder`, zhName: `標案需求書速讀器`, role: `sales`, roleLabel: `業務`, desc: `快速掃描冗長的標案徵求建議書（RFP）PDF，精準提取預算上限、交付時程、合規門檻與技術規格要求。`, prompt: `上傳數十頁 RFP PDF，30 秒內產出「投標必看紅線與規格清單」。`, apps: [`Gemini`, `Drive`] },
+      { id: `call-prep-coach`, code: `Call-Prep-Coach`, zhName: `異議處理模擬教練`, role: `sales`, roleLabel: `業務`, desc: `在對話中扮演特定產業的高難度客戶，針對最常見的價格或技術反對意見進行實戰角色扮演演練。`, prompt: `告知客戶產業背景與我方報價方案，開始一對一模擬抗拒應對練習。`, apps: [`Gemini`] },
+
+      { id: `cand-outreach`, code: `Candidate-Outreach-Drafter`, zhName: `客製化獵才開發信`, role: `hr`, roleLabel: `人資`, desc: `結合職缺說明書（JD）與候選人公開背景經歷，為每位重點人才撰寫高度個人化、誠懇且具吸引力的招募邀請信。`, prompt: `提供職缺連結與候選人履歷重點，生成針對性強的破冰開發信。`, apps: [`Gemini`, `Gmail`] },
+
+      { id: `support-analyst`, code: `Support-Analyst`, zhName: `客服工單分級師`, role: `support`, roleLabel: `客服`, desc: `針對進線客服工單進行情緒與痛點分類，自動對應標準作業程序（SOP）或正確的升級處理路徑。`, prompt: `貼上單筆或批次工單紀錄，快速判別緊急程度並附上對應處理 SOP。`, apps: [`Gemini`, `Sheets`] },
+      { id: `self-deflector`, code: `Self-Service-Deflector`, zhName: `技術除錯轉說明文件`, role: `support`, roleLabel: `客服`, desc: `將工程師撰寫的晦澀技術除錯紀錄文件，轉換為一般終端使用者易讀、步驟清晰的幫助中心（Help Center）教學文章。`, prompt: `提供內部 Bug 修復紀錄，自動轉寫為語氣親切的自助排解指南。`, apps: [`Docs`, `Gemini`] },
+      { id: `roleplay-coach`, code: `Roleplay-Coach`, zhName: `高壓客訴安撫模擬`, role: `support`, roleLabel: `客服`, desc: `模擬情緒激動或挫折的客戶，協助客服人員練習傾聽、同理心溝通與衝突降溫（De-escalation）技巧。`, prompt: `設定客訴情境（如重複扣款或系統斷線），進行即時互動演練並獲得回饋。`, apps: [`Gemini`] },
+
+      { id: `rev-modeler`, code: `Revenue-Forecast-Modeler`, zhName: `多維度營收預測建模`, role: `finance`, roleLabel: `財務`, desc: `讀取 Sheets 中數千筆歷史分類帳或業務管線資料，自動建立多維度營收模型、生成情境公式並標記可能扭曲成長預測的異常值。`, prompt: `於 Google Sheets 關聯歷史營運明細，執行異常值掃描與三種情境預測。`, apps: [`Sheets`, `Gemini`] },
+      { id: `exec-narrative`, code: `Executive-Narrative-Writer`, zhName: `財報敘事報告撰寫`, role: `finance`, roleLabel: `財務`, desc: `將 Sheets 中複雜的財務預測數據、區域財務備註與統計模型，轉化為 Google Docs 中適合高階主管審閱的專業 FP&A 財務敘事或盈餘摘要。`, prompt: `連結財務試算表與區域說明備忘錄，產出條理分明的高管季報文字說明。`, apps: [`Sheets`, `Docs`] }
+    ];
+
+    const STUDIO_OUTPUTS = [
+      {
+        title: `互動網頁與零錯字投影片簡報`,
+        tag: `一句指令生成網頁 / 簡報`,
+        desc: `在 Gemini Notebook 工作室中，你可以用一句自然語言指令，直接將整理完畢的筆記轉換為具備清晰層次與導覽體驗的互動網頁，或產出視覺美觀、繁體中文零錯字的投影片簡報。`,
+        tipTitle: `實戰提示詞建議：`,
+        tip: `「請根據本筆記本已儲存的市場研究記事，為高階主管產出一份 10 頁簡報大綱，每頁需標註引文來源編號，並以繁體中文呈現。」`,
+        demoType: `web`
+      },
+      {
+        title: `心智圖（Mind Map）`,
+        tag: `跨來源脈絡視覺化`,
+        desc: `自動將多份龐雜來源的主題與延伸概念繪製成樹狀分支圖。你還能用簡單提示詞指定心智圖聚焦於特定主題、單一來源或關鍵概念，點擊節點即可追問細節。`,
+        tipTitle: `實戰提示詞建議：`,
+        tip: `「請建立一張心智圖，專門聚焦於『2026 產品定價策略』與『競品客戶訪談痛點』之間的關聯分支。」`,
+        demoType: `mindmap`
+      },
+      {
+        title: `Podcast 風格語音摘要（Audio Overview）`,
+        tag: `每日免費 3 次 / 支援離線收聽`,
+        desc: `將枯燥的教科書章節、會議紀錄或產業報告，製作成雙人對談般的互動式語音摘要。搭配 Android 與 iOS App，支援於通勤時背景或離線收聽。`,
+        tipTitle: `實戰應用情境：`,
+        tip: `創意專案或課程複習時，先由 Notebook 整理資料並產出語音摘要聽取盲點，再運用 AI 腦力激盪草擬正式腳本。`,
+        demoType: `audio`
+      },
+      {
+        title: `影片摘要（Video Overview）`,
+        tag: `視覺化課程與團隊培訓`,
+        desc: `把長篇課本內容、技術文件或內部作業流程指南轉換為結構化的影片摘要，非常適合用於新進員工培訓、快速掌握新知與課前預習。`,
+        tipTitle: `實戰應用情境：`,
+        tip: `人資與培訓團隊上傳公司 SOP 手冊後，一鍵產出新人導覽影片摘要，大幅降低重複口頭講解的時間成本。`,
+        demoType: `video`
+      },
+      {
+        title: `學習卡與適性練習測驗`,
+        tag: `主動記憶與考前強化`,
+        desc: `上傳課堂講義、教科書章節或內部認證手冊，立即生成可互動翻轉的學習卡（Flashcards）、重點學習指南與練習測驗，並能依作答表現提供回饋與調整難度。`,
+        tipTitle: `點選下方範例卡片試玩翻轉互動：`,
+        tip: `適合準備期末考、企業內部認證考試，或建立每日重點複習清單。`,
+        demoType: `flashcard`
+      },
+      {
+        title: `結構化資料表（Data Tables）`,
+        tag: `非結構化文字轉表格`,
+        desc: `從多份合約、研究訪談或產品規格書中自動萃取關鍵欄位，轉化為欄位整齊、可比對的結構化資料表，方便後續匯出整理。`,
+        tipTitle: `實戰應用情境：`,
+        tip: `上傳 10 份研究論文後，要求彙整「研究樣本數、方法論、核心結論與限制」四欄對照表，每一格都能追溯回原始引文。`,
+        demoType: `table`
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: `chk_1`, text: `盤點日常工作中最常複製貼上的 1 項重複性提示詞任務，確立 Skill 主題。` },
+      { id: `chk_2`, text: `進入「自訂 ＞ 技能」，嘗試以自動或手動方式建立 1 個好辨識的繁體中文名稱 Skill。` },
+      { id: `chk_3`, text: `在指令中加入「角色、任務、背景、格式」與「範圍、格式、禁止事項」規範。` },
+      { id: `chk_4`, text: `於對話框輸入 @ 呼叫 Skill，並測試下載程式碼或「直接呈現 HTML 投影片簡報」。` },
+      { id: `chk_5`, text: `於 Gemini Notebook 建立 1 本「單一決策」筆記本，匯入多元來源並將關鍵對話儲存至記事。` },
+      { id: `chk_6`, text: `開啟 Notebook 工作室，至少產出 1 項成品（心智圖、學習卡、語音摘要或互動網頁）。` }
+    ];
+
+    /* ---------- State Management ---------- */
+    let currentSkillStep = 0;
+    let currentStudioIdx = 0;
+    let currentRoleFilter = `all`;
+    let selectedSkillId = `status-update`;
+    let flashcardFlipped = false;
+    let appState = {
+      checklistDone: [],
+      customSkill: null
+    };
+
+    /* ---------- Renderers & Interactive Handlers (Hoisted functions) ---------- */
+    function setEfficiencyMode(mode) {
+      const data = EFFICIENCY_DATA[mode];
+      if (!data) return;
+
+      [`manual`, `prompt`, `skill`].forEach(function (m) {
+        const btn = document.getElementById(`mode-btn-` + m);
+        if (btn) {
+          const isActive = m === mode;
+          btn.classList.toggle(`active`, isActive);
+          btn.setAttribute(`aria-pressed`, isActive ? `true` : `false`);
+        }
+      });
+
+      const titleEl = document.getElementById(`eff-title`);
+      const badgeEl = document.getElementById(`eff-badge`);
+      const descEl = document.getElementById(`eff-desc`);
+      const stepsEl = document.getElementById(`eff-steps`);
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (badgeEl) {
+        badgeEl.textContent = data.badge;
+        badgeEl.className = data.badgeClass;
+      }
+      if (descEl) descEl.textContent = data.desc;
+      if (stepsEl) {
+        stepsEl.innerHTML = data.steps.map(function (s, idx) {
+          return `<li><span class="step-num">` + (idx + 1) + `</span><span>` + s + `</span></li>`;
+        }).join(``);
+      }
+
+      /* Highlight active SVG bar */
+      const mapIds = { manual: `svg-bar-manual`, prompt: `svg-bar-prompt`, skill: `svg-bar-skill` };
+      Object.keys(mapIds).forEach(function (k) {
+        const g = document.getElementById(mapIds[k]);
+        if (g) {
+          g.style.opacity = k === mode ? `1` : `0.42`;
+        }
+      });
+    }
+
+    function selectSkillStep(idx) {
+      currentSkillStep = idx;
+      for (let i = 0; i < SKILL_STEPS.length; i++) {
+        const btn = document.getElementById(`skill-step-btn-` + i);
+        if (btn) btn.classList.toggle(`active`, i === idx);
+      }
+      const step = SKILL_STEPS[idx];
+      const container = document.getElementById(`skill-step-content`);
+      if (!container || !step) return;
+
+      const listHtml = step.points.map(function (pt) {
+        return `<li>` + pt + `</li>`;
+      }).join(``);
+
+      container.innerHTML = `
+        <span class="tile-meta">` + step.eyebrow + `</span>
+        <h3 class="tile-title">` + step.title + `</h3>
+        <p class="tile-body">` + step.body + `</p>
+        <ul class="clean-list">` + listHtml + `</ul>
+        <div class="callout-box">` + step.callout + `</div>
+      `;
+    }
+
+    function getFormatLabel(val) {
+      const labels = {
+        tldr: `繁體中文結構化週報（含頂部 TL;DR 摘要、Wins、Blockers 與 Next Steps）`,
+        html_slides: `單頁式 HTML 互動投影片簡報（10 頁以上、繁體中文零錯字、可直接於瀏覽器呈現）`,
+        table: `結構化對照表（分欄標示規範項目、原句摘錄與修正建議）`,
+        checklist: `依時間軸排列的行動檢核清單（附帶來源文件標記與 Markdown Checkbox）`
+      };
+      return labels[val] || labels.tldr;
+    }
+
+    function updateSkillBuilder(shouldPersist) {
+      const nameEl = document.getElementById(`input-skill-name`);
+      const personaEl = document.getElementById(`input-skill-persona`);
+      const taskEl = document.getElementById(`input-skill-task`);
+      const formatEl = document.getElementById(`input-skill-format`);
+      const guardEl = document.getElementById(`input-skill-guardrails`);
+      const previewEl = document.getElementById(`skill-md-preview`);
+      const simAtEl = document.getElementById(`sim-at-name`);
+      const simOutEl = document.getElementById(`sim-output-preview`);
+
+      if (!nameEl || !personaEl || !taskEl || !formatEl || !guardEl || !previewEl) return;
+
+      const sName = nameEl.value.trim() || `自訂小秘書`;
+      const sPersona = personaEl.value.trim() || `專業領域助理`;
+      const sTask = taskEl.value.trim();
+      const sFormat = formatEl.value;
+      const sGuard = guardEl.value.trim();
+
+      const mdText = `---\nname: ${sName}\ndescription: ${sTask.slice(0, 72)}...\nlanguage: zh-TW\n---\n\n# 角色定位 (Persona)\n你是一位${sPersona}。\n\n# 核心任務與範圍 (Task & Scope)\n${sTask}\n\n# 輸出格式要求 (Format)\n- 語言：繁體中文（台灣用語）\n- 格式：${getFormatLabel(sFormat)}\n\n# 禁止事項與規則 (Guardrails)\n${sGuard}`;
+
+      previewEl.textContent = mdText;
+      if (simAtEl) simAtEl.textContent = `@` + sName;
+
+      if (simOutEl) {
+        const formatHints = {
+          tldr: `<strong>[AI 模擬回覆預覽]</strong><br>TL;DR：本週核心進度達標 92%，兩項跨部門接口已對齊。<br>• Wins：完成新模組壓力測試與客戶訪談彙整。<br>• Blockers：法務條款最終確認待週三回覆。<br>• Next Steps：週四完成試營運部署。`,
+          html_slides: `<strong>[AI 模擬回覆預覽]</strong><br>已為您產出 12 頁繁體中文 HTML 互動投影片簡報（包含封面、關鍵指標卡片、趨勢圖與行動計畫）。若對話框僅顯示原始碼，請點擊右上角「下載程式碼」或輸入「直接呈現 HTML 投影片簡報」。`,
+          table: `<strong>[AI 模擬回覆預覽]</strong><br>已依規範完成逐段比對表：共標記 2 處「必須修正」禁用詞彙與 3 處「建議優化」語氣段落，並於右側欄位附上可直接替換的修訂版本。`,
+          checklist: `<strong>[AI 模擬回覆預覽]</strong><br>已整理近 30 天 Drive 與 Gmail 共 14 份關聯紀錄，依時間軸產出新人上手檢核清單，每項皆附原始文件連結與負責人標記。`
+        };
+        simOutEl.innerHTML = formatHints[sFormat] || formatHints.tldr;
+      }
+
+      if (shouldPersist !== false) {
+        appState.customSkill = {
+          name: sName,
+          persona: sPersona,
+          task: sTask,
+          format: sFormat,
+          guardrails: sGuard
+        };
+        persistState();
+      }
+    }
+
+    function loadSkillPreset(key, btnEl) {
+      const p = SKILL_PRESETS[key];
+      if (!p) return;
+
+      document.querySelectorAll(`.preset-row .pill-filter`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+      if (btnEl) btnEl.classList.add(`active`);
+
+      const nameEl = document.getElementById(`input-skill-name`);
+      const personaEl = document.getElementById(`input-skill-persona`);
+      const taskEl = document.getElementById(`input-skill-task`);
+      const formatEl = document.getElementById(`input-skill-format`);
+      const guardEl = document.getElementById(`input-skill-guardrails`);
+      const simPromptEl = document.getElementById(`sim-prompt-text`);
+
+      if (nameEl) nameEl.value = p.name;
+      if (personaEl) personaEl.value = p.persona;
+      if (taskEl) taskEl.value = p.task;
+      if (formatEl) formatEl.value = p.format;
+      if (guardEl) guardEl.value = p.guardrails;
+      if (simPromptEl) simPromptEl.textContent = p.samplePrompt;
+
+      updateSkillBuilder(true);
+      setBuilderStatus(`已載入「` + p.name + `」範本，可直接微調或匯出。`);
+    }
+
+    function setBuilderStatus(msg) {
+      const el = document.getElementById(`builder-status`);
+      if (el) el.textContent = msg;
+    }
+
+    function copySkillMarkdown() {
+      const previewEl = document.getElementById(`skill-md-preview`);
+      if (!previewEl) return;
+      const text = previewEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          setBuilderStatus(`已複製 SKILL.md 內容至剪貼簿，可貼入「手動建立」欄位。`);
+        }).catch(function () {
+          setBuilderStatus(`請手動選取下方指令區塊複製。`);
+        });
+      } else {
+        setBuilderStatus(`請手動選取下方指令區塊複製。`);
+      }
+    }
+
+    function downloadSkillMarkdown() {
+      const previewEl = document.getElementById(`skill-md-preview`);
+      if (!previewEl) return;
+      const content = previewEl.textContent;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `SKILL.md`
+        });
+        setBuilderStatus(`已觸發下載 SKILL.md 檔案。`);
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `SKILL.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setBuilderStatus(`已下載 SKILL.md 檔案。`);
+      }
+    }
+
+    function filterRole(role, btnEl) {
+      currentRoleFilter = role;
+      document.querySelectorAll(`.filter-pills .pill-filter`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+      if (btnEl) btnEl.classList.add(`active`);
+      renderSkillCards();
+    }
+
+    function renderSkillCards() {
+      const grid = document.getElementById(`skill-cards-grid`);
+      const searchEl = document.getElementById(`skill-search`);
+      if (!grid) return;
+
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const filtered = ROLE_SKILLS.filter(function (item) {
+        const matchRole = currentRoleFilter === `all` || item.role === currentRoleFilter;
+        const matchQuery = !query ||
+          item.code.toLowerCase().includes(query) ||
+          item.zhName.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query) ||
+          item.roleLabel.toLowerCase().includes(query);
+        return matchRole && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="tile" style="grid-column:1/-1; text-align:center;"><p class="tile-body">找不到符合「` + query + `」的 Skill 範本，請嘗試更換關鍵字或切換為「全部」。</p></div>`;
+        return;
+      }
+
+      if (!filtered.some(function (x) { return x.id === selectedSkillId; })) {
+        selectedSkillId = filtered[0].id;
+      }
+
+      grid.innerHTML = filtered.map(function (item) {
+        const isSel = item.id === selectedSkillId;
+        return `
+          <button type="button" class="skill-card ` + (isSel ? `selected` : ``) + `" onclick="selectSkillCard('` + item.id + `')">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+                <span class="chip neutral" style="font-size:0.75rem; padding:2px 8px;">` + item.roleLabel + `</span>
+              </div>
+              <div style="font-weight:700; font-size:1rem; color:var(--on-surface); margin-bottom:2px;">` + item.zhName + `</div>
+              <div class="skill-code">@` + item.code + `</div>
+            </div>
+            <p class="tile-body" style="font-size:0.875rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">` + item.desc + `</p>
+          </button>
+        `;
+      }).join(``);
+
+      renderSkillInspector();
+    }
+
+    function selectSkillCard(id) {
+      selectedSkillId = id;
+      renderSkillCards();
+    }
+
+    function renderSkillInspector() {
+      const item = ROLE_SKILLS.find(function (x) { return x.id === selectedSkillId; });
+      if (!item) return;
+
+      const roleEl = document.getElementById(`insp-role`);
+      const titleEl = document.getElementById(`insp-title`);
+      const descEl = document.getElementById(`insp-desc`);
+      const promptEl = document.getElementById(`insp-prompt`);
+      const appsEl = document.getElementById(`insp-apps`);
+
+      if (roleEl) roleEl.textContent = item.roleLabel;
+      if (titleEl) titleEl.textContent = item.zhName + `（@` + item.code + `）`;
+      if (descEl) descEl.textContent = item.desc;
+      if (promptEl) promptEl.textContent = item.prompt;
+      if (appsEl) {
+        appsEl.innerHTML = item.apps.map(function (a) {
+          return `<span class="chip">` + a + `</span>`;
+        }).join(``);
+      }
+    }
+
+    function applySelectedToBuilder() {
+      const item = ROLE_SKILLS.find(function (x) { return x.id === selectedSkillId; });
+      if (!item) return;
+
+      const nameEl = document.getElementById(`input-skill-name`);
+      const personaEl = document.getElementById(`input-skill-persona`);
+      const taskEl = document.getElementById(`input-skill-task`);
+      const simPromptEl = document.getElementById(`sim-prompt-text`);
+
+      if (nameEl) nameEl.value = item.zhName + `-` + item.code;
+      if (personaEl) personaEl.value = `專精` + item.roleLabel + `領域的 AI 業務流程專家`;
+      if (taskEl) taskEl.value = item.desc + `\n\n實作方式：` + item.prompt;
+      if (simPromptEl) simPromptEl.textContent = `請套用 ` + item.zhName + ` 協助處理本次任務`;
+
+      document.querySelectorAll(`.preset-row .pill-filter`).forEach(function (b) {
+        b.classList.remove(`active`);
+      });
+
+      updateSkillBuilder(true);
+      setBuilderStatus(`已將「` + item.zhName + `」載入至生成器，隨時可修改或下載。`);
+    }
+
+    function selectStudioOutput(idx) {
+      currentStudioIdx = idx;
+      for (let i = 0; i < STUDIO_OUTPUTS.length; i++) {
+        const btn = document.getElementById(`studio-btn-` + i);
+        if (btn) btn.classList.toggle(`active`, i === idx);
+      }
+      renderStudioOutput();
+    }
+
+    function toggleSampleFlashcard() {
+      flashcardFlipped = !flashcardFlipped;
+      renderStudioOutput();
+    }
+
+    function renderStudioOutput() {
+      const out = STUDIO_OUTPUTS[currentStudioIdx];
+      const container = document.getElementById(`studio-content`);
+      if (!container || !out) return;
+
+      let demoHtml = ``;
+      if (out.demoType === `flashcard`) {
+        const cardFront = `<div style="font-size:0.8125rem; color:var(--primary); font-weight:600;">問題面（點擊卡片翻面查看解答）</div><div style="font-size:1.125rem; font-weight:700; color:var(--on-surface);">為什麼在 Gemini Notebook 中，重要對話回覆必須點擊「儲存至記事」？</div>`;
+        const cardBack = `<div style="font-size:0.8125rem; color:var(--positive); font-weight:600;">解答面（點擊恢復題目）</div><div style="font-size:0.9375rem; color:var(--on-surface); max-width:44ch;">因為對話視窗中的 AI 生成內容若未儲存至右側記事，關閉筆記本後不會自動保留脈絡，也無法直接作為後續 Studio 生成網頁或簡報的基礎來源。</div>`;
+        demoHtml = `
+          <div class="flashcard-box" role="button" tabindex="0" onclick="toggleSampleFlashcard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSampleFlashcard();}">
+            ` + (flashcardFlipped ? cardBack : cardFront) + `
+          </div>
+        `;
+      } else if (out.demoType === `mindmap`) {
+        demoHtml = `
+          <div style="background:var(--surface-container-low); border-radius:var(--rounded-md); padding:var(--space-md); margin-top:var(--space-md);">
+            <svg viewBox="0 0 460 170" width="100%" height="170" role="img" aria-label="心智圖分支示意圖">
+              <line x1="115" y1="85" x2="210" y2="38" stroke="var(--primary)" stroke-width="2" />
+              <line x1="115" y1="85" x2="210" y2="85" stroke="var(--primary)" stroke-width="2" />
+              <line x1="115" y1="85" x2="210" y2="132" stroke="var(--primary)" stroke-width="2" />
+              <line x1="330" y1="38" x2="375" y2="24" stroke="var(--outline)" stroke-width="1.5" />
+              <line x1="330" y1="38" x2="375" y2="52" stroke="var(--outline)" stroke-width="1.5" />
+              <rect x="12" y="64" width="108" height="42" rx="10" fill="var(--primary)" />
+              <text x="66" y="89" text-anchor="middle" fill="var(--on-primary)" font-size="12" font-weight="600">核心研究主題</text>
+              <rect x="210" y="20" width="120" height="34" rx="8" fill="var(--background)" />
+              <text x="270" y="41" text-anchor="middle" fill="var(--on-surface)" font-size="11" font-weight="600">來源 1：市場訪談</text>
+              <rect x="210" y="68" width="120" height="34" rx="8" fill="var(--background)" />
+              <text x="270" y="89" text-anchor="middle" fill="var(--on-surface)" font-size="11" font-weight="600">來源 2：競品數據</text>
+              <rect x="210" y="116" width="120" height="34" rx="8" fill="var(--background)" />
+              <text x="270" y="137" text-anchor="middle" fill="var(--on-surface)" font-size="11" font-weight="600">來源 3：內部藍圖</text>
+              <rect x="375" y="12" width="76" height="24" rx="6" fill="var(--primary-container)" />
+              <text x="413" y="28" text-anchor="middle" fill="var(--on-primary-container)" font-size="10">原話引用</text>
+              <rect x="375" y="40" width="76" height="24" rx="6" fill="var(--primary-container)" />
+              <text x="413" y="56" text-anchor="middle" fill="var(--on-primary-container)" font-size="10">痛點分群</text>
+            </svg>
+          </div>
+        `;
+      } else {
+        demoHtml = `
+          <div class="callout-box">
+            <strong>` + out.tipTitle + `</strong><br>` + out.tip + `
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <span class="chip">` + out.tag + `</span>
+        <h3 class="tile-title" style="margin-top:var(--space-sm);">` + out.title + `</h3>
+        <p class="tile-body">` + out.desc + `</p>
+        ` + (out.demoType === `flashcard` || out.demoType === `mindmap` ? `<p class="tile-body" style="margin-top:var(--space-md); font-weight:600; color:var(--on-surface);">` + out.tipTitle + `</p>` : ``) + `
+        ` + demoHtml + `
+      `;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById(`checklist-items`);
+      const countEl = document.getElementById(`checklist-count`);
+      const barEl = document.getElementById(`checklist-progress-bar`);
+      if (!container) return;
+
+      const doneSet = new Set(appState.checklistDone || []);
+      const doneCount = CHECKLIST_ITEMS.filter(function (i) { return doneSet.has(i.id); }).length;
+      const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
+
+      if (countEl) countEl.textContent = `已完成 ` + doneCount + ` / ` + CHECKLIST_ITEMS.length + ` 項 (` + pct + `%)`;
+      if (barEl) barEl.style.width = pct + `%`;
+
+      container.innerHTML = CHECKLIST_ITEMS.map(function (item) {
+        const checked = doneSet.has(item.id);
+        return `
+          <label class="check-row ` + (checked ? `done` : ``) + `">
+            <input type="checkbox" ` + (checked ? `checked` : ``) + ` onchange="toggleCheckItem('` + item.id + `', this.checked)">
+            <span class="check-text">` + item.text + `</span>
+          </label>
+        `;
+      }).join(``);
+    }
+
+    function toggleCheckItem(id, isChecked) {
+      const set = new Set(appState.checklistDone || []);
+      if (isChecked) {
+        set.add(id);
+      } else {
+        set.delete(id);
+      }
+      appState.checklistDone = Array.from(set);
+      renderChecklist();
+      persistState();
+    }
+
+    function handleResetChecklist(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再次點擊確認重設`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `重設清單`;
+      appState.checklistDone = [];
+      renderChecklist();
+      persistState();
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          /* Silently ignore sandbox transient errors */
+        }
+      }
+    }
+
+    function initRevealObserver() {
+      const els = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach(function (el) { el.classList.add(`visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(function (el) { obs.observe(el); });
+    }
+
+    async function initApp() {
+      /* Load saved state via notebookAppApi if available */
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.checklistDone)) {
+              appState.checklistDone = saved.checklistDone;
+            }
+            if (saved.customSkill && typeof saved.customSkill === `object`) {
+              appState.customSkill = saved.customSkill;
+              const cs = saved.customSkill;
+              const nameEl = document.getElementById(`input-skill-name`);
+              const personaEl = document.getElementById(`input-skill-persona`);
+              const taskEl = document.getElementById(`input-skill-task`);
+              const formatEl = document.getElementById(`input-skill-format`);
+              const guardEl = document.getElementById(`input-skill-guardrails`);
+              if (nameEl && cs.name) nameEl.value = cs.name;
+              if (personaEl && cs.persona) personaEl.value = cs.persona;
+              if (taskEl && cs.task) taskEl.value = cs.task;
+              if (formatEl && cs.format) formatEl.value = cs.format;
+              if (guardEl && cs.guardrails) guardEl.value = cs.guardrails;
+            }
+          }
+        } catch (err) {
+          /* Proceed with defaults */
+        }
+      }
+
+      setEfficiencyMode(`manual`);
+      selectSkillStep(0);
+      updateSkillBuilder(false);
+      renderSkillCards();
+      selectStudioOutput(0);
+      renderChecklist();
+      initRevealObserver();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
