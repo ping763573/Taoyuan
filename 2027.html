@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漫遊桃園・四季行旅 — 2027 桃園特色景點實景互動月曆</title>
+  <style>
+    :root {
+      --bg-primary: #f6f8fa;
+      --bg-surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --accent-brand: #0f766e;
+      --shadow-card: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --transition-speed: 0.45s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      user-select: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(15, 23, 42, 0.08);
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0d9488, #0284c7, #e11d48, #d97706);
+      transition: width 0.35s ease;
+    }
+
+    /* Slides Viewport */
+    .slides-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: clamp(1rem, 2.5vw, 2.25rem) clamp(1rem, 3.5vw, 3.5rem) 4.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(30px) scale(0.99);
+      transition: opacity var(--transition-speed) cubic-bezier(0.22, 1, 0.36, 1),
+                  transform var(--transition-speed) cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility var(--transition-speed);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+      z-index: 10;
+    }
+
+    .slide.prev {
+      transform: translateX(-30px) scale(0.99);
+    }
+
+    /* Cover Slide Styling */
+    .slide-cover {
+      background: radial-gradient(circle at 15% 20%, rgba(13, 148, 136, 0.14), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(2, 132, 199, 0.14), transparent 45%),
+                  linear-gradient(135deg, #f0fdfa 0%, #f8fafc 50%, #eff6ff 100%);
+      text-align: center;
+      align-items: center;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.1);
+      color: #0f766e;
+      font-weight: 700;
+      font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+    }
+
+    .cover-title {
+      font-size: clamp(2.1rem, 5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #0f172a 15%, #0f766e 60%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .cover-subtitle {
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      color: var(--text-muted);
+      max-width: 720px;
+      line-height: 1.65;
+      margin-bottom: 2.25rem;
+    }
+
+    .season-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .season-chip {
+      background: var(--bg-surface);
+      padding: 0.65rem 1.2rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .start-btn {
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -4px rgba(15, 118, 110, 0.4);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .start-btn:hover {
+      background: #115e59;
+      transform: translateY(-2px);
+    }
+
+    /* Overview / Roadmap Slide */
+    .section-header {
+      margin-bottom: 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      max-width: 1280px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .section-header p {
+      font-size: clamp(0.88rem, 1.25vw, 1.02rem);
+      color: var(--text-muted);
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.95rem;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .mini-month-card {
+      background: var(--bg-surface);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-month-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+      border-color: var(--card-accent, #0f766e);
+    }
+
+    .mini-thumb-wrap {
+      position: relative;
+      height: 84px;
+      width: 100%;
+      background: var(--card-gradient, #0f766e);
+      overflow: hidden;
+    }
+
+    .mini-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .mini-month-card:hover .mini-thumb-wrap img {
+      transform: scale(1.07);
+    }
+
+    .mini-month-badge {
+      position: absolute;
+      top: 0.45rem;
+      left: 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--card-accent, #0f766e);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .mini-dist-badge {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    .mini-card-body {
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .mini-month-spot {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+
+    .mini-month-theme {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Monthly Calendar Slide Layout */
+    .month-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 1.32fr;
+      gap: clamp(1rem, 2.5vw, 2.25rem);
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      align-items: stretch;
+      height: min(80vh, 680px);
+    }
+
+    /* Left Scenic Card with Real Photo */
+    .scenic-card {
+      background: var(--bg-surface);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scenic-banner {
+      position: relative;
+      height: 50%;
+      min-height: 210px;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      overflow: hidden;
+      background: var(--theme-gradient, #0f766e);
+    }
+
+    .scenic-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transition: transform 0.6s ease;
+    }
+
+    .scenic-card:hover .scenic-photo {
+      transform: scale(1.04);
+    }
+
+    .scenic-photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.45) 0%,
+        rgba(15, 23, 42, 0.12) 42%,
+        rgba(15, 23, 42, 0.78) 100%
+      );
+      z-index: 1;
+    }
+
+    .scenic-banner-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .month-badge-large {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.05em;
+    }
+
+    .district-tag {
+      background: var(--theme-color, #0f766e);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .scenic-title-group {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .scenic-title-group h2 {
+      font-size: clamp(1.45rem, 2.35vw, 2rem);
+      font-weight: 900;
+      margin-bottom: 0.2rem;
+    }
+
+    .scenic-title-group p {
+      font-size: 0.92rem;
+      opacity: 0.95;
+      font-weight: 500;
+    }
+
+    .scenic-body {
+      padding: 1.2rem 1.45rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .scenic-desc {
+      font-size: clamp(0.86rem, 1.05vw, 0.95rem);
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    .highlights-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .highlights-list li {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      line-height: 1.42;
+    }
+
+    .highlights-list li::before {
+      content: "✦";
+      color: var(--theme-color, #0f766e);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .travel-tip-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--theme-color, #0f766e);
+      padding: 0.65rem 0.9rem;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.42;
+    }
+
+    /* Right Calendar Grid Card */
+    .calendar-card {
+      background: var(--bg-surface);
+      border-radius: 24px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 0.65rem;
+    }
+
+    .cal-year-month {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .cal-month-big {
+      font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+      font-weight: 900;
+      color: var(--theme-color, #0f766e);
+    }
+
+    .cal-en-sub {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cal-legend {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .weekdays-row span:first-child {
+      color: #e11d48;
+    }
+
+    .weekdays-row span:last-child {
+      color: #0284c7;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .day-cell {
+      border-radius: 10px;
+      padding: 0.35rem 0.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease;
+      min-height: 44px;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+    }
+
+    .day-cell:not(.empty):hover {
+      background: #f1f5f9;
+      transform: scale(1.04);
+      border-color: #cbd5e1;
+    }
+
+    .day-num {
+      font-size: clamp(0.9rem, 1.25vw, 1.08rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .day-cell.sun .day-num {
+      color: #e11d48;
+    }
+
+    .day-cell.sat .day-num {
+      color: #0284c7;
+    }
+
+    .day-cell.holiday {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .day-cell.holiday .day-num {
+      color: #e11d48;
+    }
+
+    .day-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #be123c;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .day-cell.solar .day-tag {
+      color: #0f766e;
+    }
+
+    .cal-footer-note {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    /* Ending Slide */
+    .ending-card {
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .routes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin: 1.5rem 0 2rem;
+    }
+
+    .route-box {
+      background: var(--bg-surface);
+      padding: 1.4rem;
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .route-box h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: #0f766e;
+    }
+
+    .route-box p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #475569;
+    }
+
+    /* Bottom Floating Navigation Bar */
+    .nav-bar {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      z-index: 90;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      color: #0f766e;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-indicator {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f766e;
+      padding: 0 0.5rem;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-subtle);
+    }
+
+    /* Overview Grid Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto 1.5rem;
+    }
+
+    .close-overview {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .overview-item {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.18s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-3px);
+    }
+
+    .overview-item.current {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+
+    .overview-item-img {
+      width: 100%;
+      height: 85px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .overview-item-body {
+      padding: 0.8rem 0.95rem;
+    }
+
+    .overview-item-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0f766e;
+      margin-bottom: 0.2rem;
+    }
+
+    .overview-item-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .overview-item-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .month-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        padding-bottom: 1rem;
+      }
+
+      .scenic-banner {
+        min-height: 230px;
+      }
+
+      .slide {
+        justify-content: flex-start;
+        padding-top: 1.5rem;
+      }
+
+      .slide-cover {
+        justify-content: center;
+      }
+
+      .year-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .routes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .year-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-bar {
+        width: calc(100% - 1.5rem);
+        justify-content: space-between;
+        padding: 0.4rem 0.6rem;
+      }
+
+      .nav-btn span.btn-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Progress Bar -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Slides Container -->
+  <main class="slides-wrapper" id="slidesWrapper">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover active" data-title="封面：漫遊桃園 2027 實景互動月曆" data-sub="十二個月的山海與人文行旅">
+      <div class="badge-pill">2027 TAOYUAN SCENIC PHOTO CALENDAR</div>
+      <h1 class="cover-title">漫遊桃園・四季行旅</h1>
+      <p class="cover-subtitle">
+        精選桃園各區 12 處代表性秘境實景照片，從北橫梅園櫻花、新屋永安海螺到石門秋楓水色，為您打造兼具視覺美感與實用功能的 2027 年專屬互動月曆簡報。
+      </p>
+      <div class="season-chips">
+        <div class="season-chip">🌸 春賞花海｜角板山・拉拉山・大溪・龍潭</div>
+        <div class="season-chip">🌊 夏逐海風｜草漯沙丘・小烏來・永安・竹圍</div>
+        <div class="season-chip">🍁 秋訪古道｜大溪韭菜花・大古山・石門水庫</div>
+        <div class="season-chip">❄️ 冬賞建築｜青埔藝文特區・橫山書法藝術館</div>
+      </div>
+      <button class="start-btn" onclick="goToSlide(1)">開始探索 2027 實景月曆 →</button>
+    </section>
+
+    <!-- Slide 2: Annual Overview -->
+    <section class="slide" data-title="2027 全年十二月景點總覽" data-sub="點擊任意月份實景卡片即可直接跳轉">
+      <div class="section-header">
+        <div>
+          <h2>2027 桃園十二月實景行旅總覽</h2>
+          <p>點擊下方任一月份景點卡片，即可立即查看該月完整日曆與旅遊攻略</p>
+        </div>
+      </div>
+      <div class="year-grid" id="yearOverviewGrid"></div>
+    </section>
+
+    <!-- Slides 3 to 14: 12 Months will be dynamically injected by JS -->
+
+    <!-- Slide 15: Closing & Travel Proposals -->
+    <section class="slide" data-title="結語：桃園四季一日遊路線建議" data-sub="山海線與高鐵輕旅行規劃">
+      <div class="ending-card">
+        <div class="section-header">
+          <div>
+            <h2>帶著 2027 實景月曆出發，探索桃園多元魅力</h2>
+            <p>結合台鐵、桃園捷運與台灣好行公車，輕鬆串聯山林、海岸與都會藝文</p>
+          </div>
+        </div>
+        <div class="routes-grid">
+          <div class="route-box">
+            <h3>🏔️ 台七線北橫山林線</h3>
+            <p>大溪老街 → 角板山行館 → 小烏來天空步道 → 拉拉山恩愛農場。適合 1、2、3、6、11 月安排賞梅、賞櫻、避暑與賞楓之旅。</p>
+          </div>
+          <div class="route-box">
+            <h3>🏖️ 台61線濱海慢活線</h3>
+            <p>竹圍漁港 → 許厝港濕地 → 草漯沙丘地質公園 → 永安海螺文化體驗園區。適合 5、7、8 月感受夕陽海風與海洋客家漁村文化。</p>
+          </div>
+          <div class="route-box">
+            <h3>🚄 機捷都會藝文線</h3>
+            <p>橫山書法藝術館 → 華泰名品城 → 大古山登山步道公園。無需長途開車即可享受東方建築美學與桃園機場夜景。</p>
+          </div>
+        </div>
+        <div style="text-align: center; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+          <button class="start-btn" onclick="goToSlide(0)">回到封面頁</button>
+          <button class="start-btn" style="background:#0284c7;" onclick="toggleOverview(true)">開啟全頁總覽網格</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Controls -->
+  <nav class="nav-bar" aria-label="簡報導覽控制">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()" title="上一頁 (←)">
+      ◀ <span class="btn-label">上一頁</span>
+    </button>
+    <div class="page-indicator" id="pageIndicator">1 / 15</div>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()" title="下一頁 (→)">
+      <span class="btn-label">下一頁</span> ▶
+    </button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn" onclick="toggleOverview(true)" title="總覽網格 (G)">
+      ⊞ <span class="btn-label">總覽</span>
+    </button>
+    <button class="nav-btn" onclick="toggleFullscreen()" title="全螢幕切換 (F)">
+      ⛶ <span class="btn-label">全螢幕</span>
+    </button>
+  </nav>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div class="overview-header">
+      <div>
+        <h2 style="font-size: 1.4rem;">投影片總覽網格（點擊快速跳轉）</h2>
+        <p style="font-size: 0.85rem; opacity: 0.8;">快捷鍵：方向鍵翻頁 ｜ G 鍵開啟總覽 ｜ F 鍵全螢幕</p>
+      </div>
+      <button class="close-overview" onclick="toggleOverview(false)">✕ 關閉 (ESC)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    // 2027 Taoyuan 12 Months Data with Real Web Photos
+    const monthsData = [
+      {
+        month: 1,
+        en: "JANUARY",
+        district: "復興區",
+        spot: "角板山行館梅園",
+        subtitle: "北台灣最大梅園・白雪紛飛迎新年",
+        imageUrl: "https://travel.tycg.gov.tw/Image/82688/?r=1673567131092",
+        themeColor: "#e11d48",
+        gradient: "linear-gradient(135deg, #9f1239 0%, #e11d48 55%, #fda4af 100%)",
+        desc: "每年一月寒流來襲之際，角板山行館園區內近三百棵老梅樹相繼綻放，潔白花海與大漢溪谷雲霧交織，是開啟新年度最具詩意的山城風景。",
+        highlights: [
+          "漫步戰備隧道與思親亭，俯瞰溪口台地壯麗河階地形",
+          "順遊角板山形象商圈，品嚐現烤香菇與水蜜桃冰沙",
+          "結合北橫梅花季活動，體驗茶席品茗與山林寫生"
+        ],
+        tip: "最佳賞花期為 1 月上旬至下旬，建議平日上午前往避開山區車潮。",
+        note: "1/1 元旦開國紀念日（2027年1月1日為星期五）",
+        events: {
+          1: { label: "元旦", type: "holiday" },
+          5: { label: "小寒", type: "solar" },
+          20: { label: "大寒", type: "solar" }
+        }
+      },
+      {
+        month: 2,
+        en: "FEBRUARY",
+        district: "復興區",
+        spot: "拉拉山恩愛農場",
+        subtitle: "雲端上的粉紅櫻花海・新春團圓行",
+        imageUrl: "https://www.conjugallove.com/upload/ad_list/aab68f35f2e28c43449be559aa516a5e.jpg",
+        themeColor: "#db2777",
+        gradient: "linear-gradient(135deg, #831843 0%, #db2777 55%, #f9a8d4 100%)",
+        desc: "海拔 1,600 公尺的拉拉山雲海翻騰，二月中旬起千島櫻與富士櫻接力盛開，粉嫩花海與遠方雪山山脈同框，宛如置身雲端仙境。",
+        highlights: [
+          "近距離欣賞層層疊疊的千島櫻隧道與開闊山巒視野",
+          "順訪拉拉山國家森林遊樂區，呼吸千年紅檜巨木芬多精",
+          "春節連假走春首選，感受原鄉部落熱情與高山茶香"
+        ],
+        tip: "2027 農曆春節落於 2 月上旬，山區氣溫偏低請備妥保暖衣物。",
+        note: "2/5 除夕、2/6 春節初一（依行政院人事行政總處公告為準）",
+        events: {
+          4: { label: "立春", type: "solar" },
+          5: { label: "除夕", type: "holiday" },
+          6: { label: "春節", type: "holiday" },
+          7: { label: "初二", type: "holiday" },
+          8: { label: "初三", type: "holiday" },
+          19: { label: "雨水", type: "solar" },
+          20: { label: "元宵", type: "solar" },
+          28: { label: "和平紀念", type: "holiday" }
+        }
+      },
+      {
+        month: 3,
+        en: "MARCH",
+        district: "大溪區",
+        spot: "大溪老街與月眉人工濕地",
+        subtitle: "巴洛克牌樓風華・春水初生綠意盎然",
+        imageUrl: "https://travel.tycg.gov.tw/content/images/attractions/89711/1024x768_attractions-image--7x1h9ebik-gtmxuydiosq.jpg",
+        themeColor: "#059669",
+        gradient: "linear-gradient(135deg, #065f46 0%, #059669 55%, #6ee7b7 100%)",
+        desc: "春暖花開的三月，最適合走進大溪和平老街細賞華麗巴洛克立面雕花，再漫步至大漢溪畔的月眉人工濕地生態公園，感受水岸微風。",
+        highlights: [
+          "探索百年木藝生態博物館群，體驗職人木器工藝文化",
+          "大溪橋夜景燈雕與月眉濕地水鳥生態觀察",
+          "品嚐現滷大溪豆干、傳統花生糖與碗粿等經典古早味"
+        ],
+        tip: "可騎乘大漢溪左岸自行車道，一路串聯月眉濕地與山豬湖生態親水園區。",
+        note: "3 月春季氣候宜人，適合安排文化走讀與單車輕旅行",
+        events: {
+          6: { label: "驚蟄", type: "solar" },
+          21: { label: "春分", type: "solar" }
+        }
+      },
+      {
+        month: 4,
+        en: "APRIL",
+        district: "龍潭區",
+        spot: "三坑自然生態公園與大北坑",
+        subtitle: "魯冰花語與桐花初雪・客庄茶鄉春光",
+        imageUrl: "https://travel.tycg.gov.tw/content/images/attractions/70453/1024x768_attractions-image-vll37rfnbemhhzy5tfsdng.jpg",
+        themeColor: "#16a34a",
+        gradient: "linear-gradient(135deg, #14532d 0%, #16a34a 55%, #86efac 100%)",
+        desc: "四月清明連假走進龍潭茶山，翠綠茶園與油桐花林交錯，三坑自然生態公園碧綠湖面倒映青山，展現客庄慢活的田園美學。",
+        highlights: [
+          "漫步三坑老街黑白洗與永福宮，尋訪龍潭第一街歷史足跡",
+          "大北坑休閒農業區品茗東方美人茶與客家擂茶體驗",
+          "湖畔大草坪野餐，欣賞隨風飄落的四月桐花雪"
+        ],
+        tip: "建議搭配桃園客庄茶故事園區與龍潭大池吊橋，規劃充實一日遊。",
+        note: "4/4 兒童節、4/5 清明節（2027年4月4日適逢週日）",
+        events: {
+          4: { label: "兒童節", type: "holiday" },
+          5: { label: "清明", type: "holiday" },
+          20: { label: "穀雨", type: "solar" }
+        }
+      },
+      {
+        month: 5,
+        en: "MAY",
+        district: "觀音區",
+        spot: "草漯沙丘地質公園",
+        subtitle: "台版撒哈拉海岸線・風紋與夕陽交響曲",
+        imageUrl: "https://travel.tycg.gov.tw/content/images/attractions/47460/1024x768_attractions-image-tg997k9x5emlwrypkpt_cg.jpg",
+        themeColor: "#d97706",
+        gradient: "linear-gradient(135deg, #78350f 0%, #d97706 55%, #fcd34d 100%)",
+        desc: "綿延 8.1 公里的海岸沙丘在東北季風與海風雕塑下形成細膩波紋，五月傍晚夕陽西沉海面，整排白色風力發電機化為剪影，壯闊無比。",
+        highlights: [
+          "走過林蔭龍貓隧道般的防風林小徑，迎向無邊際黃金沙丘",
+          "觀察獨特海岸定沙植物馬鞍藤與濱刺麥生態",
+          "順遊白沙岬燈塔，欣賞百年紅磚砌造的純白建築"
+        ],
+        tip: "沙丘無遮蔽物，建議下午 4 點後造訪，兼顧防曬與拍攝金色夕陽。",
+        note: "5/1 勞動節（星期六）",
+        events: {
+          1: { label: "勞動節", type: "holiday" },
+          6: { label: "立夏", type: "solar" },
+          21: { label: "小滿", type: "solar" }
+        }
+      },
+      {
+        month: 6,
+        en: "JUNE",
+        district: "復興區",
+        spot: "小烏來天空步道與宇內溪",
+        subtitle: "凌空俯瞰飛瀑深潭・仲夏山林清涼秘境",
+        imageUrl: "https://travel.tycg.gov.tw/content/images/attractions/100594/1024x768_attractions-image-_b9jct2c-kstzrkluhayiq.jpg",
+        themeColor: "#0284c7",
+        gradient: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #7dd3fc 100%)",
+        desc: "六月盛夏初臨，踏上懸空於小烏來瀑布上方的強化玻璃天空步道，腳下即是奔騰水花與翠綠深谷，宇內溪戲水區更帶來沁涼消暑體驗。",
+        highlights: [
+          "挑戰 70 公尺高空透明廊道，感受瀑布水霧撲面而來的震撼",
+          "走訪風動石與天空繩橋，體驗橫跨溪谷的刺激視角",
+          "夏季限定開放宇內溪合法戲水區，親子消暑安全又好玩"
+        ],
+        tip: "6/9 為端午節，天空步道每週二休園，規劃行程時請留意開放時間。",
+        note: "6/9 端午節（農曆五月初五，星期三）",
+        events: {
+          6: { label: "芒種", type: "solar" },
+          9: { label: "端午節", type: "holiday" },
+          21: { label: "夏至", type: "solar" }
+        }
+      },
+      {
+        month: 7,
+        en: "JULY",
+        district: "新屋區",
+        spot: "永安海螺文化體驗園區",
+        subtitle: "純白海螺曲線美學・海洋客家漁村風情",
+        imageUrl: "https://travel.tycg.gov.tw/content/images/attractions/114165/1024x768_attractions-image-3tzpyugcpeqkiyepytcfca.jpg",
+        themeColor: "#0ea5e9",
+        gradient: "linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #bae6fd 100%)",
+        desc: "以「吹海螺」意象打造的無柱純白曲面建築，在七月盛夏藍天下閃耀光澤，融合牽罟、吹海螺與石滬等全台獨一無二的海洋客家文化。",
+        highlights: [
+          "半戶外觀景平台捕捉永安觀海橋與漁港夕陽倒影",
+          "館內沉浸式互動展覽，體驗百年傳統牽罟捕魚智慧",
+          "步行至永安漁港觀光魚市，大啖現撈海鮮與炸物美食"
+        ],
+        tip: "鄰近新屋綠色走廊，租借協力車穿梭木麻黃林蔭大道最為愜意。",
+        note: "7 月暑期適合規劃海岸單車與漁港夕陽半日遊",
+        events: {
+          7: { label: "小暑", type: "solar" },
+          23: { label: "大暑", type: "solar" }
+        }
+      },
+      {
+        month: 8,
+        en: "AUGUST",
+        district: "大園區",
+        spot: "竹圍漁港與許厝港濕地",
+        subtitle: "彩霞映照彩虹橋・北台灣重要水鳥樂園",
+        imageUrl: "https://tyfdc.org.tw/sites/default/files/scene/DSC01034-2.jpg",
+        themeColor: "#2563eb",
+        gradient: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #93c5fd 100%)",
+        desc: "八月夏夜海風徐徐，竹圍漁港紅色拱型彩虹橋在晚霞中格外耀眼；一旁的許厝港濕地則是候鳥南遷前的重要驛站，展現豐富潮間帶生命力。",
+        highlights: [
+          "竹圍漁港直銷中心挑選鮮美漁獲，二樓代客料理即時享用",
+          "許厝港濕地賞鳥平台觀察高蹺鴴、東方環頸鴴優雅姿態",
+          "近距離觀看桃園國際機場班機低空掠過海面的震撼畫面"
+        ],
+        tip: "賞鳥建議查詢每日潮汐表，滿潮前後兩小時水鳥最集中於岸邊。",
+        note: "8/8 父親節、8/9 七夕情人節",
+        events: {
+          8: { label: "立秋", type: "solar" },
+          9: { label: "七夕", type: "solar" },
+          23: { label: "處暑", type: "solar" }
+        }
+      },
+      {
+        month: 9,
+        en: "SEPTEMBER",
+        district: "大溪區",
+        spot: "大鶯路韭菜花田",
+        subtitle: "九月雪浪漫花海・農村田園金色秋光",
+        imageUrl: "https://cdn-smiletaiwan.cw.com.tw/article/202509/article-68d17c4c7e118.jpg",
+        themeColor: "#65a30d",
+        gradient: "linear-gradient(135deg, #365314 0%, #65a30d 55%, #bef264 100%)",
+        desc: "每年九月大溪中新里大鶯路一帶，大片韭菜花田同時綻放細緻小白花，微風拂過宛如田間降下「九月雪」，成為秋季最受矚目的攝影秘境。",
+        highlights: [
+          "穿梭田埂小徑拍攝純白花海與歐風黃色小屋經典構圖",
+          "順遊中庄調整池透明景觀平台，俯瞰如鏡面般的廣闊水域",
+          "結合中秋佳節與親友相聚，感受桃園農村豐收喜悅"
+        ],
+        tip: "9/15 為中秋節，進入花田拍照請愛護農作物並配合在地農友動線。",
+        note: "9/15 中秋節（農曆八月十五，星期三）、9/28 教師節",
+        events: {
+          8: { label: "白露", type: "solar" },
+          15: { label: "中秋節", type: "holiday" },
+          23: { label: "秋分", type: "solar" },
+          28: { label: "教師節", type: "holiday" }
+        }
+      },
+      {
+        month: 10,
+        en: "OCTOBER",
+        district: "蘆竹區",
+        spot: "大古山登山步道公園",
+        subtitle: "360度無死角夜景・看飛機起降與芒花搖曳",
+        imageUrl: "https://travel.tycg.gov.tw/content/images/attractions/72175/1024x768_attractions-image-twavos9izuubqkiqom1una.jpg",
+        themeColor: "#ea580c",
+        gradient: "linear-gradient(135deg, #7c2d12 0%, #ea580c 55%, #fdba74 100%)",
+        desc: "十月秋高氣爽，海拔僅 151 公尺的大古山擁有絕佳視野，白日可遠眺台灣海峽與高鐵列車奔馳，入夜後機場跑道燈火與璀璨星光連成一片。",
+        highlights: [
+          "無障礙低海拔木棧道設計，全家大小都能輕鬆登頂賞景",
+          "秋季山坡野百合與銀白芒草隨風搖曳，充滿秋日詩意",
+          "周邊聚集多間景觀咖啡廳，邊品咖啡邊看飛機華麗起降"
+        ],
+        tip: "推薦黃昏前抵達，一次收集夕陽餘暉、藍調時刻與百萬都會夜景。",
+        note: "10/10 國慶日（星期日）、10/25 光復節",
+        events: {
+          8: { label: "寒露", type: "solar" },
+          10: { label: "國慶日", type: "holiday" },
+          24: { label: "霜降", type: "solar" },
+          25: { label: "光復節", type: "holiday" }
+        }
+      },
+      {
+        month: 11,
+        en: "NOVEMBER",
+        district: "龍潭・大溪交界",
+        spot: "石門水庫楓林步道",
+        subtitle: "北台灣賞楓首選・湖光山色層林盡染",
+        imageUrl: "https://tinalife.tw/wp-content/uploads/Shimen-Reservoir-maple24.jpg",
+        themeColor: "#c2410c",
+        gradient: "linear-gradient(135deg, #7c2d12 0%, #b91c1c 55%, #fb923c 100%)",
+        desc: "十一月深秋時節，石門水庫園區內逾三千棵青楓與槭樹轉為金黃與豔紅，從楓林步道、溪洲公園到嵩台，處處都是油畫般的濃郁秋色。",
+        highlights: [
+          "登上嵩台俯瞰石門大壩洩洪道與碧綠湖面交織的壯麗景致",
+          "搭乘遊艇環湖或漫步南苑生態公園，享受秋日暖陽",
+          "品嚐聞名全台的石門活魚多吃，感受道地水庫美食文化"
+        ],
+        tip: "11 月中旬至 12 月初為紅葉最盛期，建議搭乘台灣好行石門水庫線輕鬆暢遊。",
+        note: "11 月適合安排楓紅攝影與活魚美食一日遊",
+        events: {
+          7: { label: "立冬", type: "solar" },
+          22: { label: "小雪", type: "solar" }
+        }
+      },
+      {
+        month: 12,
+        en: "DECEMBER",
+        district: "中壢區",
+        spot: "青埔藝文特區與橫山書法藝術館",
+        subtitle: "硯台建築光影美學・聖誕跨年璀璨壓軸",
+        imageUrl: "https://artouch.com/wp-content/uploads/2021/10/246736032_1542205042785683_69155159968611731_n.jpg",
+        themeColor: "#0f766e",
+        gradient: "linear-gradient(135deg, #134e4a 0%, #0f766e 55%, #5eead4 100%)",
+        desc: "歲末十二月來到高鐵桃園站旁的青埔特區，白天在全台首座官方書法藝術館感受硯台與墨池的東方禪意，夜晚漫步華泰名品城聖誕村迎接新年。",
+        highlights: [
+          "橫山書法藝術館五方盒子建築倒映埤塘水面，光影層次迷人",
+          "Xpark 都會型水生公園與置地廣場，打造雨天也能玩整天的行程",
+          "歲末耶誕燈飾與跨年晚會氛圍濃厚，為 2027 畫下圓滿句點"
+        ],
+        tip: "搭乘機場捷運至 A17 領航站或 A18 高鐵桃園站步行即達，交通極為便利。",
+        note: "12/25 行憲紀念日（星期六）",
+        events: {
+          7: { label: "大雪", type: "solar" },
+          22: { label: "冬至", type: "solar" },
+          25: { label: "行憲紀念", type: "holiday" }
+        }
+      }
+    ];
+
+    // Build exact 2027 Calendar Cells
+    function buildCalendarDays(year, monthIndex, events) {
+      const firstDay = new Date(year, monthIndex, 1).getDay();
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      let html = "";
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="day-cell empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dow = (firstDay + day - 1) % 7;
+        const ev = events[day];
+        let classes = ["day-cell"];
+        if (dow === 0) classes.push("sun");
+        if (dow === 6) classes.push("sat");
+        if (ev) {
+          classes.push(ev.type === "holiday" ? "holiday" : "solar");
+        }
+        html += `
+          <div class="${classes.join(" ")}">
+            <span class="day-num">${day}</span>
+            ${ev ? `<span class="day-tag">${ev.label}</span>` : ""}
+          </div>
+        `;
+      }
+
+      const totalCells = firstDay + daysInMonth;
+      const targetCells = totalCells <= 35 ? 35 : 42;
+      for (let j = totalCells; j < targetCells; j++) {
+        html += `<div class="day-cell empty"></div>`;
+      }
+
+      return html;
+    }
+
+    // Initialize Slides & Overview Grids
+    function initPresentation() {
+      const wrapper = document.getElementById("slidesWrapper");
+      const endingSlide = wrapper.lastElementChild;
+      const yearOverviewGrid = document.getElementById("yearOverviewGrid");
+
+      monthsData.forEach((m, idx) => {
+        // 1. Add to Slide 2 Annual Overview Grid with Photo Thumbnail
+        const miniCard = document.createElement("div");
+        miniCard.className = "mini-month-card";
+        miniCard.style.setProperty("--card-accent", m.themeColor);
+        miniCard.style.setProperty("--card-gradient", m.gradient);
+        miniCard.onclick = () => goToSlide(idx + 2);
+        miniCard.innerHTML = `
+          <div class="mini-thumb-wrap">
+            <img src="${m.imageUrl}" alt="${m.spot}" loading="lazy" onerror="this.style.display='none'" />
+            <span class="mini-month-badge">2027 / ${String(m.month).padStart(2, "0")}</span>
+            <span class="mini-dist-badge">${m.district}</span>
+          </div>
+          <div class="mini-card-body">
+            <div class="mini-month-spot">${m.spot}</div>
+            <div class="mini-month-theme">${m.subtitle.split("・")[0]}</div>
+          </div>
+        `;
+        yearOverviewGrid.appendChild(miniCard);
+
+        // 2. Create Monthly Calendar Slide with Full-Bleed Scenic Photo
+        const slide = document.createElement("section");
+        slide.className = "slide";
+        slide.style.setProperty("--theme-color", m.themeColor);
+        slide.style.setProperty("--theme-gradient", m.gradient);
+        slide.dataset.title = `${m.month}月｜${m.district}・${m.spot}`;
+        slide.dataset.sub = m.subtitle;
+        slide.dataset.thumb = m.imageUrl;
+
+        slide.innerHTML = `
+          <div class="month-layout">
+            <article class="scenic-card">
+              <div class="scenic-banner">
+                <img class="scenic-photo" src="${m.imageUrl}" alt="桃園${m.district}${m.spot}" onerror="this.style.display='none'" />
+                <div class="scenic-photo-overlay"></div>
+                <div class="scenic-banner-content">
+                  <span class="month-badge-large">2027年 ${m.month}月</span>
+                  <span class="district-tag">📍 桃園市${m.district}</span>
+                </div>
+                <div class="scenic-title-group">
+                  <h2>${m.spot}</h2>
+                  <p>${m.subtitle}</p>
+                </div>
+              </div>
+              <div class="scenic-body">
+                <p class="scenic-desc">${m.desc}</p>
+                <ul class="highlights-list">
+                  ${m.highlights.map(item => `<li>${item}</li>`).join("")}
+                </ul>
+                <div class="travel-tip-box">
+                  <strong>💡 旅人貼心提示：</strong>${m.tip}
+                </div>
+              </div>
+            </article>
+
+            <div class="calendar-card">
+              <div class="cal-header">
+                <div class="cal-year-month">
+                  <span class="cal-month-big">${String(m.month).padStart(2, "0")}月</span>
+                  <span class="cal-en-sub">2027 ${m.en}</span>
+                </div>
+                <div class="cal-legend">
+                  <span><i class="legend-dot" style="background:#e11d48;"></i>週日/國定節日</span>
+                  <span><i class="legend-dot" style="background:#0f766e;"></i>二十四節氣</span>
+                </div>
+              </div>
+              <div class="weekdays-row">
+                <span>日 SUN</span>
+                <span>一 MON</span>
+                <span>二 TUE</span>
+                <span>三 WED</span>
+                <span>四 THU</span>
+                <span>五 FRI</span>
+                <span>六 SAT</span>
+              </div>
+              <div class="days-grid">
+                ${buildCalendarDays(2027, m.month - 1, m.events)}
+              </div>
+              <div class="cal-footer-note">
+                <span>🗓️ ${m.note}</span>
+                <span>漫遊桃園・2027 實景月曆</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        wrapper.insertBefore(slide, endingSlide);
+      });
+
+      buildOverviewModal();
+      updateUI();
+    }
+
+    // Slide Navigation State & Logic
+    let currentSlide = 0;
+
+    function getSlides() {
+      return Array.from(document.querySelectorAll(".slide"));
+    }
+
+    function goToSlide(index) {
+      const slides = getSlides();
+      if (index < 0 || index >= slides.length) return;
+
+      slides.forEach((s, i) => {
+        s.classList.remove("active", "prev");
+        if (i === index) {
+          s.classList.add("active");
+          s.scrollTop = 0;
+        } else if (i < index) {
+          s.classList.add("prev");
+        }
+      });
+
+      currentSlide = index;
+      updateUI();
+      toggleOverview(false);
+    }
+
+    function nextSlide() {
+      const slides = getSlides();
+      if (currentSlide < slides.length - 1) {
+        goToSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      }
+    }
+
+    function updateUI() {
+      const slides = getSlides();
+      const total = slides.length;
+      document.getElementById("pageIndicator").textContent = `${currentSlide + 1} / ${total}`;
+      document.getElementById("prevBtn").disabled = currentSlide === 0;
+      document.getElementById("nextBtn").disabled = currentSlide === total - 1;
+
+      const progress = ((currentSlide + 1) / total) * 100;
+      document.getElementById("progressBar").style.width = `${progress}%`;
+
+      document.querySelectorAll(".overview-item").forEach((item, idx) => {
+        item.classList.toggle("current", idx === currentSlide);
+      });
+    }
+
+    // Overview Grid Modal
+    function buildOverviewModal() {
+      const grid = document.getElementById("overviewGrid");
+      const slides = getSlides();
+      grid.innerHTML = "";
+      slides.forEach((slide, idx) => {
+        const item = document.createElement("div");
+        item.className = "overview-item";
+        item.onclick = () => goToSlide(idx);
+        const thumbHtml = slide.dataset.thumb
+          ? `<img class="overview-item-img" src="${slide.dataset.thumb}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+          : "";
+        item.innerHTML = `
+          ${thumbHtml}
+          <div class="overview-item-body">
+            <div class="overview-item-num">第 ${idx + 1} 頁</div>
+            <div class="overview-item-title">${slide.dataset.title || "投影片"}</div>
+            <div class="overview-item-sub">${slide.dataset.sub || ""}</div>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function toggleOverview(forceState) {
+      const modal = document.getElementById("overviewModal");
+      const isOpen = typeof forceState === "boolean" ? forceState : !modal.classList.contains("open");
+      modal.classList.toggle("open", isOpen);
+      if (isOpen) updateUI();
+    }
+
+    // Fullscreen Toggle
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+      const modalOpen = document.getElementById("overviewModal").classList.contains("open");
+      if (e.key === "Escape" && modalOpen) {
+        toggleOverview(false);
+        return;
+      }
+
+      if (e.key === "g" || e.key === "G") {
+        toggleOverview();
+        return;
+      }
+
+      if (e.key === "f" || e.key === "F") {
+        toggleFullscreen();
+        return;
+      }
+
+      if (modalOpen) return;
+
+      switch (e.key) {
+        case "ArrowRight":
+        case "PageDown":
+        case " ":
+          e.preventDefault();
+          nextSlide();
+          break;
+        case "ArrowLeft":
+        case "PageUp":
+          e.preventDefault();
+          prevSlide();
+          break;
+        case "Home":
+          e.preventDefault();
+          goToSlide(0);
+          break;
+        case "End":
+          e.preventDefault();
+          goToSlide(getSlides().length - 1);
+          break;
+      }
+    });
+
+    // Touch Swipe Support for Mobile/Tablet
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const wrapperEl = document.getElementById("slidesWrapper");
+
+    wrapperEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    wrapperEl.addEventListener("touchend", (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const deltaX = touchEndX - touchStartX;
+      if (Math.abs(deltaX) > 50) {
+        if (deltaX < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Run Initialization
+    initPresentation();
+  </script>
+</body>
+</html>
