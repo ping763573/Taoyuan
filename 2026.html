@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026年全台九合一選舉結果：數據與政治板塊變化分析</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #0F172A;
+      color: #F8FAFC;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 投影片容器與轉場動畫 */
+    .slides-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 2.25rem 3.5rem 4.5rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px) scale(0.99);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.4s;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 10;
+    }
+
+    /* 響應式內距微調，確保小螢幕不裁切 */
+    @media (max-width: 768px) {
+      .slide {
+        padding: 1.25rem 1.25rem 4rem 1.25rem;
+      }
+    }
+
+    /* 進度條動畫 */
+    .progress-bar-fill {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 長條圖進場動畫 */
+    .slide.active .bar-animate {
+      animation: growWidth 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes growWidth {
+      from { width: 0%; }
+    }
+
+    /* 總覽模式遮罩 */
+    .overview-modal {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .overview-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* 細節卡片陰影與懸停效果 */
+    .data-card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .data-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.35);
+    }
+
+    /* 數據標註標籤 */
+    .placeholder-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .placeholder-badge-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background-color: #FEF3C7;
+      color: #B45309;
+      border: 1px solid #FDE68A;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部進度條 -->
+  <div class="fixed top-0 left-0 w-full h-1.5 bg-slate-800 z-50">
+    <div id="progressBar" class="progress-bar-fill h-full bg-gradient-to-r from-indigo-500 via-teal-400 to-amber-400" style="width: 12.5%;"></div>
+  </div>
+
+  <!-- 投影片主視窗 -->
+  <main class="slides-viewport" id="slidesContainer">
+
+    <!-- 第 1 頁：封面頁 -->
+    <section class="slide active bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950" data-title="封面：2026九合一選舉結果分析">
+      <!-- 背景幾何裝飾 -->
+      <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-indigo-600/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-24 bottom-12 w-80 h-80 rounded-full bg-teal-500/10 blur-3xl pointer-events-none"></div>
+
+      <!-- 頂部標籤列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 z-10">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs sm:text-sm font-bold tracking-wider">
+            TAIWAN LOCAL ELECTIONS 2026
+          </span>
+          <span class="placeholder-badge">
+            <i class="fa-solid fa-database"></i> 數據欄位範例（可依中選會公告替換）
+          </span>
+        </div>
+        <div class="text-slate-400 text-xs sm:text-sm font-medium">
+          政經數據觀察簡報框架
+        </div>
+      </div>
+
+      <!-- 中央主視覺標題 -->
+      <div class="my-auto max-w-5xl z-10">
+        <div class="w-16 h-1.5 bg-amber-400 rounded-full mb-6"></div>
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight mb-5">
+          2026年全台九合一選舉結果：<br>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-teal-200 to-amber-200">
+            數據結構與政治板塊變化分析
+          </span>
+        </h1>
+        <p class="text-base sm:text-xl text-slate-300 font-normal max-w-3xl leading-relaxed mb-8">
+          從全台投票動員結構、22縣市首長版圖消長、六都關鍵指標到地方議會多黨生態重組，系統化解析選後地方治理新格局。
+        </p>
+
+        <!-- 簡報重點摘要膠囊 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl">
+          <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 backdrop-blur-sm">
+            <div class="text-xs text-slate-400 mb-1">分析範圍</div>
+            <div class="text-sm sm:text-base font-bold text-white">全台 22 縣市</div>
+          </div>
+          <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 backdrop-blur-sm">
+            <div class="text-xs text-slate-400 mb-1">核心層級</div>
+            <div class="text-sm sm:text-base font-bold text-teal-300">首長與地方議會</div>
+          </div>
+          <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 backdrop-blur-sm">
+            <div class="text-xs text-slate-400 mb-1">比較基準</div>
+            <div class="text-sm sm:text-base font-bold text-indigo-300">2022 vs 2026</div>
+          </div>
+          <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 backdrop-blur-sm">
+            <div class="text-xs text-slate-400 mb-1">資料狀態</div>
+            <div class="text-sm sm:text-base font-bold text-amber-300">標準化指標框架</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作提示 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 border-t border-slate-800 pt-3 z-10">
+        <div>建議使用全螢幕模式檢視以獲得最佳視覺體驗</div>
+        <div class="flex items-center gap-4">
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300">→</kbd> 翻頁</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300">G</kbd> 總覽</span>
+          <span><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300">F</kbd> 全螢幕</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 頁：簡報大綱與核心分析框架 -->
+    <section class="slide bg-slate-900" data-title="簡報大綱與核心分析框架">
+      <!-- 頁首 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase">FRAMEWORK & OVERVIEW</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">簡報大綱與四大核心分析維度</h2>
+        </div>
+        <span class="placeholder-badge">數據欄位範例（可依中選會公告替換）</span>
+      </div>
+
+      <!-- 四大維度卡片網格 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 my-auto">
+        <!-- 卡片 1 -->
+        <div class="data-card p-5 sm:p-6 border-l-4 border-indigo-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-users-viewfinder"></i>
+              </span>
+              <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">DIMENSION 01</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">投票結構與動員效能</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              檢視全台選舉人數規模、直轄市與非直轄市投票率落差、首投族參與度及無效票（廢票）比例變化。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>關鍵指標：投票率、有效票率</span>
+            <span class="font-semibold text-indigo-600">對應第 3 頁 →</span>
+          </div>
+        </div>
+
+        <!-- 卡片 2 -->
+        <div class="data-card p-5 sm:p-6 border-l-4 border-teal-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-map-location-dot"></i>
+              </span>
+              <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">DIMENSION 02</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">22縣市首長版圖消長</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              比較 2022 與 2026 年主要政黨與無黨籍執政縣市數量增減、總得票率消長及關鍵搖擺縣市翻轉軌跡。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>關鍵指標：席次淨增減、得票率差</span>
+            <span class="font-semibold text-teal-700">對應第 4 頁 →</span>
+          </div>
+        </div>
+
+        <!-- 卡片 3 -->
+        <div class="data-card p-5 sm:p-6 border-l-4 border-amber-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-city"></i>
+              </span>
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">DIMENSION 03</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">六都關鍵戰區板塊移動</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              聚焦北北桃與中南高六大直轄市的選票集中度、政績延續 vs 政黨輪替動能，以及都會區中間選民流向。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>關鍵指標：六都得票結構、勝差率</span>
+            <span class="font-semibold text-amber-700">對應第 5 頁 →</span>
+          </div>
+        </div>
+
+        <!-- 卡片 4 -->
+        <div class="data-card p-5 sm:p-6 border-l-4 border-violet-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-landmark"></i>
+              </span>
+              <span class="text-xs font-bold text-violet-700 bg-violet-50 px-2.5 py-1 rounded-full">DIMENSION 04</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2">地方議會與基層板塊重組</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              追蹤全國縣市議員席次變化、第三勢力與無黨籍生存空間，以及「府會一致」或「朝小野大」的治理格局。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>關鍵指標：議員席次佔比、黨團門檻</span>
+            <span class="font-semibold text-violet-700">對應第 6–8 頁 →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部說明 -->
+      <div class="text-xs text-slate-400 flex justify-between items-center">
+        <span>分析方法論：結合總體得票結構與區域微觀板塊對照</span>
+        <span>2026 九合一選舉數據分析框架</span>
+      </div>
+    </section>
+
+    <!-- 第 3 頁：全台投票結構與動員指標 -->
+    <section class="slide bg-slate-900" data-title="全台投票結構與動員指標">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-teal-400 uppercase">TURNOUT & MOBILIZATION</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">全台投票結構與動員指標框架</h2>
+        </div>
+        <span class="placeholder-badge">數據欄位範例（可依中選會公告替換）</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto items-stretch">
+        <!-- 左側 3 張 KPI 數據卡 -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-3.5">
+          <div class="data-card p-4 sm:p-5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-500 mb-1">全台合格選舉人數</div>
+              <div class="text-2xl sm:text-3xl font-black text-slate-900">[待填入] <span class="text-sm font-medium text-slate-500">萬人</span></div>
+              <div class="text-xs text-indigo-600 font-medium mt-1">較 2022 年增減：[±X.X%] 範例欄位</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+          </div>
+
+          <div class="data-card p-4 sm:p-5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-500 mb-1">全台縣市長平均投票率</div>
+              <div class="text-2xl sm:text-3xl font-black text-teal-700">[XX.XX%] <span class="text-sm font-medium text-slate-500">範例值</span></div>
+              <div class="text-xs text-slate-500 mt-1">高競爭選區與低競爭選區落差觀察</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-check-to-slot"></i>
+            </div>
+          </div>
+
+          <div class="data-card p-4 sm:p-5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-500 mb-1">無效票（廢票）與分裂投票率</div>
+              <div class="text-2xl sm:text-3xl font-black text-amber-600">[X.XX%] <span class="text-sm font-medium text-slate-500">範例值</span></div>
+              <div class="text-xs text-slate-500 mt-1">反映中間選民對候選人滿意度指標</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-scale-unbalanced"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 CSS 長條對比圖與選民結構分析 -->
+        <div class="lg:col-span-7 data-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">各類選區投票率與動員強度對比（視覺化範例）</h3>
+              <span class="placeholder-badge-light">示意比例</span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Bar 1 -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+                  <span class="text-slate-700">六都直轄市平均投票率</span>
+                  <span class="text-indigo-700">[XX.X%]（動員基準線）</span>
+                </div>
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-animate h-full bg-indigo-600 rounded-full" style="width: 66%;"></div>
+                </div>
+              </div>
+
+              <!-- Bar 2 -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+                  <span class="text-slate-700">一般縣市（16縣市）平均投票率</span>
+                  <span class="text-teal-700">[XX.X%]（地方組織盤指標）</span>
+                </div>
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-animate h-full bg-teal-600 rounded-full" style="width: 64%;"></div>
+                </div>
+              </div>
+
+              <!-- Bar 3 -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+                  <span class="text-slate-700">高度激戰搖擺選區（三腳督／五五波）</span>
+                  <span class="text-amber-600">[XX.X%]（返鄉投票催出高點）</span>
+                </div>
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-animate h-full bg-amber-500 rounded-full" style="width: 72%;"></div>
+                </div>
+              </div>
+
+              <!-- Bar 4 -->
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+                  <span class="text-slate-700">首投族與青年族群（20–29歲）預估投票率</span>
+                  <span class="text-violet-700">[XX.X%]（議題驅動敏感度高）</span>
+                </div>
+                <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="bar-animate h-full bg-violet-600 rounded-full" style="width: 54%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+            <div class="bg-slate-50 p-2.5 rounded-lg">
+              <strong class="text-slate-900">空氣票 vs 組織票：</strong>高投票率通常有利於議題與空氣票擴散；低投票率則凸顯傳統基層組織動員優勢。
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-lg">
+              <strong class="text-slate-900">分裂投票觀察：</strong>同一選區「市長票」與「議員票」之政黨得票差距，可衡量候選人個人魅力溢價。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between">
+        <span>註：圖表長條寬度為結構示意比例，正式簡報請代入中選會公告之實際投票率數據。</span>
+        <span>指標維度 01</span>
+      </div>
+    </section>
+
+    <!-- 第 4 頁：22縣市首長版圖消長對比 -->
+    <section class="slide bg-slate-900" data-title="22縣市首長版圖消長對比">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase">COUNTY & CITY EXECUTIVE MAP</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">22縣市首長版圖消長對比（2022 vs 2026）</h2>
+        </div>
+        <span class="placeholder-badge">數據欄位範例（可依中選會公告替換）</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-auto">
+        <!-- 左欄：執政版圖比例條對比 -->
+        <div class="data-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">22縣市執政席次結構演變</h3>
+              <span class="placeholder-badge-light">席次與佔比框架</span>
+            </div>
+
+            <!-- 2022 基準版圖 -->
+            <div class="mb-5">
+              <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                <span>2022 上屆執政版圖基準（共22縣市）</span>
+                <span>政黨席次分佈參考</span>
+              </div>
+              <div class="w-full h-7 rounded-lg overflow-hidden flex text-xs font-bold text-white shadow-inner">
+                <div class="bg-indigo-600 flex items-center justify-center" style="width: 63.6%;">政黨 A [14席]</div>
+                <div class="bg-teal-600 flex items-center justify-center" style="width: 22.7%;">政黨 B [5席]</div>
+                <div class="bg-amber-500 flex items-center justify-center" style="width: 13.7%;">其他/無黨 [3]</div>
+              </div>
+            </div>
+
+            <!-- 2026 本屆結果版圖（待填入） -->
+            <div class="mb-5">
+              <div class="flex justify-between text-xs font-bold text-slate-900 mb-1.5">
+                <span>2026 本屆開票結果版圖（待填入實際席次）</span>
+                <span class="text-amber-700">版圖消長指標</span>
+              </div>
+              <div class="w-full h-8 rounded-lg overflow-hidden flex text-xs font-bold text-white shadow-inner border-2 border-slate-200">
+                <div class="bar-animate bg-indigo-600 flex items-center justify-center" style="width: 45.5%;">政黨 A [X席]</div>
+                <div class="bar-animate bg-teal-600 flex items-center justify-center" style="width: 45.5%;">政黨 B [Y席]</div>
+                <div class="bar-animate bg-slate-500 flex items-center justify-center" style="width: 9.0%;">無黨 [Z]</div>
+              </div>
+            </div>
+
+            <!-- 總得票率對比欄 -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 mb-2">全台縣市長總得票率對比欄位</div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                  <div class="text-xs text-indigo-600 font-bold">主要政黨 A</div>
+                  <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">[XX.X%]</div>
+                  <div class="text-[11px] text-slate-400">較上屆 [±X.X%]</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                  <div class="text-xs text-teal-600 font-bold">主要政黨 B</div>
+                  <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">[XX.X%]</div>
+                  <div class="text-[11px] text-slate-400">較上屆 [±X.X%]</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                  <div class="text-xs text-amber-600 font-bold">第三勢力/無黨</div>
+                  <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">[XX.X%]</div>
+                  <div class="text-[11px] text-slate-400">較上屆 [±X.X%]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：板塊轉移與搖擺縣市分類 -->
+        <div class="data-card p-5 sm:p-6 flex flex-col justify-between">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">板塊移動分類與關鍵搖擺縣市觀察</h3>
+
+          <div class="space-y-3 my-auto">
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-indigo-700"><i class="fa-solid fa-shield-halved mr-1"></i> 穩固連任與基本盤防線</span>
+                <span class="text-xs font-semibold text-slate-500">[待填入縣市名單]</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                觀察現任首長施政滿意度是否成功轉化為連任紅利，以及傳統優勢選區得票率是否維持過半門檻。
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-teal-700"><i class="fa-solid fa-arrows-rotate mr-1"></i> 政黨輪替與版圖翻轉區</span>
+                <span class="text-xs font-semibold text-slate-500">[待填入翻轉縣市]</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                聚焦「任期屆滿交棒選區」與「長期執政疲乏選區」，檢視在野陣營整合效應與新世代候選人突破能力。
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-amber-700"><i class="fa-solid fa-code-branch mr-1"></i> 多強競逐與關鍵少數影響區</span>
+                <span class="text-xs font-semibold text-slate-500">[待填入激戰縣市]</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                分析第三方候選人參選造成的票源分流比例，評估棄保效應發生程度與最終勝敗差距（勝差票數）。
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+            <span>核心判讀：席次反映「贏者全拿」結果，總得票率反映「真實民意基礎」</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between">
+        <span>註：2022年數據為歷史基準參考，2026年欄位請依實際開票結果填入。</span>
+        <span>指標維度 02</span>
+      </div>
+    </section>
+
+    <!-- 第 5 頁：六都關鍵戰區板塊移動分析 -->
+    <section class="slide bg-slate-900" data-title="六都關鍵戰區板塊移動分析">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-amber-400 uppercase">SIX SPECIAL MUNICIPALITIES</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">六都關鍵戰區選票結構與板塊移動</h2>
+        </div>
+        <span class="placeholder-badge">數據欄位範例（可依中選會公告替換）</span>
+      </div>
+
+      <!-- 六都六宮格卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 my-auto">
+        <!-- 台北市 -->
+        <div class="data-card p-4 border-t-4 border-indigo-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">台北市</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">首都指標區</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">當選人 / 政黨：<strong class="text-slate-800">[待填入公告結果]</strong></div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>板塊看點：</strong>檢視市中心文教區與外圍行政區（士林北投、內湖南港）的選票消長，及中間選民流向。
+            </p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-[11px] font-semibold text-slate-500">
+            <span>得票率：[XX.X%]</span>
+            <span>勝差率：[±X.X%]</span>
+          </div>
+        </div>
+
+        <!-- 新北市 -->
+        <div class="data-card p-4 border-t-4 border-indigo-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">新北市</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">全台最大票倉</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">當選人 / 政黨：<strong class="text-slate-800">[待填入公告結果]</strong></div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>板塊看點：</strong>觀察三重蘆洲、新莊板橋與雙和新店三大板塊的消長，及外來移入人口新興重劃區投票傾向。
+            </p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-[11px] font-semibold text-slate-500">
+            <span>得票率：[XX.X%]</span>
+            <span>勝差率：[±X.X%]</span>
+          </div>
+        </div>
+
+        <!-- 桃園市 -->
+        <div class="data-card p-4 border-t-4 border-indigo-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">桃園市</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">北南軸線樞紐</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">當選人 / 政黨：<strong class="text-slate-800">[待填入公告結果]</strong></div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>板塊看點：</strong>分析北桃園都會區與南桃園客家選區的結構平衡，以及航空城與軌道建設議題的選票轉化率。
+            </p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-[11px] font-semibold text-slate-500">
+            <span>得票率：[XX.X%]</span>
+            <span>勝差率：[±X.X%]</span>
+          </div>
+        </div>
+
+        <!-- 台中市 -->
+        <div class="data-card p-4 border-t-4 border-amber-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">台中市</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">中台灣決戰點</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">當選人 / 政黨：<strong class="text-slate-800">[待填入公告結果]</strong></div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>板塊看點：</strong>歷年全國選情風向球，重點檢視原台中市區、山線、海線與屯區四大區塊的票源消長。
+            </p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-[11px] font-semibold text-slate-500">
+            <span>得票率：[XX.X%]</span>
+            <span>勝差率：[±X.X%]</span>
+          </div>
+        </div>
+
+        <!-- 台南市 -->
+        <div class="data-card p-4 border-t-4 border-teal-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">台南市</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700">南台灣指標區</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">當選人 / 政黨：<strong class="text-slate-800">[待填入公告結果]</strong></div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>板塊看點：</strong>檢視執政陣營初選後整合程度、原台南縣區農漁會系統動向，以及南科新貴選區投票變化。
+            </p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-[11px] font-semibold text-slate-500">
+            <span>得票率：[XX.X%]</span>
+            <span>勝差率：[±X.X%]</span>
+          </div>
+        </div>
+
+        <!-- 高雄市 -->
+        <div class="data-card p-4 border-t-4 border-teal-600 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base sm:text-lg font-black text-slate-900">高雄市</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-700">產業轉型戰區</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">當選人 / 政黨：<strong class="text-slate-800">[待填入公告結果]</strong></div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>板塊看點：</strong>觀察北高雄科技廊帶人口增長帶來的選民結構年輕化，以及原高雄縣區（鳳山、岡山、旗美）支持度。
+            </p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex justify-between text-[11px] font-semibold text-slate-500">
+            <span>得票率：[XX.X%]</span>
+            <span>勝差率：[±X.X%]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between">
+        <span>六都選舉人數佔全台近七成，其板塊消長直接決定全國政黨氣勢消長。</span>
+        <span>指標維度 03</span>
+      </div>
+    </section>
+
+    <!-- 第 6 頁：地方議會席次與政黨生態重組 -->
+    <section class="slide bg-slate-900" data-title="地方議會席次與政黨生態重組">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-violet-400 uppercase">LOCAL COUNCILS & MULTIPARTY DYNAMICS</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">地方議會席次與政黨生態重組</h2>
+        </div>
+        <span class="placeholder-badge">數據欄位範例（可依中選會公告替換）</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto items-stretch">
+        <!-- 左側：CSS 水平堆疊長條圖 -->
+        <div class="lg:col-span-6 data-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">全台縣市議員總席次政黨結構（示意比例）</h3>
+              <span class="placeholder-badge-light">約 910 席總規模</span>
+            </div>
+
+            <!-- 水平堆疊圖 1：直轄市議會 -->
+            <div class="mb-4">
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>六都直轄市議會席次分佈</span>
+                <span>[待填入實際席次]</span>
+              </div>
+              <div class="w-full h-7 rounded-lg overflow-hidden flex text-[11px] font-bold text-white">
+                <div class="bar-animate bg-indigo-600 flex items-center justify-center" style="width: 42%;">主要政黨 A</div>
+                <div class="bar-animate bg-teal-600 flex items-center justify-center" style="width: 43%;">主要政黨 B</div>
+                <div class="bar-animate bg-violet-600 flex items-center justify-center" style="width: 6%;">第三勢力</div>
+                <div class="bar-animate bg-slate-500 flex items-center justify-center" style="width: 9%;">無黨</div>
+              </div>
+            </div>
+
+            <!-- 水平堆疊圖 2：16縣市議會 -->
+            <div class="mb-5">
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>非直轄市（16縣市）議會席次分佈</span>
+                <span>[待填入實際席次]</span>
+              </div>
+              <div class="w-full h-7 rounded-lg overflow-hidden flex text-[11px] font-bold text-white">
+                <div class="bar-animate bg-indigo-600 flex items-center justify-center" style="width: 36%;">主要政黨 A</div>
+                <div class="bar-animate bg-teal-600 flex items-center justify-center" style="width: 28%;">主要政黨 B</div>
+                <div class="bar-animate bg-violet-600 flex items-center justify-center" style="width: 4%;">第三勢力</div>
+                <div class="bar-animate bg-slate-500 flex items-center justify-center" style="width: 32%;">無黨籍實力派</div>
+              </div>
+            </div>
+
+            <!-- 圖例說明 -->
+            <div class="flex flex-wrap gap-3 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></i> 主要政黨 A</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-teal-600 inline-block"></i> 主要政黨 B</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-violet-600 inline-block"></i> 第三勢力政黨</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-slate-500 inline-block"></i> 無黨籍及其他</span>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
+            <strong>核心趨勢：</strong>複數選區相對多數決（SNTV）制度下，小黨與無黨籍更容易在都會區與地方派系選區突圍。
+          </div>
+        </div>
+
+        <!-- 右側：比較表格 -->
+        <div class="lg:col-span-6 data-card p-5 sm:p-6 flex flex-col justify-between overflow-hidden">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">議會席次消長與地方治理結構對照表</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-white">
+                    <th class="py-2.5 px-3 rounded-tl-lg">政黨 / 陣營</th>
+                    <th class="py-2.5 px-3">2022 席次</th>
+                    <th class="py-2.5 px-3">2026 席次</th>
+                    <th class="py-2.5 px-3 rounded-tr-lg">板塊變化指標</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-700">
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-indigo-700">主要政黨 A</td>
+                    <td class="py-2.5 px-3">[基準席次]</td>
+                    <td class="py-2.5 px-3 font-bold">[待填入]</td>
+                    <td class="py-2.5 px-3 text-xs">都會區 vs 縣市基層消長</td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-teal-700">主要政黨 B</td>
+                    <td class="py-2.5 px-3">[基準席次]</td>
+                    <td class="py-2.5 px-3 font-bold">[待填入]</td>
+                    <td class="py-2.5 px-3 text-xs">提名策略與配票效率檢驗</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-violet-700">第三勢力政黨</td>
+                    <td class="py-2.5 px-3">[基準席次]</td>
+                    <td class="py-2.5 px-3 font-bold">[待填入]</td>
+                    <td class="py-2.5 px-3 text-xs">是否跨過議會黨團成立門檻</td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-slate-700">無黨籍與地方派系</td>
+                    <td class="py-2.5 px-3">[基準席次]</td>
+                    <td class="py-2.5 px-3 font-bold">[待填入]</td>
+                    <td class="py-2.5 px-3 text-xs">正副議長選舉關鍵槓桿力量</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-4 bg-violet-50 border border-violet-100 rounded-xl p-3.5 text-xs text-slate-700">
+            <div class="font-bold text-violet-800 mb-1"><i class="fa-solid fa-gavel mr-1"></i> 選後首要政治攻防：正副議長選舉與府會關係</div>
+            若多數縣市議會呈現「三黨不過半」，無黨籍聯盟與第三勢力議員將成為決定議長寶座及未來四年預算審查的關鍵少數。
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between">
+        <span>議會席次變化往往比首長選舉更能反映基層組織與新興政黨的扎根深度。</span>
+        <span>指標維度 04</span>
+      </div>
+    </section>
+
+    <!-- 第 7 頁：選民結構與政治板塊遷移趨勢 -->
+    <section class="slide bg-slate-900" data-title="選民結構與政治板塊遷移趨勢">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-teal-400 uppercase">STRUCTURAL SHIFTS & TRENDS</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">選民結構與政治板塊遷移三大趨勢</h2>
+        </div>
+        <span class="placeholder-badge">政治板塊深度分析框架</span>
+      </div>
+
+      <!-- 三欄結構化趨勢卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 my-auto">
+        <!-- 趨勢一：區域板塊 -->
+        <div class="data-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg mb-3">
+              <i class="fa-solid fa-compass"></i>
+            </div>
+            <div class="text-xs font-bold text-indigo-600 mb-1">TREND 01 / 地理空間重組</div>
+            <h3 class="text-lg font-black text-slate-900 mb-2.5">「北藍南綠」傳統界線模糊化</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+              隨著產業園區南移與高鐵生活圈成形，傳統單純以「濁水溪」劃分的政治版圖逐漸轉向「都會科技走廊 vs 傳統農漁業鄉鎮」的新結構對比。
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-700">
+            <strong>觀察指標：</strong>竹科、中科、南科周邊行政區之選票結構高度趨同，重視交通、教育與居住品質。
+          </div>
+        </div>
+
+        <!-- 趨勢二：世代投票行為 -->
+        <div class="data-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg mb-3">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div class="text-xs font-bold text-teal-700 mb-1">TREND 02 / 世代與政黨認同</div>
+            <h3 class="text-lg font-black text-slate-900 mb-2.5">政黨忠誠度下降與游離化</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+              40歲以下青壯年選民對傳統兩大黨的固定認同持續弱化，呈現高度「議題導向」與「候選人個人特質導向」，造就劇烈的鐘擺效應。
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-700">
+            <strong>觀察指標：</strong>無政黨傾向選民比例攀升，選舉最後兩週的突發事件對得票率影響幅度擴大。
+          </div>
+        </div>
+
+        <!-- 趨勢三：議題驅動力 -->
+        <div class="data-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mb-3">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div class="text-xs font-bold text-amber-700 mb-1">TREND 03 / 選戰主軸演進</div>
+            <h3 class="text-lg font-black text-slate-900 mb-2.5">民生治理與能源經濟成勝負手</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+              相較於總統大選的國政與兩岸主軸，九合一地方選舉更聚焦於物價通膨體感、住宅政策、區域供電穩定及地方基礎建設執行力。
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-700">
+            <strong>觀察指標：</strong>「中央執政包袱」與「地方現任政績」的雙重檢驗機制同時發揮作用。
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部時間軸演進示意 -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-amber-300"><i class="fa-solid fa-timeline mr-1.5"></i>台灣地方選舉板塊演進脈絡：</span>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-slate-300">
+          <span>2014 公民浪潮轉折</span>
+          <i class="fa-solid fa-chevron-right text-slate-500"></i>
+          <span>2018 鐘擺劇烈反轉</span>
+          <i class="fa-solid fa-chevron-right text-slate-500"></i>
+          <span>2022 地方穩健守成</span>
+          <i class="fa-solid fa-chevron-right text-slate-500"></i>
+          <span class="text-white font-bold underline decoration-amber-400">2026 多黨均衡與世代交替</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 8 頁：結論與2028大選前瞻觀察 -->
+    <section class="slide bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950" data-title="結論與2028大選前瞻觀察">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-amber-400 uppercase">CONCLUSION & 2028 OUTLOOK</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">總結：選後地方權力新局與 2028 大選前瞻</h2>
+        </div>
+        <span class="placeholder-badge">策略總結與後續追蹤</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto items-stretch">
+        <!-- 左側：三大核心結論 -->
+        <div class="lg:col-span-7 flex flex-col justify-between gap-3.5">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
+            <div class="flex items-start gap-3.5">
+              <span class="w-8 h-8 rounded-lg bg-indigo-500 text-white font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white mb-1">地方諸侯格局重塑，接班梯隊正式浮現</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  2026 選舉完成各政黨中生代縣市長接班布局，六都與關鍵縣市首長的治理績效，將直接成為 2028 總統大選各陣營最重要的組織與政績支點。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
+            <div class="flex items-start gap-3.5">
+              <span class="w-8 h-8 rounded-lg bg-teal-500 text-white font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white mb-1">議會多黨化常態化，協商政治取代單黨獨大</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  隨著第三勢力與無黨籍議員在各地議會取得關鍵席次，地方政府推動重大預算與自治條例時，必須強化跨黨派溝通與政策妥協能力。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
+            <div class="flex items-start gap-3.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white mb-1">中間選民成為決定性力量，政績與民生為王</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  基本盤動員已不足以確保勝選，唯有回應都會居住、區域均衡、科技產業與社會福利等務實需求，方能在高度流動的板塊中贏得過半信任。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：選後三個月關鍵追蹤清單 -->
+        <div class="lg:col-span-5 data-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">POST-ELECTION WATCHLIST</div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-4">選後 90 天關鍵政局追蹤指標</h3>
+
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-teal-600 mt-1"></i>
+                <div>
+                  <strong class="text-slate-900">12月25日 新任首長與議員就職：</strong>觀察各縣市小內閣人事布局及跨黨派延攬人才動向。
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-teal-600 mt-1"></i>
+                <div>
+                  <strong class="text-slate-900">各縣市議會正副議長選舉：</strong>檢驗「藍白合」、「綠無合」或政黨紀律在記名投票中的實際展現。
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-teal-600 mt-1"></i>
+                <div>
+                  <strong class="text-slate-900">帶職參選當選後的立委補選：</strong>若有現任區域立委當選縣市長，三個月內補選結果將牽動立法院席次消長。
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-teal-600 mt-1"></i>
+                <div>
+                  <strong class="text-slate-900">中央與地方財政劃分互動：</strong>新任地方首長對統籌分配稅款與重大建設補助的折衝。
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">簡報結束・感謝聆聽</span>
+            <button onclick="goToSlide(0)" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-indigo-600 transition cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-1"></i> 回到首頁
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-400 flex justify-between">
+        <span>2026年全台九合一選舉結果：數據與政治板塊變化分析</span>
+        <span>簡報結語（第 8 頁 / 共 8 頁）</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部浮動導覽列 -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-4 py-2 rounded-full shadow-2xl flex items-center gap-3 sm:gap-5">
+    <button id="prevBtn" onclick="prevSlide()" title="上一頁 (←)" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white flex items-center justify-center transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+      <i class="fa-solid fa-chevron-left text-xs"></i>
+    </button>
+
+    <div class="text-xs sm:text-sm font-bold text-slate-200 tracking-wider min-w-[4.5rem] text-center">
+      <span id="currentPage" class="text-amber-400">1</span> / <span id="totalPages">8</span>
+    </div>
+
+    <button id="nextBtn" onclick="nextSlide()" title="下一頁 (→ 或 Space)" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white flex items-center justify-center transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+      <i class="fa-solid fa-chevron-right text-xs"></i>
+    </button>
+
+    <div class="w-px h-4 bg-slate-700"></div>
+
+    <button onclick="toggleOverview()" title="投影片總覽 (G)" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+      <i class="fa-solid fa-grip"></i>
+      <span class="hidden sm:inline">總覽</span>
+    </button>
+
+    <button onclick="toggleFullscreen()" id="fullscreenBtn" title="全螢幕切換 (F)" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+      <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
+      <span class="hidden sm:inline">全螢幕</span>
+    </button>
+  </nav>
+
+  <!-- 投影片總覽網格視窗 (G 鍵開啟) -->
+  <div id="overviewModal" class="overview-modal fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md p-6 sm:p-10 flex flex-col">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-black text-white">投影片總覽導覽</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">點擊任一投影片卡片即可快速跳轉（按 ESC 或 G 關閉）</p>
+      </div>
+      <button onclick="toggleOverview()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-y-auto pr-1">
+      <!-- 由 JavaScript 動態生成縮圖卡片 -->
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+
+    const currentPageEl = document.getElementById('currentPage');
+    const totalPagesEl = document.getElementById('totalPages');
+    const progressBarEl = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const fullscreenIcon = document.getElementById('fullscreenIcon');
+
+    totalPagesEl.textContent = totalSlides;
+
+    // 初始化總覽網格
+    function buildOverview() {
+      overviewGrid.innerHTML = '';
+      slides.forEach((slide, idx) => {
+        const title = slide.getAttribute('data-title') || `第 ${idx + 1} 頁`;
+        const card = document.createElement('button');
+        card.className = `text-left p-4 rounded-xl border transition flex flex-col justify-between h-36 cursor-pointer ${
+          idx === currentIndex
+            ? 'bg-indigo-950/80 border-amber-400 ring-2 ring-amber-400/40'
+            : 'bg-slate-900 border-slate-800 hover:border-indigo-500 hover:bg-slate-800/80'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-black ${
+              idx === currentIndex ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+            }">SLIDE 0${idx + 1}</span>
+            ${idx === currentIndex ? '<span class="text-xs text-amber-400 font-bold">目前頁面</span>' : ''}
+          </div>
+          <div class="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2 mt-2">${title}</div>
+          <div class="text-xs text-slate-400 flex items-center justify-between w-full mt-2">
+            <span>點擊前往</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </div>
+        `;
+        card.onclick = () => {
+          goToSlide(idx);
+          toggleOverview(false);
+        };
+        overviewGrid.appendChild(card);
+      });
+    }
+
+    // 更新畫面狀態
+    function updateSlideState() {
+      slides.forEach((slide, idx) => {
+        if (idx === currentIndex) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      currentPageEl.textContent = currentIndex + 1;
+      const progressPercent = ((currentIndex + 1) / totalSlides) * 100;
+      progressBarEl.style.width = `${progressPercent}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalSlides - 1;
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentIndex = index;
+        updateSlideState();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < totalSlides - 1) {
+        currentIndex++;
+        updateSlideState();
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateSlideState();
+      }
+    }
+
+    // 切換總覽模式
+    function toggleOverview(forceState) {
+      const isOpen = overviewModal.classList.contains('open');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+      if (nextState) {
+        buildOverview();
+        overviewModal.classList.add('open');
+      } else {
+        overviewModal.classList.remove('open');
+      }
+    }
+
+    // 切換全螢幕
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        fullscreenIcon.classList.remove('fa-expand');
+        fullscreenIcon.classList.add('fa-compress');
+      } else {
+        fullscreenIcon.classList.remove('fa-compress');
+        fullscreenIcon.classList.add('fa-expand');
+      }
+    });
+
+    // 鍵盤快捷鍵監聽
+    document.addEventListener('keydown', (e) => {
+      const isOverviewOpen = overviewModal.classList.contains('open');
+
+      if (e.key === 'Escape' && isOverviewOpen) {
+        toggleOverview(false);
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        toggleOverview();
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+
+      if (isOverviewOpen) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(totalSlides - 1);
+      }
+    });
+
+    // 觸控滑動翻頁支援 (Mobile / Tablet)
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (overviewModal.classList.contains('open')) return;
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          nextSlide();
+        } else {
+          prevSlide();
+        }
+      }
+    }, { passive: true });
+
+    // 初始化頁面狀態
+    updateSlideState();
+  </script>
+</body>
+</html>
