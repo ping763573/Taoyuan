@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>麥味登 雲林台西店 - 線上團購訂購單</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* 麥味登經典配色 */
+        .bg-mwd-green { background-color: #005826; }
+        .text-mwd-green { color: #005826; }
+        .border-mwd-green { border-color: #005826; }
+        .bg-mwd-yellow { background-color: #fdd000; }
+        .text-mwd-yellow { color: #fdd000; }
+        
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* 隱藏原生捲軸但可滑動 (分類標籤列) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased pb-28 lg:pb-12">
+
+    <!-- 頂部通知訊息框 (取代 alert) -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 頂部店家資訊橫幅 -->
+    <header class="bg-mwd-green text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white text-mwd-green flex items-center justify-center font-black text-sm shadow shrink-0">
+                        MWD
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-black tracking-wide flex items-center gap-2">
+                            麥味登 <span class="text-mwd-yellow">雲林台西店</span>
+                        </h1>
+                        <p class="text-xs text-green-100">
+                            <i class="fas fa-phone-alt mr-1"></i>(05)698-4108 ｜ 雲林縣台西鄉民族路65號
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm w-full sm:w-auto justify-end flex-wrap">
+                <div class="bg-green-900/60 px-3 py-1.5 rounded-lg border border-green-700 text-mwd-yellow font-semibold">
+                    <i class="far fa-clock mr-1"></i>05:15 - 13:00
+                </div>
+                <!-- 直接開啟雲端訂購單試算表連結 -->
+                <a href="https://docs.google.com/spreadsheets/d/1tNdStwNYOb8XlmC8g2sCsEObXuQX04PZgNeqML0vt8w/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="bg-mwd-yellow text-mwd-green hover:bg-yellow-300 font-black px-3.5 py-1.5 rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>開啟雲端訂購單</span>
+                </a>
+                <!-- Google 試算表設定與明顯連動成功標示 -->
+                <button id="headerSheetBtn" onclick="openSheetModal()" class="bg-white text-mwd-green hover:bg-yellow-300 font-bold px-3.5 py-1.5 rounded-lg shadow transition flex items-center gap-2 cursor-pointer">
+                    <i class="fas fa-table text-green-600"></i>
+                    <span id="headerSheetText">試算表連動</span>
+                    <span id="sheetStatusDot" class="w-2.5 h-2.5 rounded-full bg-gray-400" title="尚未綁定雲端試算表"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        
+        <!-- 1. 訂購人基本資料區 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-2">
+                <span class="w-7 h-7 rounded-lg bg-mwd-green text-white flex items-center justify-center text-sm font-bold">1</span>
+                填寫訂購人資訊
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">訂購人姓名 / 暱稱 <span class="text-red-500">*</span></label>
+                    <input type="text" id="customerName" placeholder="例如：王小明" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">用餐方式</label>
+                    <select id="diningType" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 bg-white transition">
+                        <option value="外帶">外帶 (團購預設)</option>
+                        <option value="內用">內用</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">桌號 / 部門分機 (選填)</label>
+                    <input type="text" id="tableNumber" placeholder="內用填桌號，團購填部門" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">整單備註 (選填)</label>
+                    <input type="text" id="orderNote" placeholder="例如：飲料去冰、不要番茄醬" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 菜單選擇與購物車雙欄佈局 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- 左側菜單區 (佔 8 欄) -->
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b pb-3">
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-mwd-green text-white flex items-center justify-center text-sm font-bold">2</span>
+                        選擇餐點與飲品
+                    </h2>
+                    <!-- 搜尋框 -->
+                    <div class="relative w-full sm:w-60">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="searchInput" oninput="renderMenu()" placeholder="搜尋品項名稱..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-600">
+                    </div>
+                </div>
+
+                <!-- 分類切換標籤 -->
+                <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-gray-100">
+                    <!-- 由 JS 動態生成 -->
+                </div>
+
+                <!-- 菜單品項列表 -->
+                <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- 由 JS 動態生成 -->
+                </div>
+            </div>
+
+            <!-- 右側購物車結帳區 (佔 4 欄，桌機版固定跟隨) -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-gray-200 p-4 sm:p-6 lg:sticky lg:top-20">
+                <div class="flex items-center justify-between border-b pb-3 mb-4">
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-shopping-bag text-mwd-green"></i>
+                        目前點餐明細
+                    </h2>
+                    <button onclick="clearCart()" class="text-xs text-red-500 hover:text-red-700 font-medium cursor-pointer">
+                        <i class="fas fa-trash-alt mr-1"></i>清空
+                    </button>
+                </div>
+
+                <!-- 購物車清單 -->
+                <div id="cartItemsContainer" class="max-h-80 overflow-y-auto pr-1 space-y-3 mb-4">
+                    <div class="text-center py-8 text-gray-400 text-sm">
+                        <i class="fas fa-utensils text-3xl mb-2 opacity-40"></i>
+                        <p>尚未選擇任何餐點或飲料</p>
+                    </div>
+                </div>
+
+                <!-- 總計與送出按鈕 -->
+                <div class="border-t pt-4">
+                    <div class="flex justify-between items-center mb-2 text-sm text-gray-600">
+                        <span>總計份數</span>
+                        <span id="totalQty" class="font-bold text-gray-800">0 份</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-base font-bold text-gray-800">應付總金額</span>
+                        <span id="totalPrice" class="text-2xl font-black text-mwd-green">$0</span>
+                    </div>
+                    <button id="submitOrderBtn" onclick="submitOrder()" class="w-full bg-mwd-green hover:bg-green-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base cursor-pointer">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>確認訂購並寫入試算表</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 線上試算表即時紀錄區 -->
+        <section class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b pb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-file-excel text-green-600 text-xl"></i>
+                        <span id="tableSectionTitle">即時訂購紀錄表 (本機預覽)</span>
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-0.5">所有朋友送出的訂單都會自動彙整於此，可切換檢視雲端訂購單即時狀況或匯出 CSV。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- 直接開啟雲端試算表 -->
+                    <a href="https://docs.google.com/spreadsheets/d/1tNdStwNYOb8XlmC8g2sCsEObXuQX04PZgNeqML0vt8w/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fas fa-table"></i>
+                        <span>開啟雲端訂購單試算表</span>
+                    </a>
+                    <!-- 雲端訂購單訂購狀況自動切換鍵 -->
+                    <button id="cloudViewToggleBtn" onclick="toggleCloudAutoSyncView()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i id="cloudViewToggleIcon" class="fas fa-cloud"></i>
+                        <span id="cloudViewToggleText">雲端訂購狀況：關閉 (點此開啟自動同步)</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-download"></i>
+                        <span>下載 CSV 試算表</span>
+                    </button>
+                    <button onclick="copyTableText()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fas fa-copy"></i>
+                        <span>複製統計文字</span>
+                    </button>
+                    <button id="clearAllRecordsBtn" onclick="clearAllRecords()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="清除所有本機訂購紀錄">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>清除所有紀錄</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 統計摘要列 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 bg-green-50/70 p-3 rounded-xl border border-green-100">
+                <div>
+                    <span class="text-xs text-gray-500 block">總訂購人數</span>
+                    <span id="statPeople" class="text-lg font-black text-mwd-green">0 人</span>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">總餐點/飲料數</span>
+                    <span id="statItems" class="text-lg font-black text-mwd-green">0 份</span>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">團購總金額</span>
+                    <span id="statRevenue" class="text-lg font-black text-mwd-green">$0</span>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">雲端試算表狀態</span>
+                    <span id="statSyncMode" class="text-xs font-bold text-gray-600 inline-block mt-1 px-2.5 py-1 bg-white rounded-lg border">本機暫存模式</span>
+                </div>
+            </div>
+
+            <!-- 試算表資料表格 -->
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700 border-b border-gray-200 font-bold">
+                            <th class="py-3 px-3 whitespace-nowrap">訂購時間</th>
+                            <th class="py-3 px-3 whitespace-nowrap">訂購人</th>
+                            <th class="py-3 px-3 whitespace-nowrap">方式/桌號</th>
+                            <th class="py-3 px-3">訂購品項明細</th>
+                            <th class="py-3 px-3 whitespace-nowrap text-right">金額</th>
+                            <th class="py-3 px-3 whitespace-nowrap">備註</th>
+                            <th class="py-3 px-3 whitespace-nowrap text-center">同步狀態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody" class="divide-y divide-gray-200 bg-white">
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-gray-400">目前尚無任何訂購紀錄，快來當第一個點餐的人吧！</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- 手機版底部浮動結帳欄 -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 shadow-2xl z-30 flex items-center justify-between">
+        <div>
+            <span class="text-xs text-gray-500 block">已選 <strong id="mobileTotalQty" class="text-mwd-green">0</strong> 份</span>
+            <span id="mobileTotalPrice" class="text-xl font-black text-mwd-green">$0</span>
+        </div>
+        <button onclick="scrollToCart()" class="bg-mwd-green text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2">
+            <span>查看明細並送出</span>
+            <i class="fas fa-chevron-up text-xs"></i>
+        </button>
+    </div>
+
+    <!-- Google 試算表串接設定 Modal -->
+    <div id="sheetModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3 mb-4">
+                <h3 class="text-xl font-black text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-table text-green-600"></i>
+                    Google 試算表 (Google Sheets) 自動寫入設定
+                </h3>
+                <button onclick="closeSheetModal()" class="text-gray-400 hover:text-gray-700 text-xl cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm text-gray-600">
+                <!-- 未抓到網址時的引導提示 -->
+                <div id="docFallbackAlert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-amber-900">
+                    <div class="font-bold flex items-center gap-1.5 text-amber-800 mb-1">
+                        <i class="fas fa-exclamation-triangle text-amber-600"></i>
+                        <span>尚未自動抓取到 Google Apps Script Webhook 網址</span>
+                    </div>
+                    <p class="text-xs leading-relaxed">
+                        系統無法自動從同資料夾的 <strong><code>web page.md</code></strong> 檔案讀取網址（可能因本機 <code>file://</code> 開啟瀏覽器安全性限制，或檔案內尚未填入 <code>網頁應用程式網址</code>）。請確認該檔案內容格式如下，或直接於下方欄位貼上網址：
+                    </p>
+                    <pre class="mt-2 bg-amber-100/80 text-amber-950 p-2 rounded text-[11px] font-mono overflow-x-auto">網頁應用程式網址: https://script.google.com/macros/s/您的部署ID/exec</pre>
+                </div>
+
+                <p>若您希望朋友點擊「確認訂購」後，資料能<strong>自動寫入您個人的 Google 雲端試算表</strong>，請貼上您的 Google Apps Script 網頁應用程式網址：</p>
+                
+                <div>
+                    <label class="block font-bold text-gray-800 mb-1">Google Apps Script Webhook 網址：</label>
+                    <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-green-600 font-mono text-xs">
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="saveWebhookUrl()" class="bg-mwd-green hover:bg-green-800 text-white font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+                        儲存並啟用連動
+                    </button>
+                    <button onclick="clearWebhookUrl()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+                        取消連動
+                    </button>
+                </div>
+
+                <!-- 教學折疊區塊 -->
+                <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 mt-4">
+                    <h4 class="font-bold text-gray-800 mb-2"><i class="fas fa-book-open text-mwd-green mr-1"></i> 30秒快速設定 Google 試算表教學：</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs leading-relaxed">
+                        <li>打開您的 <strong>Google 試算表</strong>，點選上方選單的 <code>擴充功能</code> ＞ <code>Apps Script</code>。</li>
+                        <li>刪除預設程式碼，貼上提供的完整 <code>Code.gs</code> 程式碼並按儲存。</li>
+                        <li>點擊右上角 <code>部署</code> ＞ <code>新增部署</code>，類型選擇「網頁應用程式」。</li>
+                        <li>「誰可以存取」請務必選擇 <strong>「所有人」</strong>，然後點擊部署並複製產生的網址貼到上方或 <code>web page.md</code> 即可！</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 客製化選配彈窗 (用於麵包類選吐司/乳酪堡、加蛋/起司、飲料冰塊甜度等) -->
+    <div id="optionModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b pb-3 mb-4">
+                <h3 id="modalItemName" class="text-lg font-black text-gray-800">品項名稱</h3>
+                <button onclick="closeOptionModal()" class="text-gray-400 hover:text-gray-700 text-xl cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalOptionsBody" class="space-y-4">
+                <!-- 由 JS 動態生成選項 -->
+            </div>
+            <div class="mt-6 pt-3 border-t flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-gray-500 block">小計金額</span>
+                    <span id="modalItemPrice" class="text-xl font-black text-mwd-green">$0</span>
+                </div>
+                <button onclick="confirmAddOptionItem()" class="bg-mwd-green hover:bg-green-800 text-white font-bold px-6 py-2.5 rounded-xl shadow transition cursor-pointer">
+                    加入購物車
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 完整菜單資料庫 (依據圖片與常見飲品建置)
+        // ==========================================
+        const MENU_CATEGORIES = [
+            { id: 'all', name: '全部品項', icon: 'fa-th-large' },
+            { id: 'drinks', name: '飲品系列 (團購必點)', icon: 'fa-mug-hot' },
+            { id: 'bread', name: '麵包系列 (吐司/乳酪堡)', icon: 'fa-hamburger' },
+            { id: 'chinese', name: '中式系列 (蛋餅/炸餃)', icon: 'fa-egg' },
+            { id: 'snacks', name: '點心系列', icon: 'fa-drumstick-bite' },
+            { id: 'potnoodles', name: '鍋燒麵系列', icon: 'fa-bowl-food' },
+            { id: 'teppan', name: '鐵板麵系列', icon: 'fa-fire-burner' },
+            { id: 'friedrice', name: '炒飯系列', icon: 'fa-bowl-rice' }
+        ];
+
+        const MENU_ITEMS = [
+            // --- 飲品系列 (方便朋友一起訂飲料) ---
+            { id: 'd1', category: 'drinks', name: '招牌紅茶 (中)', basePrice: 20, type: 'drink', tag: '熱門' },
+            { id: 'd2', category: 'drinks', name: '招牌紅茶 (大)', basePrice: 25, type: 'drink' },
+            { id: 'd3', category: 'drinks', name: '招牌奶茶 (中)', basePrice: 25, type: 'drink', tag: '熱門' },
+            { id: 'd4', category: 'drinks', name: '招牌奶茶 (大)', basePrice: 30, type: 'drink' },
+            { id: 'd5', category: 'drinks', name: '鮮奶茶 / 紅茶拿鐵 (中)', basePrice: 40, type: 'drink' },
+            { id: 'd6', category: 'drinks', name: '鮮奶茶 / 紅茶拿鐵 (大)', basePrice: 50, type: 'drink' },
+            { id: 'd7', category: 'drinks', name: '非基改豆漿 (中)', basePrice: 20, type: 'drink' },
+            { id: 'd8', category: 'drinks', name: '非基改豆漿 (大)', basePrice: 25, type: 'drink' },
+            { id: 'd9', category: 'drinks', name: '豆漿紅茶 (大)', basePrice: 30, type: 'drink' },
+            { id: 'd10', category: 'drinks', name: '美式咖啡 (中)', basePrice: 40, type: 'drink' },
+            { id: 'd11', category: 'drinks', name: '拿鐵咖啡 (中)', basePrice: 55, type: 'drink' },
+            { id: 'd12', category: 'drinks', name: '柳橙汁 / 檸檬紅茶', basePrice: 30, type: 'drink' },
+
+            // --- 麵包系列 (吐司 / 乳酪堡 +15) ---
+            { id: 'b1', category: 'bread', name: '香雞', basePrice: 40, burgerPrice: 55, type: 'bread' },
+            { id: 'b2', category: 'bread', name: '豬肉', basePrice: 40, burgerPrice: 55, type: 'bread' },
+            { id: 'b3', category: 'bread', name: '鮮蛋沙拉', basePrice: 40, burgerPrice: 55, type: 'bread', tag: '素食' },
+            { id: 'b4', category: 'bread', name: '鮮蔬', basePrice: 40, burgerPrice: 55, type: 'bread', tag: '素食' },
+            { id: 'b5', category: 'bread', name: '鮪魚', basePrice: 45, burgerPrice: 60, type: 'bread' },
+            { id: 'b6', category: 'bread', name: '歐姆蛋', basePrice: 45, burgerPrice: 60, type: 'bread' },
+            { id: 'b7', category: 'bread', name: '培根', basePrice: 45, burgerPrice: 60, type: 'bread' },
+            { id: 'b8', category: 'bread', name: '檸檬雞', basePrice: 45, burgerPrice: 60, type: 'bread' },
+            { id: 'b9', category: 'bread', name: '燻雞', basePrice: 45, burgerPrice: 60, type: 'bread' },
+            { id: 'b10', category: 'bread', name: '黑胡椒豬里肌', basePrice: 50, burgerPrice: 65, type: 'bread' },
+            { id: 'b11', category: 'bread', name: '超厚雞肉起司', basePrice: 65, burgerPrice: 80, type: 'bread' },
+            { id: 'b12', category: 'bread', name: '卡滋雞腿 (原味/辣味)', basePrice: 70, burgerPrice: 85, type: 'bread', spicyOption: true },
+            { id: 'b13', category: 'bread', name: '總匯 (含蛋)', basePrice: 70, burgerPrice: 85, type: 'bread' },
+            { id: 'b14', category: 'bread', name: '花枝起司', basePrice: 70, burgerPrice: 85, type: 'bread' },
+            { id: 'b15', category: 'bread', name: '椒麻雞', basePrice: 70, burgerPrice: 85, type: 'bread' },
+            { id: 'b16', category: 'bread', name: '超厚牛肉起司', basePrice: 75, burgerPrice: 90, type: 'bread' },
+            { id: 'b17', category: 'bread', name: '原塊嫩雞起司', basePrice: 85, burgerPrice: 100, type: 'bread' },
+
+            // --- 中式系列 ---
+            { id: 'c1', category: 'chinese', name: '原味蛋餅', basePrice: 30, type: 'simple' },
+            { id: 'c2', category: 'chinese', name: '起司蛋餅', basePrice: 40, type: 'simple' },
+            { id: 'c3', category: 'chinese', name: '玉米蛋餅', basePrice: 40, type: 'simple' },
+            { id: 'c4', category: 'chinese', name: '熱狗蛋餅', basePrice: 50, type: 'simple' },
+            { id: 'c5', category: 'chinese', name: '燻雞蛋餅', basePrice: 55, type: 'simple' },
+            { id: 'c6', category: 'chinese', name: '檸檬雞蛋餅', basePrice: 55, type: 'simple' },
+            { id: 'c7', category: 'chinese', name: '酥炸餃', basePrice: 35, type: 'simple' },
+            { id: 'c8', category: 'chinese', name: '泡菜酥炸餃', basePrice: 50, type: 'simple' },
+            { id: 'c9', category: 'chinese', name: '芋粿巧加蘿蔔糕蛋', basePrice: 80, type: 'simple' },
+
+            // --- 點心系列 ---
+            { id: 's1', category: 'snacks', name: '荷包蛋', basePrice: 15, type: 'simple' },
+            { id: 's2', category: 'snacks', name: '熱狗', basePrice: 25, type: 'simple' },
+            { id: 's3', category: 'snacks', name: '德式香腸 (1根)', basePrice: 25, type: 'simple' },
+            { id: 's4', category: 'snacks', name: '玉米蛋', basePrice: 25, type: 'simple' },
+            { id: 's5', category: 'snacks', name: '手工芋粿巧', basePrice: 30, type: 'simple' },
+            { id: 's6', category: 'snacks', name: '熱狗蛋', basePrice: 35, type: 'simple' },
+            { id: 's7', category: 'snacks', name: '薯條 (細)', basePrice: 35, type: 'simple' },
+            { id: 's8', category: 'snacks', name: '法式香蒜/奶油式 (5片)', basePrice: 35, type: 'simple' },
+            { id: 's9', category: 'snacks', name: '小雞球', basePrice: 40, type: 'simple' },
+            { id: 's10', category: 'snacks', name: '卡滋雞腿 (原/辣)', basePrice: 50, type: 'simple' },
+
+            // --- 鍋燒麵系列 ---
+            { id: 'p1', category: 'potnoodles', name: '鍋燒意麵 (附蛋)', basePrice: 70, type: 'noodle' },
+            { id: 'p2', category: 'potnoodles', name: '鍋燒冬粉 (附蛋)', basePrice: 70, type: 'noodle' },
+            { id: 'p3', category: 'potnoodles', name: '鍋燒王子麵 (附蛋)', basePrice: 70, type: 'noodle' },
+            { id: 'p4', category: 'potnoodles', name: '鍋燒雞絲麵 (附蛋)', basePrice: 70, type: 'noodle' },
+            { id: 'p5', category: 'potnoodles', name: '鍋燒烏龍麵 (附蛋)', basePrice: 80, type: 'noodle' },
+            { id: 'p6', category: 'potnoodles', name: '韓式拉麵 (附蛋)', basePrice: 100, type: 'noodle' },
+
+            // --- 鐵板麵系列 ---
+            { id: 't1', category: 'teppan', name: '特製炒麵', basePrice: 45, type: 'teppan' },
+            { id: 't2', category: 'teppan', name: '黑胡椒鐵板麵', basePrice: 50, type: 'teppan' },
+            { id: 't3', category: 'teppan', name: '蘑菇鐵板麵', basePrice: 50, type: 'teppan' },
+            { id: 't4', category: 'teppan', name: '眷村麻醬鐵板麵 (含蛋)', basePrice: 55, type: 'teppan' },
+            { id: 't5', category: 'teppan', name: '川味麻辣鐵板麵 (含蛋)', basePrice: 55, type: 'teppan' },
+            { id: 't6', category: 'teppan', name: '炒泡麵+蛋+燻雞', basePrice: 60, type: 'teppan' },
+            { id: 't7', category: 'teppan', name: '宮保雞丁鐵板麵', basePrice: 65, type: 'teppan' },
+            { id: 't8', category: 'teppan', name: '三杯雞丁鐵板麵', basePrice: 65, type: 'teppan' },
+            { id: 't9', category: 'teppan', name: '蘑菇炒烏龍麵', basePrice: 70, type: 'teppan' },
+            { id: 't10', category: 'teppan', name: '黑胡椒炒烏龍麵', basePrice: 70, type: 'teppan' },
+            { id: 't11', category: 'teppan', name: '三杯雞丁炒烏龍麵', basePrice: 75, type: 'teppan' },
+            { id: 't12', category: 'teppan', name: '宮保雞丁炒烏龍麵', basePrice: 75, type: 'teppan' },
+
+            // --- 炒飯系列 ---
+            { id: 'f1', category: 'friedrice', name: '玉米火腿炒飯', basePrice: 65, type: 'rice' },
+            { id: 'f2', category: 'friedrice', name: '培根炒飯', basePrice: 70, type: 'rice' },
+            { id: 'f3', category: 'friedrice', name: '燻雞炒飯', basePrice: 70, type: 'rice' },
+            { id: 'f4', category: 'friedrice', name: '檸檬雞炒飯', basePrice: 70, type: 'rice' },
+            { id: 'f5', category: 'friedrice', name: '德式香腸炒飯', basePrice: 70, type: 'rice' }
+        ];
+
+        // ==========================================
+        // 2. 狀態變數與初始化
+        // ==========================================
+        const LOCAL_CONFIG_FILE = 'web page.md';
+        let currentCategory = 'all';
+        let cart = [];
+        let orderRecords = JSON.parse(localStorage.getItem('mwd_order_records') || '[]');
+        let cloudOrderRecords = [];
+        let isCloudAutoView = false;
+        let cloudPollTimer = null;
+        let webhookUrl = localStorage.getItem('mwd_sheet_webhook') || '';
+        let currentModalItem = null;
+
+        window.onload = async function() {
+            renderCategories();
+            renderMenu();
+            renderRecordsTable();
+            await initAutoSheetSync();
+        };
+
+        // 自動從同資料夾的 web page.md 檔案讀取 Webhook 網址並啟動試算表連動
+        async function initAutoSheetSync() {
+            const badge = document.getElementById('statSyncMode');
+            badge.textContent = '正在讀取 web page.md...';
+            
+            try {
+                // 讀取與程式碼同資料夾的 web page.md 檔案
+                const response = await fetch(encodeURI(LOCAL_CONFIG_FILE));
+                
+                if (response.ok) {
+                    const mdText = await response.text();
+                    // 支援多種 Markdown 格式（例如：網頁應用程式網址: https://... 或 [網頁應用程式網址](https://...)）
+                    const labeledMatch = mdText.match(/網頁應用程式網址[\s\S]{0,40}?(https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec)/);
+                    const generalMatch = mdText.match(/https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec/);
+                    const targetUrl = (labeledMatch && labeledMatch[1]) || (generalMatch && generalMatch[0]);
+                    
+                    if (targetUrl) {
+                        webhookUrl = targetUrl;
+                        localStorage.setItem('mwd_sheet_webhook', webhookUrl);
+                        updateSheetStatusUI();
+                        showToast('已從 web page.md 讀取網址並啟用連動！', 'success');
+                        // 連動成功後靜默開啟雲端訂購狀況同步（不跳紅色警告框）
+                        await enableCloudAutoViewOnInit();
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.warn('無法自動讀取同資料夾的 web page.md 檔案:', error);
+            }
+
+            // 若檔案內沒抓到網址 (或讀取失敗)，檢查本機是否已有儲存過；若無則明確告知並轉到設定視窗
+            updateSheetStatusUI();
+            if (webhookUrl) {
+                await enableCloudAutoViewOnInit();
+            } else {
+                showToast('未從 web page.md 抓到網址，請檢查檔案或手動貼入網址！', 'warning');
+                openSheetModal(true);
+            }
+        }
+
+        // 啟動時自動開啟雲端訂購單同步檢視（採靜默載入，避免啟動時跳出紅色警告框）
+        async function enableCloudAutoViewOnInit() {
+            if (!webhookUrl || isCloudAutoView) return;
+            isCloudAutoView = true;
+            updateCloudToggleUI();
+            const ok = await fetchCloudOrders(true);
+            if (!ok) {
+                // 若初始讀取尚無回傳清單（例如尚未部署新版讀取 API），平滑切回本機預覽且不彈出紅色錯誤提示
+                isCloudAutoView = false;
+                updateCloudToggleUI();
+                return;
+            }
+            cloudPollTimer = setInterval(() => {
+                fetchCloudOrders(true);
+            }, 10000);
+        }
+
+        // ==========================================
+        // 3. 菜單分類與卡片渲染
+        // ==========================================
+        function renderCategories() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = MENU_CATEGORIES.map(cat => {
+                const isActive = cat.id === currentCategory;
+                return `
+                    <button onclick="selectCategory('${cat.id}')" 
+                        class="whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                            isActive 
+                            ? 'bg-mwd-green text-white shadow-sm' 
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }">
+                        <i class="fas ${cat.icon}"></i>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            currentCategory = catId;
+            renderCategories();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            const grid = document.getElementById('menuGrid');
+
+            const filtered = MENU_ITEMS.filter(item => {
+                const matchCat = currentCategory === 'all' || item.category === currentCategory;
+                const matchKey = item.name.toLowerCase().includes(keyword);
+                return matchCat && matchKey;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-gray-400">
+                        <i class="fas fa-search text-3xl mb-2 opacity-40"></i>
+                        <p>找不到符合「${escapeHtml(keyword)}」的品項</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                let priceDisplay = `$${item.basePrice}`;
+                if (item.type === 'bread') {
+                    priceDisplay = `吐司 $${item.basePrice} / 堡 $${item.burgerPrice}`;
+                }
+
+                const tagBadge = item.tag 
+                    ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${item.tag === '素食' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-800'}">${item.tag}</span>` 
+                    : '';
+
+                return `
+                    <div class="border border-gray-200 rounded-xl p-3.5 hover:border-green-500 hover:shadow-md transition bg-white flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-bold text-gray-800 text-base leading-snug">${item.name}</h3>
+                                ${tagBadge}
+                            </div>
+                            <p class="text-sm font-black text-mwd-green mt-1">${priceDisplay}</p>
+                        </div>
+                        <div class="flex justify-end mt-1">
+                            <button onclick="handleItemClick('${item.id}')" class="bg-green-50 hover:bg-mwd-green text-mwd-green hover:text-white font-bold text-xs px-3.5 py-2 rounded-lg transition flex items-center gap-1 cursor-pointer border border-green-200 hover:border-mwd-green">
+                                <i class="fas fa-plus"></i>
+                                <span>${item.type === 'simple' ? '直接加入' : '選擇規格'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. 客製化選配彈窗邏輯
+        // ==========================================
+        function handleItemClick(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (item.type === 'simple') {
+                addToCart({
+                    id: item.id,
+                    name: item.name,
+                    options: '',
+                    unitPrice: item.basePrice,
+                    qty: 1
+                });
+                showToast(`已加入「${item.name}」`);
+                return;
+            }
+
+            currentModalItem = item;
+            document.getElementById('modalItemName').textContent = item.name;
+            const body = document.getElementById('modalOptionsBody');
+            let html = '';
+
+            if (item.type === 'drink') {
+                html = `
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">冰塊選擇</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${['正常冰', '少冰', '去冰', '常溫', '溫熱'].map((ice, idx) => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="opt_ice" value="${ice}" ${idx === 2 ? 'checked' : ''} class="peer hidden">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-gray-300 text-xs font-bold peer-checked:bg-mwd-green peer-checked:text-white peer-checked:border-mwd-green transition">${ice}</div>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">甜度選擇</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${['正常甜', '微糖', '無糖'].map((sugar, idx) => `
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="opt_sugar" value="${sugar}" ${idx === 0 ? 'checked' : ''} class="peer hidden">
+                                    <div class="text-center py-2 px-2 rounded-xl border border-gray-300 text-xs font-bold peer-checked:bg-mwd-green peer-checked:text-white peer-checked:border-mwd-green transition">${sugar}</div>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (item.type === 'bread') {
+                html = `
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">麵包體選擇</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="opt_bread" value="吐司" data-price="${item.basePrice}" checked onchange="recalcModalPrice()" class="peer hidden">
+                                <div class="text-center py-2.5 px-3 rounded-xl border border-gray-300 text-sm font-bold peer-checked:bg-mwd-green peer-checked:text-white peer-checked:border-mwd-green transition">吐司 ($${item.basePrice})</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="opt_bread" value="乳酪堡" data-price="${item.burgerPrice}" onchange="recalcModalPrice()" class="peer hidden">
+                                <div class="text-center py-2.5 px-3 rounded-xl border border-gray-300 text-sm font-bold peer-checked:bg-mwd-green peer-checked:text-white peer-checked:border-mwd-green transition">乳酪堡 ($${item.burgerPrice})</div>
+                            </label>
+                        </div>
+                    </div>
+                    ${item.spicyOption ? `
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">口味選擇</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="opt_spicy" value="原味" checked class="peer hidden">
+                                <div class="text-center py-2 rounded-xl border border-gray-300 text-xs font-bold peer-checked:bg-mwd-green peer-checked:text-white transition">原味</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="opt_spicy" value="辣味" class="peer hidden">
+                                <div class="text-center py-2 rounded-xl border border-gray-300 text-xs font-bold peer-checked:bg-mwd-green peer-checked:text-white transition">辣味</div>
+                            </label>
+                        </div>
+                    </div>` : ''}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">加料升級</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50">
+                                <input type="checkbox" name="opt_addon" value="加蛋" data-add="15" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                                <span class="text-sm font-bold">加蛋 (+$15)</span>
+                            </label>
+                            <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50">
+                                <input type="checkbox" name="opt_addon" value="加起司" data-add="10" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                                <span class="text-sm font-bold">加起司 (+$10)</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+            } else if (item.type === 'noodle' || item.type === 'teppan') {
+                html = `
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">加料升級 (依菜單加價)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50">
+                                <input type="checkbox" name="opt_addon" value="加蛋" data-add="15" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                                <span class="text-sm font-bold">加蛋 (+$15)</span>
+                            </label>
+                            <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50">
+                                <input type="checkbox" name="opt_addon" value="加起司" data-add="10" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                                <span class="text-sm font-bold">加起司 (+$10)</span>
+                            </label>
+                            <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50">
+                                <input type="checkbox" name="opt_addon" value="加麵" data-add="15" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                                <span class="text-sm font-bold">加麵 (+$15)</span>
+                            </label>
+                            <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50">
+                                <input type="checkbox" name="opt_addon" value="加泡菜" data-add="15" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                                <span class="text-sm font-bold">加泡菜 (+$15)</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+            } else if (item.type === 'rice') {
+                html = `
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">份量選擇</label>
+                        <label class="cursor-pointer flex items-center gap-2 p-3 rounded-xl border border-gray-200 hover:bg-gray-50">
+                            <input type="checkbox" name="opt_addon" value="加飯" data-add="25" onchange="recalcModalPrice()" class="w-4 h-4 accent-green-700">
+                            <span class="text-sm font-bold">加飯 (+$25)</span>
+                        </label>
+                    </div>
+                `;
+            }
+
+            body.innerHTML = html;
+            recalcModalPrice();
+
+            const modal = document.getElementById('optionModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function recalcModalPrice() {
+            if (!currentModalItem) return;
+            let price = currentModalItem.basePrice;
+
+            if (currentModalItem.type === 'bread') {
+                const selectedBread = document.querySelector('input[name="opt_bread"]:checked');
+                if (selectedBread) price = parseInt(selectedBread.dataset.price, 10);
+            }
+
+            document.querySelectorAll('input[name="opt_addon"]:checked').forEach(cb => {
+                price += parseInt(cb.dataset.add, 10);
+            });
+
+            document.getElementById('modalItemPrice').textContent = `$${price}`;
+        }
+
+        function closeOptionModal() {
+            const modal = document.getElementById('optionModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentModalItem = null;
+        }
+
+        function confirmAddOptionItem() {
+            if (!currentModalItem) return;
+            let price = currentModalItem.basePrice;
+            let opts = [];
+
+            if (currentModalItem.type === 'drink') {
+                const ice = document.querySelector('input[name="opt_ice"]:checked')?.value || '';
+                const sugar = document.querySelector('input[name="opt_sugar"]:checked')?.value || '';
+                if (ice) opts.push(ice);
+                if (sugar) opts.push(sugar);
+            } else if (currentModalItem.type === 'bread') {
+                const selectedBread = document.querySelector('input[name="opt_bread"]:checked');
+                if (selectedBread) {
+                    price = parseInt(selectedBread.dataset.price, 10);
+                    opts.push(selectedBread.value);
+                }
+                const spicy = document.querySelector('input[name="opt_spicy"]:checked');
+                if (spicy) opts.push(spicy.value);
+            }
+
+            document.querySelectorAll('input[name="opt_addon"]:checked').forEach(cb => {
+                price += parseInt(cb.dataset.add, 10);
+                opts.push(cb.value);
+            });
+
+            addToCart({
+                id: currentModalItem.id,
+                name: currentModalItem.name,
+                options: opts.join('/'),
+                unitPrice: price,
+                qty: 1
+            });
+
+            showToast(`已加入「${currentModalItem.name}」`);
+            closeOptionModal();
+        }
+
+        // ==========================================
+        // 5. 購物車管理
+        // ==========================================
+        function addToCart(newItem) {
+            const existingIndex = cart.findIndex(c => c.id === newItem.id && c.options === newItem.options);
+            if (existingIndex > -1) {
+                cart[existingIndex].qty += 1;
+            } else {
+                cart.push(newItem);
+            }
+            renderCart();
+        }
+
+        function updateCartQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-400 text-sm">
+                        <i class="fas fa-utensils text-3xl mb-2 opacity-40"></i>
+                        <p>尚未選擇任何餐點或飲料</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map((item, idx) => {
+                    const sub = item.unitPrice * item.qty;
+                    totalQty += item.qty;
+                    totalPrice += sub;
+                    return `
+                        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-200">
+                            <div class="pr-2">
+                                <div class="font-bold text-gray-800 text-sm">${item.name}</div>
+                                ${item.options ? `<div class="text-xs text-gray-500 mt-0.5">${item.options}</div>` : ''}
+                                <div class="text-xs font-bold text-mwd-green mt-1">$${item.unitPrice} × ${item.qty} = $${sub}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 text-gray-600 hover:bg-gray-100 font-bold cursor-pointer">-</button>
+                                <span class="w-6 text-center text-sm font-bold">${item.qty}</span>
+                                <button onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 text-gray-600 hover:bg-gray-100 font-bold cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('totalQty').textContent = `${totalQty} 份`;
+            document.getElementById('totalPrice').textContent = `$${totalPrice}`;
+            document.getElementById('mobileTotalQty').textContent = totalQty;
+            document.getElementById('mobileTotalPrice').textContent = `$${totalPrice}`;
+        }
+
+        // ==========================================
+        // 6. 送出訂單與試算表同步寫入
+        // ==========================================
+        async function submitOrder() {
+            const name = document.getElementById('customerName').value.trim();
+            const diningType = document.getElementById('diningType').value;
+            const tableNumber = document.getElementById('tableNumber').value.trim();
+            const note = document.getElementById('orderNote').value.trim();
+
+            if (!name) {
+                showToast('請輸入「訂購人姓名 / 暱稱」！', 'error');
+                document.getElementById('customerName').focus();
+                return;
+            }
+            if (cart.length === 0) {
+                showToast('購物車還是空的，請先選擇餐點或飲料！', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('submitOrderBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>正在寫入試算表...</span>`;
+
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            
+            const itemsText = cart.map(c => `${c.name}${c.options ? `(${c.options})` : ''}x${c.qty}`).join('、');
+            const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
+            const totalPrice = cart.reduce((sum, c) => sum + c.unitPrice * c.qty, 0);
+
+            const record = {
+                id: Date.now(),
+                timestamp,
+                name,
+                diningType,
+                tableNumber,
+                itemsText,
+                totalQty,
+                totalPrice,
+                note,
+                synced: false
+            };
+
+            // 若已設定 Google 試算表 Webhook，直接傳送至雲端試算表
+            if (webhookUrl) {
+                try {
+                    await fetch(webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(record)
+                    });
+                    record.synced = true;
+                    showToast('訂購成功！資料已同步寫入 Google 試算表！', 'success');
+                } catch (err) {
+                    console.error('同步失敗:', err);
+                    showToast('已儲存至本機看板，但雲端試算表寫入失敗', 'warning');
+                }
+            } else {
+                showToast('訂購成功！已記錄至下方試算表看板', 'success');
+            }
+
+            orderRecords.unshift(record);
+            localStorage.setItem('mwd_order_records', JSON.stringify(orderRecords));
+            
+            if (isCloudAutoView && webhookUrl) {
+                await fetchCloudOrders(true);
+            } else {
+                renderRecordsTable();
+            }
+
+            // 重置表單與購物車
+            clearCart();
+            document.getElementById('orderNote').value = '';
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fas fa-paper-plane"></i><span>確認訂購並寫入試算表</span>`;
+        }
+
+        // ==========================================
+        // 7. 試算表看板渲染、雲端自動切換與匯出
+        // ==========================================
+        async function toggleCloudAutoSyncView() {
+            if (!webhookUrl) {
+                showToast('尚未連動雲端試算表，請先設定 Webhook 網址！', 'warning');
+                openSheetModal(true);
+                return;
+            }
+
+            isCloudAutoView = !isCloudAutoView;
+            updateCloudToggleUI();
+
+            if (isCloudAutoView) {
+                const ok = await fetchCloudOrders(false);
+                if (!ok) {
+                    isCloudAutoView = false;
+                    updateCloudToggleUI();
+                    return;
+                }
+                // 每 10 秒自動更新一次雲端訂購單狀況
+                cloudPollTimer = setInterval(() => {
+                    fetchCloudOrders(true);
+                }, 10000);
+            } else {
+                if (cloudPollTimer) {
+                    clearInterval(cloudPollTimer);
+                    cloudPollTimer = null;
+                }
+                renderRecordsTable();
+                showToast('已切換回「本機暫存紀錄」檢視');
+            }
+        }
+
+        function updateCloudToggleUI() {
+            const btn = document.getElementById('cloudViewToggleBtn');
+            const icon = document.getElementById('cloudViewToggleIcon');
+            const text = document.getElementById('cloudViewToggleText');
+            const title = document.getElementById('tableSectionTitle');
+
+            if (isCloudAutoView) {
+                btn.className = 'bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer';
+                icon.className = 'fas fa-sync-alt fa-spin';
+                text.textContent = '雲端訂購狀況：自動更新中 (點此切回本機)';
+                title.innerHTML = '雲端訂購單即時狀況 <span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-1">每10秒自動同步</span>';
+            } else {
+                btn.className = 'bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer';
+                icon.className = 'fas fa-cloud';
+                text.textContent = '雲端訂購狀況：關閉 (點此開啟自動同步)';
+                title.textContent = '即時訂購紀錄表 (本機預覽)';
+            }
+        }
+
+        async function fetchCloudOrders(silent = false) {
+            if (!webhookUrl) return false;
+            const separator = webhookUrl.includes('?') ? '&' : '?';
+            const requestUrl = `${webhookUrl}${separator}action=getOrders&_t=${Date.now()}`;
+
+            try {
+                let result = null;
+                try {
+                    // 方法 1：標準 Fetch 讀取（明確允許 302 轉址並停用快取）
+                    const response = await fetch(requestUrl, {
+                        method: 'GET',
+                        redirect: 'follow',
+                        cache: 'no-store'
+                    });
+                    if (response.ok) {
+                        result = await response.json();
+                    }
+                } catch (fetchErr) {
+                    // 方法 2：若遇到跨域 CORS 限制，自動改用 JSONP 穿透讀取
+                    result = await fetchViaJsonp(requestUrl);
+                }
+
+                if (result && result.status === 'success' && Array.isArray(result.orders)) {
+                    cloudOrderRecords = result.orders;
+                    renderRecordsTable();
+                    if (!silent) {
+                        showToast(`已成功載入雲端最新 ${cloudOrderRecords.length} 筆訂購單！`, 'success');
+                    }
+                    return true;
+                } else if (result && result.status === 'online') {
+                    // 偵測到使用者還沒將新版 Code.gs 重新部署為新版本
+                    if (!silent) {
+                        showToast('請至 Apps Script「管理部署作業」選擇「新版本」並重新部署！', 'warning');
+                    }
+                    return false;
+                } else {
+                    throw new Error((result && result.message) || '回傳格式不正確');
+                }
+            } catch (err) {
+                console.warn('讀取雲端訂購單暫未成功:', err);
+                if (!silent) {
+                    showToast('讀取雲端失敗：請確認 Apps Script 已部署新版本且權限為「所有人」', 'error');
+                }
+                return false;
+            }
+        }
+
+        // JSONP 穿透讀取輔助函式（解決本機開啟 HTML 或瀏覽器阻擋跨域讀取的問題）
+        function fetchViaJsonp(url) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'mwd_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const timeoutId = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('JSONP 請求逾時'));
+                }, 10000);
+
+                function cleanup() {
+                    clearTimeout(timeoutId);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function(data) {
+                    cleanup();
+                    resolve(data);
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    reject(new Error('JSONP 腳本載入失敗'));
+                };
+
+                script.src = `${url}&callback=${callbackName}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        function getActiveRecords() {
+            return isCloudAutoView ? cloudOrderRecords : orderRecords;
+        }
+
+        function renderRecordsTable() {
+            const tbody = document.getElementById('recordsTableBody');
+            const activeList = getActiveRecords();
+            
+            let totalPeople = activeList.length;
+            let totalItems = activeList.reduce((sum, r) => sum + (r.totalQty || 1), 0);
+            let totalRevenue = activeList.reduce((sum, r) => sum + r.totalPrice, 0);
+
+            document.getElementById('statPeople').textContent = `${totalPeople} 人`;
+            document.getElementById('statItems').textContent = `${totalItems} 份`;
+            document.getElementById('statRevenue').textContent = `$${totalRevenue}`;
+
+            if (activeList.length === 0) {
+                const emptyMsg = isCloudAutoView 
+                    ? '雲端試算表目前尚無任何訂購紀錄！' 
+                    : '目前尚無任何訂購紀錄，快來當第一個點餐的人吧！';
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400">${emptyMsg}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = activeList.map(r => `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="py-3 px-3 text-xs text-gray-500 whitespace-nowrap">${escapeHtml(r.timestamp)}</td>
+                    <td class="py-3 px-3 font-bold text-gray-800 whitespace-nowrap">${escapeHtml(r.name)}</td>
+                    <td class="py-3 px-3 text-xs whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded bg-green-100 text-green-800 font-bold">${escapeHtml(r.diningType)}</span>
+                        ${r.tableNumber ? `<span class="ml-1 text-gray-600">${escapeHtml(r.tableNumber)}</span>` : ''}
+                    </td>
+                    <td class="py-3 px-3 text-gray-700">${escapeHtml(r.itemsText)}</td>
+                    <td class="py-3 px-3 font-black text-mwd-green text-right whitespace-nowrap">$${r.totalPrice}</td>
+                    <td class="py-3 px-3 text-xs text-gray-500">${escapeHtml(r.note || '-')}</td>
+                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                        ${r.synced 
+                            ? '<span class="text-xs font-bold text-green-700 bg-green-100 px-2.5 py-1 rounded-full"><i class="fas fa-check-circle mr-1"></i>雲端試算表</span>' 
+                            : '<span class="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-full">本機紀錄</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportToCSV() {
+            const activeList = getActiveRecords();
+            if (activeList.length === 0) {
+                showToast('目前沒有訂單資料可以匯出！', 'error');
+                return;
+            }
+            const headers = ['訂購時間', '訂購人', '用餐方式', '桌號/部門', '訂購品項明細', '總金額', '備註'];
+            const rows = activeList.map(r => [
+                r.timestamp, r.name, r.diningType, r.tableNumber || '', r.itemsText, r.totalPrice, r.note || ''
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `麥味登團購訂單_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('已下載 CSV 試算表檔案！');
+        }
+
+        function copyTableText() {
+            const activeList = getActiveRecords();
+            if (activeList.length === 0) {
+                showToast('目前沒有訂單資料可以複製！', 'error');
+                return;
+            }
+            let text = `【麥味登 雲林台西店 團購統計】\n`;
+            activeList.forEach((r, i) => {
+                text += `${i+1}. ${r.name}：${r.itemsText} ($${r.totalPrice})${r.note ? ` [備註:${r.note}]` : ''}\n`;
+            });
+            const total = activeList.reduce((sum, r) => sum + r.totalPrice, 0);
+            text += `------------------\n總計：${activeList.length} 人，共 $${total}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('已複製團購統計文字，可直接貼到 LINE 群組！');
+        }
+
+        let clearConfirmTimeout = null;
+        function clearAllRecords() {
+            if (orderRecords.length === 0) {
+                showToast('目前沒有任何紀錄可清除！', 'warning');
+                return;
+            }
+            const btn = document.getElementById('clearAllRecordsBtn');
+            // 第一次點擊：進入確認狀態，防止誤觸清空
+            if (!btn.dataset.confirming) {
+                btn.dataset.confirming = 'true';
+                btn.innerHTML = `<i class="fas fa-exclamation-triangle"></i><span>確定要全部清除？</span>`;
+                btn.classList.remove('bg-red-50', 'text-red-600', 'hover:bg-red-100');
+                btn.classList.add('bg-red-600', 'text-white', 'hover:bg-red-700');
+                
+                clearConfirmTimeout = setTimeout(() => {
+                    resetClearBtnState();
+                }, 3500);
+                return;
+            }
+
+            // 第二次點擊：執行清除所有紀錄
+            clearTimeout(clearConfirmTimeout);
+            resetClearBtnState();
+            orderRecords = [];
+            localStorage.removeItem('mwd_order_records');
+            renderRecordsTable();
+            showToast('已清除所有訂購紀錄！', 'success');
+        }
+
+        function resetClearBtnState() {
+            const btn = document.getElementById('clearAllRecordsBtn');
+            if (!btn) return;
+            delete btn.dataset.confirming;
+            btn.innerHTML = `<i class="fas fa-trash-alt"></i><span>清除所有紀錄</span>`;
+            btn.classList.remove('bg-red-600', 'text-white', 'hover:bg-red-700');
+            btn.classList.add('bg-red-50', 'text-red-600', 'hover:bg-red-100');
+        }
+
+        // ==========================================
+        // 8. Google 試算表連動視窗控制
+        // ==========================================
+        function openSheetModal(showFallbackNotice = false) {
+            document.getElementById('webhookUrlInput').value = webhookUrl;
+            const alertBox = document.getElementById('docFallbackAlert');
+            if (showFallbackNotice || !webhookUrl) {
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+            const modal = document.getElementById('sheetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSheetModal() {
+            const modal = document.getElementById('sheetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveWebhookUrl() {
+            const url = document.getElementById('webhookUrlInput').value.trim();
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                showToast('請輸入正確的 Google Apps Script 網址！', 'error');
+                return;
+            }
+            webhookUrl = url;
+            localStorage.setItem('mwd_sheet_webhook', webhookUrl);
+            updateSheetStatusUI();
+            closeSheetModal();
+            showToast('已儲存並啟用 Google 試算表連動！');
+            enableCloudAutoViewOnInit();
+        }
+
+        function clearWebhookUrl() {
+            webhookUrl = '';
+            localStorage.removeItem('mwd_sheet_webhook');
+            document.getElementById('webhookUrlInput').value = '';
+            updateSheetStatusUI();
+            showToast('已取消雲端試算表連動');
+        }
+
+        function updateSheetStatusUI() {
+            const headerBtn = document.getElementById('headerSheetBtn');
+            const headerText = document.getElementById('headerSheetText');
+            const dot = document.getElementById('sheetStatusDot');
+            const badge = document.getElementById('statSyncMode');
+            
+            if (webhookUrl) {
+                headerBtn.className = 'bg-emerald-500 text-white hover:bg-emerald-400 font-black px-3.5 py-1.5 rounded-lg shadow-md border border-emerald-300 transition flex items-center gap-2 cursor-pointer';
+                headerText.innerHTML = '<i class="fas fa-check-circle mr-1"></i>試算表已連至雲端成功';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-ping';
+                dot.title = '試算表已連至雲端成功';
+                
+                badge.innerHTML = '<i class="fas fa-check-circle mr-1"></i>試算表已連至雲端成功';
+                badge.className = 'text-xs font-black text-emerald-800 inline-flex items-center mt-1 px-3 py-1 bg-emerald-100 rounded-lg border-2 border-emerald-400 shadow-sm';
+            } else {
+                headerBtn.className = 'bg-white text-mwd-green hover:bg-yellow-300 font-bold px-3.5 py-1.5 rounded-lg shadow transition flex items-center gap-2 cursor-pointer';
+                headerText.textContent = '試算表連動';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-400';
+                dot.title = '尚未綁定雲端試算表';
+                
+                badge.textContent = '本機暫存模式';
+                badge.className = 'text-xs font-bold text-gray-600 inline-block mt-1 px-2.5 py-1 bg-white rounded-lg border';
+                
+                if (isCloudAutoView) {
+                    isCloudAutoView = false;
+                    if (cloudPollTimer) clearInterval(cloudPollTimer);
+                    updateCloudToggleUI();
+                }
+            }
+        }
+
+        function scrollToCart() {
+            document.getElementById('submitOrderBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-red-600' : (type === 'warning' ? 'bg-yellow-600' : 'bg-gray-900');
+            toast.className = `${bgColor} text-white text-sm font-bold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
