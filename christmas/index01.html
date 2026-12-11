@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>互動式立體聖誕卡片 — Wool Felt Christmas Village Deluxe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e2d4a 0%, #090e1a 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+      color: #fff;
+      transition: background 0.8s ease;
+    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; cursor: grab; }
+    #canvas-container:active { cursor: grabbing; }
+
+    /* 響應式 UI 覆蓋層 */
+    .ui-layer {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: clamp(12px, 2.5vw, 26px);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .title-box .subtitle {
+      font-size: clamp(10px, 1.1vw, 12px); letter-spacing: 0.2em; color: #d8c38a; font-weight: 600;
+    }
+    .title-box h1 {
+      font-family: Georgia, "Noto Serif TC", serif; font-size: clamp(20px, 3.4vw, 38px);
+      line-height: 1.08; color: #e2c87d; text-shadow: 0 4px 16px rgba(0,0,0,0.5); margin-top: 4px;
+    }
+    .scene-tag {
+      display: inline-block; margin-top: 6px; padding: 3px 10px;
+      background: rgba(226, 200, 125, 0.16); border: 1px solid rgba(226, 200, 125, 0.38);
+      border-radius: 999px; font-size: 11px; color: #f3dca2; letter-spacing: 0.08em;
+    }
+
+    /* 右上角進度面板 */
+    .status-card {
+      background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;
+      padding: clamp(8px, 1.4vw, 14px) clamp(12px, 1.8vw, 18px); text-align: left;
+      flex-shrink: 0;
+    }
+    .status-card .label { font-size: 11px; letter-spacing: 0.12em; color: #cbd5e1; }
+    .status-card .count { font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; margin: 2px 0 6px; }
+    .status-card .count span { font-size: 13px; color: #94a3b8; font-weight: 400; }
+    .dots { display: flex; gap: 4px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: 0.3s; }
+    .dot.active { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+    /* 中間上方文青祝福卡片與曲目提示 */
+    .center-info {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      margin-top: auto; margin-bottom: 10px;
+    }
+    .poetic-card {
+      background: rgba(12, 19, 34, 0.58); backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 200, 125, 0.32); border-radius: 16px;
+      padding: 10px 20px; text-align: center; max-width: min(92vw, 560px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .poetic-card .zh {
+      font-family: "Noto Serif TC", "PMingLiU", Georgia, serif;
+      font-size: clamp(14px, 2vw, 18px); color: #fef3c7; letter-spacing: 0.1em; font-weight: 600;
+    }
+    .poetic-card .en {
+      font-family: Georgia, serif; font-style: italic;
+      font-size: clamp(10px, 1.2vw, 12px); color: #cbd5e1; margin-top: 3px; letter-spacing: 0.05em;
+    }
+    .song-banner {
+      background: rgba(16, 24, 41, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.4); color: #fde68a;
+      padding: 4px 14px; border-radius: 999px; font-size: 11px; letter-spacing: 0.08em;
+      opacity: 0; transform: translateY(4px); transition: all 0.35s ease;
+    }
+    .song-banner.visible { opacity: 1; transform: translateY(0); }
+
+    /* 底部操作提示與按鈕 */
+    .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .hints {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px;
+      font-size: clamp(10px, 1.2vw, 12px); color: #cbd5e1;
+    }
+    .hint-badge {
+      background: rgba(226, 200, 125, 0.2); color: #f3dca2;
+      padding: 2px 7px; border-radius: 99px; font-weight: 600; margin-right: 3px;
+    }
+    .controls {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+      pointer-events: auto; max-width: 780px;
+    }
+    button {
+      background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22); color: #fff;
+      padding: 8px 13px; border-radius: 999px; font-size: clamp(11px, 1.3vw, 13px); font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    button:active { transform: scale(0.96); }
+    button.active { border-color: #fbbf24; color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="ui-layer">
+    <div class="top-bar">
+      <div class="title-box">
+        <div class="subtitle">❄ WINTER WORKSHOP · DELUXE EDITION</div>
+        <h1>CHRISTMAS<br>VILLAGE</h1>
+        <div class="scene-tag" id="scene-badge">🎄 主景 1/5：經典羊毛氈聖誕樹</div>
+      </div>
+      <div class="status-card">
+        <div class="label">點亮溫暖小屋</div>
+        <div class="count"><strong id="lit-num">0</strong> <span>/ 10</span></div>
+        <div class="dots" id="dots-container"></div>
+      </div>
+    </div>
+
+    <div class="center-info">
+      <div class="song-banner" id="song-banner">♪ 正在播放：Jingle Bells 鈴兒響叮噹</div>
+      <div class="poetic-card" id="poetic-card">
+        <div class="zh" id="wish-zh">「願冬夜微光，溫柔接住你一整年的疲憊。」</div>
+        <div class="en" id="wish-en">May the gentle winter light hold all your weariness.</div>
+      </div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="hints">
+        <span><i class="hint-badge">拖曳</i>旋轉</span>
+        <span><i class="hint-badge">滾輪/雙指</i>縮放</span>
+        <span><i class="hint-badge">滑動雲朵</i>加速飄雪</span>
+        <span><i class="hint-badge">點擊</i>小屋與中央立體主景</span>
+      </div>
+      <div class="controls">
+        <button id="btn-scene">🎄 立體圖像 (1/5)</button>
+        <button id="btn-wish">✦ 文青祝福 (1/5)</button>
+        <button id="btn-deco">🎀 裝飾：經典暖金</button>
+        <button id="btn-view">◎ 視角：經典斜角</button>
+        <button id="btn-music">♪ 音樂開關</button>
+        <button id="btn-song">♫ 換首聖誕歌</button>
+        <button id="btn-fullscreen">⛶ 全螢幕</button>
+        <button id="btn-restart">↻ 重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引入 Three.js 與 OrbitControls -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ==========================================
+    // 1. 場景、攝影機與平滑運鏡設定
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0d1526, 0.016);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 11.5, 17.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    controls.minDistance = 6.5;
+    controls.maxDistance = 30;
+    controls.target.set(0, 2.0, 0);
+
+    // 5 種預設觀看視角
+    const cameraViews = [
+      { name: "經典斜角", pos: new THREE.Vector3(0, 11.5, 17.5), target: new THREE.Vector3(0, 2.0, 0), auto: false },
+      { name: "星穹俯瞰", pos: new THREE.Vector3(0, 21.5, 5.5),  target: new THREE.Vector3(0, 0.5, 0), auto: false },
+      { name: "主景特寫", pos: new THREE.Vector3(0, 4.8, 8.6),   target: new THREE.Vector3(0, 2.6, 0), auto: false },
+      { name: "村落漫步", pos: new THREE.Vector3(8.8, 2.7, 8.8), target: new THREE.Vector3(0, 2.4, 0), auto: false },
+      { name: "自動環繞", pos: new THREE.Vector3(0, 10.0, 15.8), target: new THREE.Vector3(0, 2.2, 0), auto: true }
+    ];
+    let currentViewIdx = 0;
+    let isLerpingCamera = false;
+    const desiredCamPos = cameraViews[0].pos.clone();
+    const desiredTarget = cameraViews[0].target.clone();
+
+    // 使用者手動操作時立刻解除自動過渡，確保操控流暢
+    controls.addEventListener('start', () => {
+      isLerpingCamera = false;
+    });
+
+    // ==========================================
+    // 2. 燈光與共用羊毛氈材質
+    // ==========================================
+    const ambientLight = new THREE.AmbientLight(0xb8c7e0, 1.45);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 2.15);
+    dirLight.position.set(10, 18, 12);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    const centerGlowLight = new THREE.PointLight(0xffb703, 0, 9);
+    centerGlowLight.position.set(0, 3.2, 0);
+    scene.add(centerGlowLight);
+
+    function createFeltMaterial(colorHex, emissiveHex = 0x000000, roughness = 0.92) {
+      return new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: emissiveHex,
+        emissiveIntensity: 0,
+        roughness,
+        metalness: 0.03,
+      });
+    }
+
+    // ==========================================
+    // 3. 村莊雪地底座
+    // ==========================================
+    const baseGroup = new THREE.Group();
+    scene.add(baseGroup);
+
+    const snowBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.3, 7.3, 0.5, 64),
+      createFeltMaterial(0xeef2f6)
+    );
+    snowBase.receiveShadow = true;
+    baseGroup.add(snowBase);
+
+    const goldRimMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.42, metalness: 0.35 });
+    const goldRim = new THREE.Mesh(new THREE.TorusGeometry(7.32, 0.13, 16, 64), goldRimMat);
+    goldRim.rotation.x = Math.PI / 2;
+    goldRim.position.y = 0.22;
+    baseGroup.add(goldRim);
+
+    // ==========================================
+    // 4. 5 組不同 3D 聖誕立體圖像主景系統
+    // ==========================================
+    const centerpieceContainer = new THREE.Group();
+    baseGroup.add(centerpieceContainer);
+
+    const centerModels = [];
+    const sceneMeta = [
+      { icon: "🎄", name: "經典羊毛氈聖誕樹" },
+      { icon: "☃️", name: "微笑羊毛氈雪人" },
+      { icon: "🛷", name: "聖誕雪橇與禮物山" },
+      { icon: "🦌", name: "北極星光馴鹿" },
+      { icon: "🏠", name: "童話糖果薑餅屋" }
+    ];
+    let currentSceneIdx = 0;
+    let centerLit = true;
+    let centerPopAnim = 1;
+
+    // 收集每個主景中可發光的材質
+    const sceneEmissiveMats = [[], [], [], [], []];
+
+    // --- 主景 1：經典羊毛氈聖誕樹 ---
+    function buildTreeScene() {
+      const g = new THREE.Group();
+      const treeMat = createFeltMaterial(0x165b33);
+      const ornamentColors = [0xe63946, 0xffbe0b, 0x3a86ff, 0xfb5607];
+
+      for (let layer = 0; layer < 7; layer++) {
+        const y = 0.8 + layer * 0.72;
+        const radius = 2.25 * (1 - layer * 0.13);
+        const count = Math.max(1, Math.floor(14 * (1 - layer * 0.12)));
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 + layer * 0.5;
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.54 - layer * 0.03, 16, 16), treeMat);
+          puff.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          puff.castShadow = true;
+          g.add(puff);
+
+          if (i % 2 === 0 && layer < 6) {
+            const ornMat = createFeltMaterial(ornamentColors[(i + layer) % ornamentColors.length], 0xffaa00, 0.5);
+            const orn = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), ornMat);
+            orn.position.set(Math.cos(angle) * (radius + 0.42), y, Math.sin(angle) * (radius + 0.42));
+            g.add(orn);
+            sceneEmissiveMats[0].push(ornMat);
+          }
+        }
+      }
+      const starMat = createFeltMaterial(0xfbbf24, 0xffb703, 0.35);
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), starMat);
+      star.position.y = 5.9;
+      star.userData.spin = true;
+      g.add(star);
+      sceneEmissiveMats[0].push(starMat);
+
+      // 樹下小禮物盒
+      const giftColors = [0xe63946, 0x457b9d, 0xf4a261, 0x9b5de5];
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + 0.4;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.75), createFeltMaterial(giftColors[i]));
+        box.position.set(Math.cos(a) * 2.5, 0.58, Math.sin(a) * 2.5);
+        box.rotation.y = a;
+        box.castShadow = true;
+        g.add(box);
+      }
+      return g;
+    }
+
+    // --- 主景 2：微笑羊毛氈雪人 ---
+    function buildSnowmanScene() {
+      const g = new THREE.Group();
+      const whiteFelt = createFeltMaterial(0xf8fafc);
+      const darkFelt = createFeltMaterial(0x1e293b);
+      const redFelt = createFeltMaterial(0xdc2626);
+      const carrotFelt = createFeltMaterial(0xf97316);
+
+      // 雪人三層身體
+      const bottom = new THREE.Mesh(new THREE.SphereGeometry(1.65, 24, 24), whiteFelt);
+      bottom.position.y = 1.65; bottom.castShadow = true; g.add(bottom);
+      const mid = new THREE.Mesh(new THREE.SphereGeometry(1.22, 24, 24), whiteFelt);
+      mid.position.y = 3.55; mid.castShadow = true; g.add(mid);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.88, 24, 24), whiteFelt);
+      head.position.y = 4.95; head.castShadow = true; g.add(head);
+
+      // 眼睛與紅蘿蔔鼻子
+      [-0.3, 0.3].forEach(x => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), darkFelt);
+        eye.position.set(x, 5.15, 0.78); g.add(eye);
+      });
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.68, 16), carrotFelt);
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, 4.95, 1.05); g.add(nose);
+
+      // 鈕扣
+      [3.85, 3.45, 3.05].forEach(y => {
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), darkFelt);
+        btn.position.set(0, y, 1.18); g.add(btn);
+      });
+
+      // 紅色圍巾
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.22, 14, 32), redFelt);
+      scarf.rotation.x = Math.PI / 2;
+      scarf.position.y = 4.25; g.add(scarf);
+      const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.1, 0.16), redFelt);
+      scarfTail.position.set(0.65, 3.65, 0.75); scarfTail.rotation.z = -0.25; g.add(scarfTail);
+
+      // 黑色高禮帽＋發光冬青果
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.14, 24), darkFelt);
+      brim.position.y = 5.68; g.add(brim);
+      const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.78, 1.05, 24), darkFelt);
+      hatTop.position.y = 6.2; g.add(hatTop);
+      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.8, 0.22, 24), redFelt);
+      hatBand.position.y = 5.82; g.add(hatBand);
+
+      // 手臂與手持暖光提燈
+      const woodMat = createFeltMaterial(0x78350f);
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 10), woodMat);
+      armL.position.set(-1.55, 3.7, 0); armL.rotation.z = 1.05; g.add(armL);
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 10), woodMat);
+      armR.position.set(1.55, 3.7, 0.3); armR.rotation.z = -1.05; g.add(armR);
+
+      const lanternMat = createFeltMaterial(0xfef08a, 0xffb703, 0.3);
+      const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), lanternMat);
+      lantern.position.set(2.2, 3.4, 0.5); lantern.userData.spin = true; g.add(lantern);
+      sceneEmissiveMats[1].push(lanternMat);
+
+      return g;
+    }
+
+    // --- 主景 3：聖誕雪橇與禮物山 ---
+    function buildSleighScene() {
+      const g = new THREE.Group();
+      const redMat = createFeltMaterial(0xb91c1c);
+      const goldMat = createFeltMaterial(0xeab308, 0xd97706, 0.4);
+      sceneEmissiveMats[2].push(goldMat);
+
+      // 雪橇雙滑板
+      [-1.1, 1.1].forEach(x => {
+        const runner = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 4.4), goldMat);
+        runner.position.set(x, 0.45, 0); g.add(runner);
+        const curl = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.09, 10, 20, Math.PI), goldMat);
+        curl.rotation.y = Math.PI / 2;
+        curl.position.set(x, 0.9, 2.2); g.add(curl);
+      });
+
+      // 雪橇車身
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.1, 3.4), redMat);
+      body.position.set(0, 1.3, -0.15); body.castShadow = true; g.add(body);
+      const backRest = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.3, 0.35), redMat);
+      backRest.position.set(0, 2.25, -1.75); backRest.rotation.x = -0.22; g.add(backRest);
+
+      // 滿載彩色禮物盒山
+      const gifts = [
+        { pos: [-0.45, 2.3, -0.5], size: [1.0, 0.95, 1.0], color: 0x3b82f6 },
+        { pos: [0.52, 2.25, -0.4], size: [0.9, 0.85, 0.95], color: 0x10b981 },
+        { pos: [0.0, 2.2, 0.65],   size: [1.1, 0.8, 0.95],  color: 0xf59e0b },
+        { pos: [0.05, 3.15, -0.2], size: [0.95, 0.9, 0.95], color: 0xec4899 },
+        { pos: [0.05, 3.95, -0.2], size: [0.65, 0.65, 0.65], color: 0x8b5cf6 }
+      ];
+      gifts.forEach(item => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(...item.size), createFeltMaterial(item.color));
+        box.position.set(...item.pos); box.castShadow = true; g.add(box);
+        const ribbon = new THREE.Mesh(
+          new THREE.BoxGeometry(item.size[0] + 0.06, item.size[1] + 0.06, 0.14),
+          createFeltMaterial(0xfef08a, 0xf59e0b, 0.4)
+        );
+        ribbon.position.set(...item.pos); g.add(ribbon);
+      });
+
+      // 前方導航發光星燈
+      const starMat = createFeltMaterial(0xfef08a, 0xffb703, 0.3);
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), starMat);
+      star.position.set(0, 2.2, 2.35); star.userData.spin = true; g.add(star);
+      sceneEmissiveMats[2].push(starMat);
+
+      return g;
+    }
+
+    // --- 主景 4：北極星光馴鹿 ---
+    function buildReindeerScene() {
+      const g = new THREE.Group();
+      const brownMat = createFeltMaterial(0x9a6338);
+      const darkBrown = createFeltMaterial(0x5c3a21);
+      const creamMat = createFeltMaterial(0xfef3c7);
+
+      // 身體與腹部
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.95, 1.5, 12, 20), brownMat);
+      torso.rotation.x = Math.PI / 2;
+      torso.position.set(0, 2.3, 0); torso.castShadow = true; g.add(torso);
+
+      // 四隻腳
+      [[-0.55, 0.75], [0.55, 0.75], [-0.55, -0.75], [0.55, -0.75]].forEach(([x, z]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 1.9, 14), brownMat);
+        leg.position.set(x, 1.2, z); leg.castShadow = true; g.add(leg);
+        const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.25, 14), darkBrown);
+        hoof.position.set(x, 0.35, z); g.add(hoof);
+      });
+
+      // 脖子與頭部
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.62, 1.5, 16), brownMat);
+      neck.position.set(0, 3.35, 1.05); neck.rotation.x = 0.25; g.add(neck);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.78, 20, 20), brownMat);
+      head.scale.set(0.9, 0.9, 1.2);
+      head.position.set(0, 4.25, 1.4); head.castShadow = true; g.add(head);
+
+      // 發光紅鼻子魯道夫！
+      const noseMat = createFeltMaterial(0xef4444, 0xff2a2a, 0.3);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), noseMat);
+      nose.position.set(0, 4.2, 2.32); g.add(nose);
+      sceneEmissiveMats[3].push(noseMat);
+
+      // 眼睛與耳朵
+      [-0.36, 0.36].forEach(x => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), createFeltMaterial(0x111827));
+        eye.position.set(x, 4.45, 2.02); g.add(eye);
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 12), brownMat);
+        ear.position.set(x * 1.9, 4.65, 1.25); ear.rotation.z = x > 0 ? -0.9 : 0.9; g.add(ear);
+      });
+
+      // 雙側發光金鹿角
+      const antlerMat = createFeltMaterial(0xeab308, 0xf59e0b, 0.45);
+      sceneEmissiveMats[3].push(antlerMat);
+      [-1, 1].forEach(dir => {
+        const main = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 1.4, 10), antlerMat);
+        main.position.set(dir * 0.55, 5.25, 1.25); main.rotation.z = -dir * 0.38; g.add(main);
+        const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.75, 10), antlerMat);
+        branch.position.set(dir * 0.85, 5.55, 1.45); branch.rotation.z = -dir * 0.95; g.add(branch);
+      });
+
+      // 綠色聖誕圍巾與可愛尾巴
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.18, 12, 24), createFeltMaterial(0x15803d));
+      scarf.rotation.x = Math.PI / 2 + 0.25;
+      scarf.position.set(0, 3.45, 1.05); g.add(scarf);
+      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), creamMat);
+      tail.position.set(0, 2.65, -1.55); g.add(tail);
+
+      return g;
+    }
+
+    // --- 主景 5：童話糖果薑餅屋 ---
+    function buildGingerbreadScene() {
+      const g = new THREE.Group();
+      const cookieMat = createFeltMaterial(0xa46134);
+      const icingMat = createFeltMaterial(0xf8fafc);
+      const candyRed = createFeltMaterial(0xe11d48);
+      const candyMint = createFeltMaterial(0x10b981);
+
+      // 薑餅屋主體
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.4, 2.8), cookieMat);
+      wall.position.y = 1.45; wall.castShadow = true; g.add(wall);
+
+      // 奶油糖霜雙斜屋頂
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.65, 2.0, 4), icingMat);
+      roof.position.y = 3.65; roof.rotation.y = Math.PI / 4; roof.castShadow = true; g.add(roof);
+
+      // 煙囪與飄浮羊毛氈小煙球
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.55), candyRed);
+      chimney.position.set(0.9, 4.1, -0.5); g.add(chimney);
+      [4.9, 5.4, 5.85].forEach((y, i) => {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22 + i * 0.06, 12, 12), icingMat);
+        puff.position.set(0.9 + i * 0.14, y, -0.5); g.add(puff);
+      });
+
+      // 發光暖色大門與圓窗
+      const glowWinMat = createFeltMaterial(0xfef08a, 0xffb703, 0.3);
+      sceneEmissiveMats[4].push(glowWinMat);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.35, 0.12), glowWinMat);
+      door.position.set(0, 0.95, 1.42); g.add(door);
+
+      [-0.95, 0.95].forEach(x => {
+        const win = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 20), glowWinMat);
+        win.rotation.x = Math.PI / 2;
+        win.position.set(x, 1.65, 1.42); g.add(win);
+      });
+
+      // 門前兩根拐杖糖柱
+      [-1.7, 1.7].forEach(x => {
+        const cane = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 12), candyRed);
+        cane.position.set(x, 1.05, 1.55); g.add(cane);
+        const hook = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.11, 10, 16, Math.PI), icingMat);
+        hook.position.set(x + (x > 0 ? 0.24 : -0.24), 1.85, 1.55); g.add(hook);
+      });
+
+      // 屋簷彩色軟糖球
+      const gumColors = [0xef4444, 0x3b82f6, 0xf59e0b, 0x10b981, 0xec4899];
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const gumMat = createFeltMaterial(gumColors[i % gumColors.length], gumColors[i % gumColors.length], 0.4);
+        const gum = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), gumMat);
+        gum.position.set(Math.cos(a) * 1.95, 2.75, Math.sin(a) * 1.95);
+        g.add(gum);
+        sceneEmissiveMats[4].push(gumMat);
+      }
+
+      return g;
+    }
+
+    centerModels.push(
+      buildTreeScene(),
+      buildSnowmanScene(),
+      buildSleighScene(),
+      buildReindeerScene(),
+      buildGingerbreadScene()
+    );
+
+    centerModels.forEach((m, idx) => {
+      m.visible = (idx === 0);
+      centerpieceContainer.add(m);
+    });
+
+    function applyCenterLightState() {
+      const mats = sceneEmissiveMats[currentSceneIdx];
+      mats.forEach(mat => mat.emissiveIntensity = centerLit ? 1.8 : 0.05);
+      centerGlowLight.intensity = centerLit ? 2.4 : 0;
+    }
+    applyCenterLightState();
+
+    function switchCenterScene(idx) {
+      currentSceneIdx = idx % centerModels.length;
+      centerModels.forEach((m, i) => m.visible = (i === currentSceneIdx));
+      centerPopAnim = 1;
+      applyCenterLightState();
+
+      const meta = sceneMeta[currentSceneIdx];
+      document.getElementById('scene-badge').textContent = `${meta.icon} 主景 ${currentSceneIdx + 1}/5：${meta.name}`;
+      document.getElementById('btn-scene').textContent = `${meta.icon} 立體圖像 (${currentSceneIdx + 1}/5)`;
+    }
+
+    // ==========================================
+    // 5. 5 組文青溫馨聖誕祝福語（3D 環形浮雕＋卡片）
+    // ==========================================
+    const wishesList = [
+      {
+        short: "✦ 願冬夜微光・接住你的疲憊 ✦",
+        zh: "「願冬夜微光，溫柔接住你一整年的疲憊。」",
+        en: "May the gentle winter light hold all your weariness."
+      },
+      {
+        short: "❄ 雪落無聲・是歲月寄來的祝福 ❄",
+        zh: "「雪花落下的聲音，是歲月悄悄寄來的祝福。」",
+        en: "Falling snow whispers quiet blessings from time."
+      },
+      {
+        short: "★ 心底暖燈・照亮最冷的季節 ★",
+        zh: "「在最冷的季節裡，願你心底始終住著一盞暖燈。」",
+        en: "Keep a warm lantern glowing in your heart this winter."
+      },
+      {
+        short: "✦ 所有奔赴・皆有溫柔回響 ✦",
+        zh: "「願所有奔赴都有回響，所有期盼皆如約而至。」",
+        en: "May every journey find its echo and every wish come true."
+      },
+      {
+        short: "❄ 帶著星光・走進下個四季 ❄",
+        zh: "「把遺憾留給今年，把溫柔與星光帶進下個四季。」",
+        en: "Leave regrets behind; carry stardust into the new year."
+      }
+    ];
+    let currentWishIdx = 0;
+
+    function createWishTexture(wishObj, isCelebration = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      grad.addColorStop(0, 'rgba(226, 200, 125, 0.04)');
+      grad.addColorStop(0.5, isCelebration ? 'rgba(251, 191, 36, 0.28)' : 'rgba(226, 200, 125, 0.14)');
+      grad.addColorStop(1, 'rgba(226, 200, 125, 0.04)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 34, canvas.width, 188);
+
+      ctx.strokeStyle = isCelebration ? '#fde047' : 'rgba(226, 200, 125, 0.6)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 38); ctx.lineTo(canvas.width, 38);
+      ctx.moveTo(0, 218); ctx.lineTo(canvas.width, 218);
+      ctx.stroke();
+
+      [512, 1536].forEach(cx => {
+        ctx.font = 'bold 58px "Noto Serif TC", "Microsoft JhengHei", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(10, 15, 30, 0.85)';
+        ctx.fillText(wishObj.short, cx + 3, 108 + 4);
+
+        ctx.shadowColor = isCelebration ? '#fbbf24' : '#e2c87d';
+        ctx.shadowBlur = isCelebration ? 26 : 12;
+        ctx.fillStyle = isCelebration ? '#fef08a' : '#f8e6be';
+        ctx.fillText(wishObj.short, cx, 108);
+
+        ctx.shadowBlur = 5;
+        ctx.font = 'italic 26px Georgia, serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(wishObj.en, cx, 174);
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const wishRingMat = new THREE.MeshBasicMaterial({
+      map: createWishTexture(wishesList[0], false),
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const wishRingMesh = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 1.15, 64, 1, true), wishRingMat);
+    wishRingMesh.position.y = 6.9;
+    scene.add(wishRingMesh);
+
+    function updateWishDisplay(idx, celebrate = false) {
+      currentWishIdx = idx % wishesList.length;
+      const w = wishesList[currentWishIdx];
+      if (wishRingMat.map) wishRingMat.map.dispose();
+      wishRingMat.map = createWishTexture(w, celebrate);
+      wishRingMat.needsUpdate = true;
+
+      const card = document.getElementById('poetic-card');
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(6px)';
+      setTimeout(() => {
+        document.getElementById('wish-zh').textContent = w.zh;
+        document.getElementById('wish-en').textContent = w.en;
+        document.getElementById('btn-wish').textContent = `✦ 文青祝福 (${currentWishIdx + 1}/5)`;
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, 180);
+    }
+
+    // ==========================================
+    // 6. 4 種聖誕主題裝飾切換系統
+    // ==========================================
+    const decoThemes = [
+      { name: "經典暖金", bg: "radial-gradient(circle at 50% 35%, #1e2d4a 0%, #090e1a 100%)", rim: 0xd4af37, ambient: 0xb8c7e0 },
+      { name: "極光夢境", bg: "radial-gradient(circle at 50% 25%, #0f3a4a 0%, #071022 100%)", rim: 0x38bdf8, ambient: 0x99f6e4 },
+      { name: "糖果派對", bg: "radial-gradient(circle at 50% 35%, #3b1d3d 0%, #12091c 100%)", rim: 0xf472b6, ambient: 0xfbcfe8 },
+      { name: "星夜祈福", bg: "radial-gradient(circle at 50% 30%, #1c1936 0%, #060714 100%)", rim: 0xfbbf24, ambient: 0xfde68a }
+    ];
+    let currentDecoIdx = 0;
+
+    // 裝飾 A：3D 動態北極光帷幕
+    const auroraGeo = new THREE.CylinderGeometry(16, 18, 6.5, 48, 4, true, 0, Math.PI * 1.4);
+    const auroraMat = new THREE.MeshBasicMaterial({
+      color: 0x2dd4bf, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+    });
+    const auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
+    auroraMesh.position.set(0, 10.5, -2);
+    auroraMesh.visible = false;
+    scene.add(auroraMesh);
+
+    // 裝飾 B：糖果派對外環拐杖糖與彩燈柱
+    const candyDecoGroup = new THREE.Group();
+    candyDecoGroup.visible = false;
+    const fairyMats = [];
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + Math.PI / 10;
+      const dist = 6.5;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.3, 10), createFeltMaterial(0xf43f5e));
+      pole.position.set(Math.cos(a) * dist, 0.9, Math.sin(a) * dist);
+      candyDecoGroup.add(pole);
+
+      const bulbColor = [0xf472b6, 0x34d399, 0xfbbf24, 0x60a5fa][i % 4];
+      const bulbMat = createFeltMaterial(bulbColor, bulbColor, 0.3);
+      bulbMat.emissiveIntensity = 1.6;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), bulbMat);
+      bulb.position.set(Math.cos(a) * dist, 1.6, Math.sin(a) * dist);
+      candyDecoGroup.add(bulb);
+      fairyMats.push(bulbMat);
+    }
+    baseGroup.add(candyDecoGroup);
+
+    // 裝飾 C：星夜飄升祈福光點（天燈星塵）
+    const lanternCount = 60;
+    const lanternGeo = new THREE.BufferGeometry();
+    const lanternPos = new Float32Array(lanternCount * 3);
+    for (let i = 0; i < lanternCount; i++) {
+      const r = 3.5 + Math.random() * 8;
+      const a = Math.random() * Math.PI * 2;
+      lanternPos[i * 3] = Math.cos(a) * r;
+      lanternPos[i * 3 + 1] = Math.random() * 12;
+      lanternPos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    lanternGeo.setAttribute('position', new THREE.BufferAttribute(lanternPos, 3));
+    const lanternParticles = new THREE.Points(
+      lanternGeo,
+      new THREE.PointsMaterial({ color: 0xfde047, size: 0.28, transparent: true, opacity: 0.9 })
+    );
+    lanternParticles.visible = false;
+    scene.add(lanternParticles);
+
+    function applyDecorationTheme(idx) {
+      currentDecoIdx = idx % decoThemes.length;
+      const t = decoThemes[currentDecoIdx];
+      document.body.style.background = t.bg;
+      goldRimMat.color.setHex(t.rim);
+      ambientLight.color.setHex(t.ambient);
+
+      auroraMesh.visible = (currentDecoIdx === 1);
+      candyDecoGroup.visible = (currentDecoIdx === 2);
+      lanternParticles.visible = (currentDecoIdx === 3);
+
+      document.getElementById('btn-deco').textContent = `🎀 裝飾：${t.name}`;
+    }
+
+    // ==========================================
+    // 7. 10 棟可點擊點亮的小屋
+    // ==========================================
+    const houses = [];
+    const houseColors = [0x8ecae6, 0xa8dadc, 0xbdb2ff, 0xffcad4, 0xd8e2dc, 0xcbd5e1, 0xf4a261, 0x90be6d, 0xe5989b, 0x9d8189];
+    const dotsContainer = document.getElementById('dots-container');
+
+    for (let i = 0; i < 10; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      dotsContainer.appendChild(dot);
+
+      const angle = (i / 10) * Math.PI * 2;
+      const dist = 5.25;
+      const houseGroup = new THREE.Group();
+      houseGroup.position.set(Math.cos(angle) * dist, 0.25, Math.sin(angle) * dist);
+      houseGroup.lookAt(0, 0.25, 0);
+
+      const isRound = i % 3 === 0;
+      const bodyGeo = isRound
+        ? new THREE.CylinderGeometry(0.68, 0.72, 1.1, 20)
+        : new THREE.BoxGeometry(1.2, 1.05, 1.1);
+      const body = new THREE.Mesh(bodyGeo, createFeltMaterial(houseColors[i]));
+      body.position.y = 0.52; body.castShadow = true; houseGroup.add(body);
+
+      const roofGeo = isRound
+        ? new THREE.ConeGeometry(0.88, 0.75, 20)
+        : new THREE.ConeGeometry(1.0, 0.75, 4);
+      const roof = new THREE.Mesh(roofGeo, createFeltMaterial(0xf8fafc));
+      roof.position.y = 1.4;
+      if (!isRound) roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true; houseGroup.add(roof);
+
+      const winMat = new THREE.MeshStandardMaterial({
+        color: 0x334155, emissive: 0xffb703, emissiveIntensity: 0, roughness: 0.4
+      });
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.08), winMat);
+      win.position.set(0, 0.62, isRound ? 0.68 : 0.55);
+      houseGroup.add(win);
+
+      const pointLight = new THREE.PointLight(0xffb703, 0, 4.2);
+      pointLight.position.set(0, 0.8, 1.1);
+      houseGroup.add(pointLight);
+
+      baseGroup.add(houseGroup);
+      houses.push({ group: houseGroup, winMat, pointLight, lit: false, dot, bounce: 0 });
+    }
+
+    // ==========================================
+    // 8. 雲朵、雪花與全亮慶祝星塵
+    // ==========================================
+    const clouds = [];
+    for (let c = 0; c < 3; c++) {
+      const cloudGroup = new THREE.Group();
+      const cloudMat = createFeltMaterial(0xf1f5f9);
+      for (let p = 0; p < 4; p++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.62 - Math.abs(p - 1.5) * 0.12, 16, 16), cloudMat);
+        puff.position.set((p - 1.5) * 0.58, Math.sin(p) * 0.15, 0);
+        cloudGroup.add(puff);
+      }
+      cloudGroup.position.set((c - 1) * 5.8, 8.2 + (c % 2) * 1.0, -4.0 - c);
+      scene.add(cloudGroup);
+      clouds.push(cloudGroup);
+    }
+
+    const snowCount = 300;
+    const snowGeo = new THREE.BufferGeometry();
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount * 3; i += 3) {
+      snowPos[i] = (Math.random() - 0.5) * 20;
+      snowPos[i + 1] = Math.random() * 14;
+      snowPos[i + 2] = (Math.random() - 0.5) * 20;
+    }
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    const snowParticles = new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.14, transparent: true, opacity: 0.85 })
+    );
+    scene.add(snowParticles);
+    let snowBoost = 0;
+
+    // 慶祝煙火星塵
+    const sparkCount = 130;
+    const sparkGeo = new THREE.BufferGeometry();
+    const sparkPos = new Float32Array(sparkCount * 3);
+    const sparkVel = [];
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPos[i * 3 + 1] = -10;
+      sparkVel.push({ x: 0, y: 0, z: 0 });
+    }
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkParticles = new THREE.Points(
+      sparkGeo,
+      new THREE.PointsMaterial({ color: 0xfde047, size: 0.22, transparent: true, opacity: 0.95 })
+    );
+    scene.add(sparkParticles);
+    let allLitCelebration = false;
+
+    function triggerSparks() {
+      const pos = sparkParticles.geometry.attributes.position.array;
+      for (let i = 0; i < sparkCount; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 1.8;
+        pos[i * 3 + 1] = 5.6;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 1.8;
+        const a = Math.random() * Math.PI * 2;
+        const spd = 0.05 + Math.random() * 0.12;
+        sparkVel[i] = { x: Math.cos(a) * spd, y: 0.09 + Math.random() * 0.14, z: Math.sin(a) * spd };
+      }
+      sparkParticles.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // ==========================================
+    // 9. 4 首多聲部和弦音樂盒引擎 (Web Audio API)
+    // ==========================================
+    let audioCtx = null, isPlaying = false, songTimer = null, currentSongIdx = 0, stepIdx = 0;
+
+    const N = {
+      C3: 130.81, D3: 146.83, F3: 174.61, G3: 196.00, A3: 220.00,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    const songs = [
+      {
+        title: "Jingle Bells 鈴兒響叮噹",
+        tempo: 255,
+        notes: [
+          { m: N.E5, b: N.C3 }, { m: N.E5 }, { m: N.E5, b: N.G3 }, { m: 0 },
+          { m: N.E5, b: N.C3 }, { m: N.E5 }, { m: N.E5, b: N.G3 }, { m: 0 },
+          { m: N.E5, b: N.C3 }, { m: N.G5 }, { m: N.C5, b: N.G3 }, { m: N.D5 },
+          { m: N.E5, b: N.C3 }, { m: 0 }, { m: 0, b: N.G3 }, { m: 0 },
+          { m: N.F5, b: N.F3 }, { m: N.F5 }, { m: N.F5, b: N.C3 }, { m: N.F5 },
+          { m: N.F5, b: N.C3 }, { m: N.E5 }, { m: N.E5, b: N.G3 }, { m: N.E5 },
+          { m: N.E5, b: N.G3 }, { m: N.D5 }, { m: N.D5 }, { m: N.E5 },
+          { m: N.D5, b: N.G3 }, { m: 0 }, { m: N.G5 }, { m: 0 }
+        ]
+      },
+      {
+        title: "We Wish You a Merry Christmas",
+        tempo: 265,
+        notes: [
+          { m: N.D4, b: N.G3 }, { m: N.G4, b: N.G3 }, { m: N.G4 }, { m: N.A4 }, { m: N.G4 }, { m: N.F4 },
+          { m: N.E4, b: N.C3 }, { m: N.E4 }, { m: N.E4 },
+          { m: N.A4, b: N.A3 }, { m: N.A4 }, { m: N.B4 }, { m: N.A4 }, { m: N.G4 },
+          { m: N.F4, b: N.D3 }, { m: N.D4 }, { m: N.D4 },
+          { m: N.B4, b: N.G3 }, { m: N.B4 }, { m: N.C5 }, { m: N.B4 }, { m: N.A4 },
+          { m: N.G4, b: N.E4 }, { m: N.E4 }, { m: N.D4 }, { m: N.D4 },
+          { m: N.E4, b: N.C3 }, { m: N.A4, b: N.D3 }, { m: N.F4 }, { m: N.G4, b: N.G3 }, { m: 0 }, { m: 0 }
+        ]
+      },
+      {
+        title: "Silent Night 平安夜",
+        tempo: 350,
+        notes: [
+          { m: N.G4, b: N.C3 }, { m: 0 }, { m: N.A4 }, { m: N.G4 },
+          { m: N.E4, b: N.G3 }, { m: 0 }, { m: 0 }, { m: 0 },
+          { m: N.G4, b: N.C3 }, { m: 0 }, { m: N.A4 }, { m: N.G4 },
+          { m: N.E4, b: N.G3 }, { m: 0 }, { m: 0 }, { m: 0 },
+          { m: N.D5, b: N.G3 }, { m: 0 }, { m: N.D5 }, { m: N.B4 },
+          { m: N.C5, b: N.C3 }, { m: 0 }, { m: N.C5 }, { m: N.G4 },
+          { m: N.A4, b: N.F3 }, { m: 0 }, { m: N.A4 }, { m: N.C5 },
+          { m: N.B4, b: N.C3 }, { m: N.A4 }, { m: N.G4, b: N.G3 }, { m: 0 }
+        ]
+      },
+      {
+        title: "O Christmas Tree 聖誕樹",
+        tempo: 310,
+        notes: [
+          { m: N.C4, b: N.F3 }, { m: N.F4, b: N.F3 }, { m: N.F4 }, { m: N.F4, b: N.C3 }, { m: 0 },
+          { m: N.G4, b: N.C3 }, { m: N.A4, b: N.F3 }, { m: N.A4 }, { m: N.A4, b: N.C3 }, { m: 0 },
+          { m: N.A4, b: N.F3 }, { m: N.G4 }, { m: N.A4 }, { m: N.B4, b: N.G3 }, { m: N.E4 }, { m: N.G4, b: N.C3 }, { m: N.F4, b: N.F3 }, { m: 0 },
+          { m: N.C5, b: N.C3 }, { m: N.C5 }, { m: N.A4, b: N.F3 }, { m: N.D5 }, { m: 0 },
+          { m: N.C5, b: N.C3 }, { m: N.C5 }, { m: N.B4, b: N.G3 }, { m: N.B4 }, { m: 0 },
+          { m: N.A4, b: N.F3 }, { m: N.G4 }, { m: N.F4, b: N.F3 }, { m: 0 }
+        ]
+      }
+    ];
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playMusicBoxTone(freq, isBass = false) {
+      if (!audioCtx || !freq) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = isBass ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const vol = isBass ? 0.065 : 0.09;
+      const decay = isBass ? 0.95 : 0.78;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + decay);
+
+      if (!isBass) {
+        const overtone = audioCtx.createOscillator();
+        const oGain = audioCtx.createGain();
+        overtone.type = 'sine';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+        oGain.gain.setValueAtTime(0.001, now);
+        oGain.gain.linearRampToValueAtTime(0.025, now + 0.01);
+        oGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+        overtone.connect(oGain); oGain.connect(audioCtx.destination);
+        overtone.start(now); overtone.stop(now + 0.36);
+      }
+    }
+
+    function playChimeSfx(pitch = 880) {
+      initAudio();
+      playMusicBoxTone(pitch, false);
+      setTimeout(() => playMusicBoxTone(pitch * 1.25, false), 65);
+    }
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      initAudio();
+      const song = songs[currentSongIdx];
+      const banner = document.getElementById('song-banner');
+      banner.textContent = `♪ 正在播放：${song.title}`;
+      banner.classList.add('visible');
+
+      songTimer = setInterval(() => {
+        const step = song.notes[stepIdx % song.notes.length];
+        if (step.m) playMusicBoxTone(step.m, false);
+        if (step.b) playMusicBoxTone(step.b, true);
+        stepIdx++;
+      }, song.tempo);
+    }
+
+    function stopMusicLoop() {
+      if (songTimer) clearInterval(songTimer);
+      songTimer = null;
+      document.getElementById('song-banner').classList.remove('visible');
+    }
+
+    // ==========================================
+    // 10. 互動射線偵測（小屋、主景、雲朵）
+    // ==========================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function updatePointer(e) {
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+    }
+
+    function toggleHouse(h, silent = false) {
+      h.lit = !h.lit;
+      h.winMat.color.setHex(h.lit ? 0xfff3b0 : 0x334155);
+      h.winMat.emissiveIntensity = h.lit ? 2.3 : 0;
+      h.pointLight.intensity = h.lit ? 2.6 : 0;
+      h.dot.classList.toggle('active', h.lit);
+      h.bounce = 1;
+
+      const litCount = houses.filter(item => item.lit).length;
+      document.getElementById('lit-num').textContent = litCount;
+
+      if (!silent && h.lit) {
+        playChimeSfx(523.25 + litCount * 45);
+        updateWishDisplay(litCount - 1, litCount === 10);
+      }
+
+      allLitCelebration = (litCount === 10);
+      if (allLitCelebration && !silent) {
+        triggerSparks();
+        if (!isPlaying) {
+          isPlaying = true;
+          document.getElementById('btn-music').classList.add('active');
+          startMusicLoop();
+        }
+      } else if (!allLitCelebration) {
+        updateWishDisplay(currentWishIdx, false);
+      }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+
+      for (const h of houses) {
+        if (raycaster.intersectObjects(h.group.children, true).length > 0) {
+          toggleHouse(h);
+          return;
+        }
+      }
+      if (raycaster.intersectObjects(centerModels[currentSceneIdx].children, true).length > 0) {
+        centerLit = !centerLit;
+        applyCenterLightState();
+        centerPopAnim = 0.7;
+        if (centerLit) playChimeSfx(1046.5);
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      for (const cloud of clouds) {
+        if (raycaster.intersectObjects(cloud.children, true).length > 0) {
+          cloud.rotation.z = Math.sin(Date.now() * 0.02) * 0.16;
+          snowBoost = 1.0;
+        }
+      }
+    });
+
+    // ==========================================
+    // 11. 底部控制列事件綁定
+    // ==========================================
+    document.getElementById('btn-scene').addEventListener('click', () => {
+      playChimeSfx(659.25);
+      switchCenterScene(currentSceneIdx + 1);
+    });
+
+    document.getElementById('btn-wish').addEventListener('click', () => {
+      playChimeSfx(783.99);
+      updateWishDisplay(currentWishIdx + 1, allLitCelebration);
+    });
+
+    document.getElementById('btn-deco').addEventListener('click', () => {
+      playChimeSfx(880);
+      applyDecorationTheme(currentDecoIdx + 1);
+    });
+
+    document.getElementById('btn-view').addEventListener('click', (e) => {
+      currentViewIdx = (currentViewIdx + 1) % cameraViews.length;
+      const v = cameraViews[currentViewIdx];
+      desiredCamPos.copy(v.pos);
+      desiredTarget.copy(v.target);
+      isLerpingCamera = true;
+      controls.autoRotate = v.auto;
+      controls.autoRotateSpeed = 1.1;
+
+      e.target.textContent = `◎ 視角：${v.name}`;
+      e.target.classList.toggle('active', v.auto);
+    });
+
+    document.getElementById('btn-music').addEventListener('click', (e) => {
+      isPlaying = !isPlaying;
+      e.target.classList.toggle('active', isPlaying);
+      if (isPlaying) startMusicLoop();
+      else stopMusicLoop();
+    });
+
+    document.getElementById('btn-song').addEventListener('click', () => {
+      currentSongIdx = (currentSongIdx + 1) % songs.length;
+      stepIdx = 0;
+      if (!isPlaying) {
+        isPlaying = true;
+        document.getElementById('btn-music').classList.add('active');
+      }
+      startMusicLoop();
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      houses.forEach(h => { if (h.lit) toggleHouse(h, true); });
+      allLitCelebration = false;
+      centerLit = true;
+      switchCenterScene(0);
+      applyDecorationTheme(0);
+      updateWishDisplay(0, false);
+    });
+
+    // ==========================================
+    // 12. 響應式視窗自適應
+    // ==========================================
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.fov = window.innerWidth < 600 ? 54 : 42;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    window.dispatchEvent(new Event('resize'));
+
+    // ==========================================
+    // 13. 動畫主迴圈
+    // ==========================================
+    let clockTime = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      clockTime += 0.016;
+
+      // 平滑運鏡插值
+      if (isLerpingCamera) {
+        camera.position.lerp(desiredCamPos, 0.06);
+        controls.target.lerp(desiredTarget, 0.06);
+        if (camera.position.distanceTo(desiredCamPos) < 0.08) {
+          isLerpingCamera = false;
+        }
+      }
+      controls.update();
+
+      // 主景切換彈跳縮放動畫與星星旋轉
+      if (centerPopAnim > 0) {
+        centerPopAnim = Math.max(0, centerPopAnim - 0.055);
+        const s = 1 + Math.sin(centerPopAnim * Math.PI) * 0.14;
+        centerpieceContainer.scale.set(s, s, s);
+      }
+      centerModels[currentSceneIdx].children.forEach(child => {
+        if (child.userData.spin) child.rotation.y += 0.025;
+      });
+
+      // 3D 立體祝福環形字牌旋轉與漂浮
+      wishRingMesh.rotation.y += allLitCelebration ? 0.011 : 0.0042;
+      wishRingMesh.position.y = 6.9 + Math.sin(clockTime * 1.7) * 0.14;
+
+      // 裝飾動態：極光波動 / 糖果燈閃爍 / 祈福光點上升
+      if (auroraMesh.visible) {
+        auroraMesh.rotation.y += 0.0025;
+        auroraMat.opacity = 0.2 + Math.sin(clockTime * 1.5) * 0.08;
+      }
+      if (candyDecoGroup.visible) {
+        fairyMats.forEach((m, i) => {
+          m.emissiveIntensity = 1.2 + Math.sin(clockTime * 4 + i) * 0.7;
+        });
+      }
+      if (lanternParticles.visible) {
+        const lPos = lanternParticles.geometry.attributes.position.array;
+        for (let i = 1; i < lPos.length; i += 3) {
+          lPos[i] += 0.022;
+          if (lPos[i] > 13) lPos[i] = 0.5;
+        }
+        lanternParticles.geometry.attributes.position.needsUpdate = true;
+      }
+
+      // 小屋彈性動畫
+      houses.forEach(h => {
+        if (h.bounce > 0) {
+          h.bounce = Math.max(0, h.bounce - 0.06);
+          const s = 1 + Math.sin(h.bounce * Math.PI) * 0.18;
+          h.group.scale.set(s, s, s);
+        }
+      });
+
+      // 雪花飄落
+      const positions = snowParticles.geometry.attributes.position.array;
+      const speed = 0.022 + snowBoost * 0.085;
+      snowBoost = Math.max(0, snowBoost - 0.01);
+      for (let i = 1; i < positions.length; i += 3) {
+        positions[i] -= speed;
+        if (positions[i] < 0) positions[i] = 14;
+      }
+      snowParticles.geometry.attributes.position.needsUpdate = true;
+
+      // 金色星塵煙火物理更新
+      const sPos = sparkParticles.geometry.attributes.position.array;
+      for (let i = 0; i < sparkCount; i++) {
+        if (sPos[i * 3 + 1] > -5) {
+          sPos[i * 3] += sparkVel[i].x;
+          sPos[i * 3 + 1] += sparkVel[i].y;
+          sPos[i * 3 + 2] += sparkVel[i].z;
+          sparkVel[i].y -= 0.0035;
+        }
+      }
+      sparkParticles.geometry.attributes.position.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
