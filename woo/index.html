@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>WOO TEA 五桐號｜哈密瓜協奏曲 線上團購點餐</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            woo: {
+              cream: '#F6EFEA',
+              creamCard: '#FBF8F5',
+              creamDark: '#EBE1D8',
+              mintStart: '#CBE2D6',
+              mintEnd: '#DCECE3',
+              mintDeep: '#4B8378',
+              caramel: '#C27D52',
+              caramelDark: '#A6633A',
+              melon: '#E8965A',
+              tea: '#3D2E28',
+              teaLight: '#7A6860',
+              red: '#B84A39',
+              blue: '#3A7CA5'
+            }
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6EFEA;
+      color: #3D2E28;
+      font-family: "Noto Sans TC", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 隱藏橫向捲動條但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 海報左側薄荷粉綠漸層 */
+    .poster-mint-panel {
+      background: linear-gradient(155deg, #CBE2D6 0%, #DCECE3 100%);
+    }
+
+    /* 柔和浮動動畫 */
+    @keyframes floatCup {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-cup {
+      animation: floatCup 4.5s ease-in-out infinite;
+    }
+
+    /* 彈窗進場動畫 */
+    @keyframes modalReveal {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: modalReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-woo-caramel selection:text-white">
+
+  <!-- ==================== 頂部品牌與主導覽列 ==================== -->
+  <nav class="sticky top-0 z-40 bg-woo-cream/95 backdrop-blur-md border-b border-woo-tea/10 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌印章 Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="border-2 border-woo-mintDeep bg-white px-2 py-1 rounded-lg shadow-2xs text-center leading-none">
+          <span class="block font-serif font-black text-woo-mintDeep text-xs sm:text-sm tracking-widest">WOO</span>
+          <span class="block font-serif font-bold text-woo-mintDeep text-[10px] sm:text-xs tracking-widest mt-0.5">TEA</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-bold tracking-widest text-woo-mintDeep uppercase block">World of Outstanding Tea</span>
+          <h1 class="font-serif font-black text-base sm:text-lg text-woo-tea leading-tight">五桐號｜線上團購點餐</h1>
+        </div>
+      </div>
+
+      <!-- 三大視圖切換按鈕 + API 設定按鈕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navMenuBtn" type="button" onclick="switchView('menu')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-woo-tea text-white shadow-xs">
+          <span>📋 點餐菜單</span>
+        </button>
+
+        <button id="navCartBtn" type="button" onclick="handleCartNavClick()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-woo-tea hover:bg-woo-creamDark border border-woo-tea/10">
+          <span>🛒 我的購物車</span>
+          <span id="navCartBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-woo-caramel text-white font-black">0</span>
+        </button>
+
+        <button id="navBoardBtn" type="button" onclick="switchView('board')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-woo-tea hover:bg-woo-creamDark border border-woo-tea/10">
+          <span>📊 大家點了什麼</span>
+          <span id="navBoardBadge" class="hidden sm:inline-block px-1.5 py-0.5 text-[11px] rounded-full bg-woo-mintDeep/15 text-woo-mintDeep font-bold">即時</span>
+        </button>
+
+        <button type="button" onclick="openApiModal()" title="API 連線設定與測試"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-bold bg-white text-woo-teaLight hover:text-woo-tea hover:bg-woo-creamDark border border-woo-tea/10 transition flex items-center gap-1">
+          <span>⚙️</span>
+          <span class="hidden md:inline">API 設定</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== 頂部海報雙欄 HERO 主視覺（左薄荷粉綠實品圖 / 右暖奶油米白主題區） ==================== -->
+  <header id="heroBanner" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-woo-tea/10 shadow-md bg-woo-creamCard">
+      <!-- 左側（5欄）：薄荷粉綠漸層 + 哈密瓜蕎麥拿鐵高腳分層玻璃杯與新鮮切塊哈密瓜實品插畫 -->
+      <div class="lg:col-span-5 poster-mint-panel relative p-5 sm:p-6 flex items-center justify-center overflow-hidden min-h-[250px] sm:min-h-[280px]">
+        <!-- 背景光暈裝飾 -->
+        <div class="pointer-events-none absolute -top-12 -left-12 w-44 h-44 rounded-full bg-white/40 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-10 right-0 w-48 h-48 rounded-full bg-woo-melon/25 blur-2xl"></div>
+
+        <!-- 海報直式品名印章（還原海報左側直書文字） -->
+        <div class="absolute left-3 sm:left-5 top-4 sm:top-6 bg-white/85 backdrop-blur-xs border border-woo-mintDeep/30 rounded-2xl px-2.5 py-3 shadow-xs text-center z-20">
+          <p class="font-serif font-black text-woo-mintDeep text-xs sm:text-sm leading-snug tracking-widest" style="writing-mode: vertical-rl;">
+            哈密瓜蕎麥拿鐵
+          </p>
+          <span class="block text-[10px] text-woo-caramel font-black mt-1.5">$85</span>
+        </div>
+
+        <!-- 精緻向量實品飲料杯與新鮮哈密瓜插畫 -->
+        <div class="relative w-full max-w-[310px] h-[220px] sm:h-[245px] flex items-center justify-center animate-float-cup z-10">
+          <svg viewBox="0 0 320 260" class="w-full h-full drop-shadow-md" aria-label="哈密瓜蕎麥拿鐵實品視覺">
+            <defs>
+              <!-- 琥珀蕎麥茶湯漸層 -->
+              <linearGradient id="wooTeaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#C87D44" />
+                <stop offset="55%" stop-color="#A85828" />
+                <stop offset="100%" stop-color="#8A3E18" />
+              </linearGradient>
+              <!-- 鮮乳與奶霜交融漸層 -->
+              <linearGradient id="wooMilkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFDF9" />
+                <stop offset="65%" stop-color="#F8EFE4" />
+                <stop offset="100%" stop-color="#E6C3A5" stop-opacity="0.88" />
+              </linearGradient>
+              <!-- 哈密瓜橘紅果肉漸層 -->
+              <linearGradient id="wooMelonFlesh" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F7B267" />
+                <stop offset="100%" stop-color="#E37B39" />
+              </linearGradient>
+              <!-- 哈密瓜網紋外皮 -->
+              <linearGradient id="wooMelonSkin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DCE5C8" />
+                <stop offset="100%" stop-color="#B8C99E" />
+              </linearGradient>
+            </defs>
+
+            <!-- 底座：半顆網紋哈密瓜（托住高腳杯） -->
+            <path d="M 105 234 A 68 48 0 0 1 241 234 Z" fill="url(#wooMelonSkin)" stroke="#9BB07E" stroke-width="1.5" />
+            <path d="M 122 234 Q 155 197 190 234 M 148 234 Q 175 192 218 234 M 130 214 Q 173 206 216 214" fill="none" stroke="#EFF4E6" stroke-width="1.4" opacity="0.85" />
+
+            <!-- 左側切塊新鮮哈密瓜片 -->
+            <g transform="translate(20, 162) rotate(-14)">
+              <path d="M 0 38 Q 48 75 96 38 L 86 28 Q 48 56 10 28 Z" fill="#9FB87A" />
+              <path d="M 10 28 Q 48 56 86 28 L 76 16 Q 48 36 20 16 Z" fill="url(#wooMelonFlesh)" />
+              <path d="M 24 23 Q 48 39 72 23" fill="none" stroke="#FDE2C4" stroke-width="1.5" stroke-linecap="round" />
+            </g>
+            <g transform="translate(46, 196) rotate(8)">
+              <path d="M 0 32 Q 44 65 88 32 L 79 23 Q 44 48 9 23 Z" fill="#8EA868" />
+              <path d="M 9 23 Q 44 48 79 23 L 70 13 Q 44 30 18 13 Z" fill="url(#wooMelonFlesh)" />
+            </g>
+
+            <!-- 玻璃高腳杯底座與杯腳 -->
+            <ellipse cx="173" cy="198" rx="30" ry="6" fill="#FFFFFF" opacity="0.88" stroke="#D5CEC6" stroke-width="1.2" />
+            <rect x="169" y="158" width="8" height="40" rx="3" fill="#FFFFFF" opacity="0.8" stroke="#D5CEC6" stroke-width="1" />
+
+            <!-- 玻璃杯身外輪廓 -->
+            <path d="M 134 34 L 212 34 L 204 148 C 203 157 193 162 173 162 C 153 162 143 157 142 148 Z" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-width="2" />
+
+            <!-- 杯內底層：琥珀蕎麥茶湯 -->
+            <path d="M 139 78 L 207 78 L 201 146 C 200 154 191 158 173 158 C 155 158 146 154 145 146 Z" fill="url(#wooTeaGrad)" />
+
+            <!-- 杯底香甜哈密瓜果肉丁 -->
+            <g fill="#F6A85E" opacity="0.94">
+              <rect x="148" y="134" width="11" height="10" rx="3" transform="rotate(-12 148 134)" />
+              <rect x="162" y="140" width="12" height="10" rx="3" transform="rotate(8 162 140)" />
+              <rect x="177" y="137" width="11" height="10" rx="3" transform="rotate(-6 177 137)" />
+              <rect x="190" y="130" width="10" height="10" rx="3" transform="rotate(15 190 130)" />
+              <rect x="155" y="122" width="10" height="9" rx="3" transform="rotate(18 155 122)" />
+              <rect x="172" y="124" width="11" height="9" rx="3" transform="rotate(-14 172 124)" />
+            </g>
+
+            <!-- 鮮奶雲朵大理石渲染紋路 -->
+            <path d="M 137 52 L 209 52 L 207 84 C 198 96 192 78 183 94 C 174 110 167 82 158 96 C 149 108 144 85 138 86 Z" fill="url(#wooMilkGrad)" />
+
+            <!-- 頂層綿密奶霜與碎冰光澤 -->
+            <path d="M 135 37 L 211 37 L 209 54 L 137 54 Z" fill="#FFFDF9" />
+            <ellipse cx="173" cy="37" rx="38" ry="5" fill="#F5EBE0" />
+            <!-- 玻璃杯垂直高光反光 -->
+            <path d="M 143 42 L 148 146" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 右側（7欄）：暖奶油米白海報主視覺標語與快速點餐按鈕 -->
+      <div class="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-between bg-woo-creamCard">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-woo-caramel text-white text-xs font-bold tracking-wider shadow-2xs">SEASON 季節限定</span>
+            <span class="text-xs font-bold tracking-[0.2em] text-woo-mintDeep uppercase">THE MELON CHAPTER</span>
+          </div>
+
+          <h2 class="font-serif font-black text-3xl sm:text-4xl lg:text-[42px] text-woo-mintDeep tracking-wider leading-tight">
+            哈密瓜協奏曲
+          </h2>
+
+          <p class="text-sm sm:text-base text-woo-teaLight leading-relaxed max-w-2xl">
+            嚴選香甜多汁哈密瓜果肉丁，交織溫潤無咖啡因<strong class="text-woo-tea">玄米蕎麥茶香</strong>與醇厚台灣鮮乳；同步推出清脆綠茶凍搭配青香烏龍的「哈密瓜烏龍凍飲」，邀好友一起享受初夏果香二重奏！
+          </p>
+        </div>
+
+        <!-- 招牌飲品一鍵快速點餐 -->
+        <div class="mt-5 pt-4 border-t border-woo-tea/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <button type="button" onclick="openDrinkModalById(2)"
+            class="flex-1 px-4 py-3 rounded-2xl bg-woo-caramel hover:bg-woo-caramelDark text-white font-bold text-sm shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2">
+            <span>🍈 哈密瓜蕎麥拿鐵（NEW）</span>
+            <span class="font-serif font-black bg-white/20 px-2 py-0.5 rounded-lg">$85</span>
+          </button>
+
+          <button type="button" onclick="openDrinkModalById(1)"
+            class="flex-1 px-4 py-3 rounded-2xl bg-woo-mintDeep hover:bg-woo-mintDeep/90 text-white font-bold text-sm shadow-sm transition active:scale-[0.98] flex items-center justify-between gap-2">
+            <span>✨ 哈密瓜烏龍凍飲（NEW）</span>
+            <span class="font-serif font-black bg-white/20 px-2 py-0.5 rounded-lg">$79</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容工作區（雙視圖：點餐菜單+桌機右側購物車 vs 大家點了什麼） ==================== -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 pb-28 lg:pb-12">
+
+    <!-- 視圖一：點餐菜單 + 桌機右側固定購物車 -->
+    <div id="viewMenuWrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左側菜單主欄（8欄） -->
+      <main class="lg:col-span-8 space-y-5">
+        <!-- 搜尋框與快速特性標籤篩選 -->
+        <div class="bg-woo-creamCard p-3.5 sm:p-4 rounded-2xl border border-woo-tea/10 shadow-2xs space-y-3">
+          <div class="relative">
+            <input id="searchInput" type="search" placeholder="搜尋飲品名稱或關鍵字（例如：哈密瓜、粉粿、泰奶、無咖啡因...）"
+              oninput="handleSearch(this.value)"
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-woo-tea/15 text-sm text-woo-tea placeholder:text-woo-teaLight/60 focus:outline-none focus:ring-2 focus:ring-woo-caramel" />
+            <svg class="w-4 h-4 text-woo-teaLight absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-woo-teaLight hover:text-woo-tea p-1">✕</button>
+          </div>
+
+          <!-- 特性快速篩選標籤 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-woo-teaLight mr-1">快速篩選：</span>
+            <button type="button" onclick="toggleQuickTag('ALL')" id="qTag_ALL"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-woo-tea text-white transition">全部</button>
+            <button type="button" onclick="toggleQuickTag('SEASON')" id="qTag_SEASON"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition">🍈 季節限定</button>
+            <button type="button" onclick="toggleQuickTag('CAFFEINE_FREE')" id="qTag_CAFFEINE_FREE"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition">🌿 無咖啡因</button>
+            <button type="button" onclick="toggleQuickTag('TOPPING_INSIDE')" id="qTag_TOPPING_INSIDE"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition">🍮 有凍類/粉粿配料</button>
+          </div>
+
+          <!-- 7 大系列分頁橫向捲動列 -->
+          <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-woo-tea/10">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 圖例與加料價目表小卡 -->
+        <div class="bg-white/85 rounded-2xl p-3.5 border border-woo-tea/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-woo-teaLight">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="inline-flex items-center gap-1 font-bold text-woo-blue">
+              <span class="w-4 h-4 rounded-full bg-woo-blue text-white text-[10px] font-bold inline-flex items-center justify-center">冰</span> 僅限冰飲
+            </span>
+            <span class="inline-flex items-center gap-1 font-bold text-woo-red">
+              <span class="w-4 h-4 rounded-full bg-woo-red text-white text-[10px] font-bold inline-flex items-center justify-center">固</span> 固定糖冰
+            </span>
+            <span>• 全系列 L 杯（雪沙 500ml）</span>
+          </div>
+          <div class="text-woo-tea font-medium">
+            配料：<span class="text-woo-caramel font-bold">+$10</span> 珍珠｜<span class="text-woo-caramel font-bold">+$15</span> 綠茶凍/小芋圓/黑糖粉粿｜<span class="text-woo-caramel font-bold">+$20</span> 杏仁凍/奶霜/桂花粉粿
+          </div>
+        </div>
+
+        <!-- 飲品菜單列表容器 -->
+        <div id="menuContainer" class="space-y-8">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+
+        <!-- 搜尋無結果提示 -->
+        <div id="emptySearchState" class="hidden py-16 text-center bg-woo-creamCard rounded-3xl border border-woo-tea/10">
+          <p class="text-4xl mb-2">🔍</p>
+          <p class="font-bold text-woo-tea text-base">找不到符合條件的飲品</p>
+          <p class="text-xs text-woo-teaLight mt-1">試試看重設搜尋條件或切換其他系列吧！</p>
+          <button type="button" onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl bg-woo-tea text-white text-xs font-bold">顯示全部 49 款飲品</button>
+        </div>
+
+        <!-- 海報底部注意事項 -->
+        <footer class="pt-4 border-t border-woo-tea/10 text-[11px] text-woo-teaLight space-y-1">
+          <p>* 杏仁凍含有牛奶/乳糖，不適合對其過敏者食用。</p>
+          <p>* 玄米蕎麥無咖啡因、不額外加糖，原物料內含些許黑糖，僅提升風味使用。</p>
+          <p>* 本系列鮮奶飲品使用液態乳製品皆為台灣鮮乳。</p>
+        </footer>
+      </main>
+
+      <!-- 右側桌機版固定購物車與結帳欄（4欄，手機版隱藏改用底部浮動結帳條＋抽屜） -->
+      <aside class="hidden lg:block lg:col-span-4 sticky top-20">
+        <div class="bg-woo-creamCard rounded-3xl border border-woo-tea/15 shadow-md overflow-hidden flex flex-col max-h-[calc(100vh-6rem)]">
+          <div class="bg-woo-tea text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-serif font-bold text-base tracking-wide">🛒 團購點餐購物車</h3>
+              <p class="text-[11px] text-woo-cream/75">填寫姓名並送出，即時寫入 Google 試算表</p>
+            </div>
+            <span id="desktopCartBadge" class="px-2.5 py-1 rounded-xl bg-woo-caramel text-white font-serif font-black text-sm">0 杯</span>
+          </div>
+
+          <!-- 訂購人姓名輸入框（桌機常駐） -->
+          <div class="px-4 pt-3.5 pb-2.5 bg-white border-b border-woo-tea/10">
+            <label for="desktopCustomerName" class="block text-xs font-bold text-woo-tea mb-1">
+              訂購人姓名 <span class="text-woo-red">*必填</span>
+            </label>
+            <input id="desktopCustomerName" type="text" placeholder="請輸入你的名字（例如：王小明 / Amy）"
+              oninput="syncCustomerName(this.value)"
+              class="w-full px-3 py-2 rounded-xl bg-woo-cream/70 border border-woo-tea/15 text-sm font-medium text-woo-tea focus:outline-none focus:ring-2 focus:ring-woo-caramel" />
+          </div>
+
+          <!-- 桌機購物車品項捲動區 -->
+          <div id="desktopCartList" class="p-4 overflow-y-auto space-y-2.5 flex-1 min-h-[180px]">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+
+          <!-- 桌機購物車底部總計與送出按鈕 -->
+          <div class="p-4 bg-white border-t border-woo-tea/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-woo-teaLight">共 <strong id="desktopTotalCups" class="text-woo-tea">0</strong> 杯飲品</span>
+              <div>
+                <span class="text-xs text-woo-teaLight mr-1">小計金額</span>
+                <span id="desktopTotalAmount" class="font-serif font-black text-2xl text-woo-caramel">$0</span>
+              </div>
+            </div>
+
+            <button id="desktopSubmitBtn" type="button" onclick="submitOrderToSheet()"
+              class="w-full py-3.5 px-4 rounded-2xl bg-woo-mintDeep hover:bg-woo-mintDeep/90 disabled:opacity-45 text-white font-bold text-sm shadow-md shadow-woo-mintDeep/20 transition active:scale-[0.99] flex items-center justify-center gap-2">
+              <span id="desktopSubmitText">🚀 送出訂單至 Google 試算表</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 視圖二：大家點了什麼（即時團購看板） -->
+    <section id="viewBoardWrapper" class="hidden space-y-5">
+      <!-- 看板頂部標題與操作按鈕 -->
+      <div class="bg-woo-creamCard rounded-3xl p-4 sm:p-6 border border-woo-tea/10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h2 class="font-serif font-black text-xl sm:text-2xl text-woo-tea">📊 大家點了什麼（即時團購看板）</h2>
+          </div>
+          <p id="lastSyncText" class="text-xs text-woo-teaLight mt-1">資料來源：Google 試算表即時同步</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyOrderSummaryText()"
+            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-woo-creamDark text-woo-tea border border-woo-tea/15 font-bold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5">
+            <span>📋 複製叫單清單</span>
+          </button>
+
+          <button id="refreshBoardBtn" type="button" onclick="fetchGroupOrders(false)"
+            class="px-4 py-2.5 rounded-xl bg-woo-mintDeep hover:bg-woo-mintDeep/90 text-white font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 flex items-center gap-1.5">
+            <svg id="refreshSpinner" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>重新整理</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 三大統計數據卡片 -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-woo-creamCard rounded-2xl p-4 border border-woo-tea/10 shadow-2xs text-center">
+          <span class="text-xs font-bold text-woo-teaLight block">總訂購杯數</span>
+          <strong id="statTotalCups" class="font-serif text-2xl sm:text-4xl font-black text-woo-tea mt-1 block">0</strong>
+        </div>
+        <div class="bg-woo-creamCard rounded-2xl p-4 border border-woo-tea/10 shadow-2xs text-center">
+          <span class="text-xs font-bold text-woo-teaLight block">團購總金額</span>
+          <strong id="statTotalAmount" class="font-serif text-2xl sm:text-4xl font-black text-woo-caramel mt-1 block">$0</strong>
+        </div>
+        <div class="bg-woo-creamCard rounded-2xl p-4 border border-woo-tea/10 shadow-2xs text-center">
+          <span class="text-xs font-bold text-woo-teaLight block">參與好友人數</span>
+          <strong id="statTotalPeople" class="font-serif text-2xl sm:text-4xl font-black text-woo-mintDeep mt-1 block">0</strong>
+        </div>
+      </div>
+
+      <!-- 看板檢視模式切換：依訂購人明細 vs 依品項規格彙總 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="viewByPersonBtn" type="button" onclick="switchBoardView('person')"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-woo-tea text-white shadow-xs transition">
+          👤 依訂購人明細（收錢對帳用）
+        </button>
+        <button id="viewByItemBtn" type="button" onclick="switchBoardView('item')"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition">
+          📞 依品項規格彙總（打電話叫飲料用）
+        </button>
+      </div>
+
+      <!-- 載入中狀態 -->
+      <div id="boardLoading" class="hidden py-16 text-center bg-woo-creamCard rounded-3xl border border-woo-tea/10">
+        <div class="inline-block w-9 h-9 border-4 border-woo-caramel border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p class="text-sm font-bold text-woo-tea">正在從 Google 試算表同步最新團購資料...</p>
+      </div>
+
+      <!-- 訂單明細顯示容器 -->
+      <div id="boardContent" class="space-y-4">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 手機版底部浮動購物車結帳條 ==================== -->
+  <div id="mobileFloatingBar" class="lg:hidden fixed bottom-4 left-3 right-3 z-30 transition-all duration-300 translate-y-28 opacity-0 pointer-events-none">
+    <button type="button" onclick="openMobileCartDrawer()"
+      class="w-full bg-woo-tea hover:bg-woo-tea/95 text-white rounded-2xl px-4 py-3.5 shadow-xl shadow-woo-tea/30 flex items-center justify-between gap-3 transition active:scale-[0.99]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="bg-woo-caramel text-white w-10 h-10 rounded-xl flex items-center justify-center font-serif font-black text-base shrink-0">
+          <span id="mobileBarCount">0</span>
+        </div>
+        <div class="text-left min-w-0">
+          <p class="font-bold text-sm leading-tight">查看購物車並送出訂單</p>
+          <p id="mobileBarSummary" class="text-[11px] text-woo-cream/80 truncate">點擊確認明細</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="mobileBarTotal" class="font-serif font-black text-lg text-woo-melon">$0</span>
+        <span class="bg-white/15 px-2.5 py-1 rounded-lg text-xs font-bold">去送出 ›</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- ==================== 彈窗 1：飲品規格客製化 Modal ==================== -->
+  <div id="drinkModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-woo-cream w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-modal">
+      <!-- 彈窗頂部標題列 -->
+      <div class="bg-white px-5 py-4 border-b border-woo-tea/10 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            <span id="modalCategoryBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-woo-mintStart text-woo-mintDeep">SEASON</span>
+            <div id="modalTagsContainer" class="flex flex-wrap gap-1"></div>
+          </div>
+          <h3 id="modalDrinkName" class="font-serif font-black text-xl text-woo-tea">飲品名稱</h3>
+          <p id="modalBasePrice" class="text-sm font-bold text-woo-caramel mt-0.5">$0</p>
+        </div>
+        <button type="button" onclick="closeDrinkModal()" class="w-9 h-9 rounded-full bg-woo-cream hover:bg-woo-creamDark flex items-center justify-center text-woo-tea font-bold transition">✕</button>
+      </div>
+
+      <!-- 彈窗可捲動表單內容 -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- 1. 冰塊溫度選擇 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-woo-tea">冰塊溫度選擇</label>
+            <span id="iceRuleHint" class="text-[11px] font-bold text-woo-blue"></span>
+          </div>
+          <div id="iceOptionsGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- 2. 甜度選擇 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-woo-tea">甜度選擇</label>
+            <span id="sweetRuleHint" class="text-[11px] font-bold text-woo-red"></span>
+          </div>
+          <div id="sweetOptionsGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- 3. 加料配料（可複選） -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-woo-tea">TOPPINGS 配料加購（可複選）</label>
+            <span class="text-[11px] text-woo-teaLight">系統自動計算單價</span>
+          </div>
+          <div id="toppingsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 4. 單杯客製備註 -->
+        <div>
+          <label for="drinkNoteInput" class="block text-xs font-bold text-woo-tea mb-1.5">客製備註（選填）</label>
+          <input id="drinkNoteInput" type="text" placeholder="例如：自備環保杯、多冰塊、分開裝..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-woo-tea/15 text-sm text-woo-tea focus:outline-none focus:ring-2 focus:ring-woo-caramel" />
+        </div>
+      </div>
+
+      <!-- 彈窗底部數量與加入購物車 -->
+      <div class="bg-white px-5 py-4 border-t border-woo-tea/10 flex items-center justify-between gap-3">
+        <div class="flex items-center bg-woo-cream rounded-xl p-1 border border-woo-tea/10">
+          <button type="button" onclick="changeModalQty(-1)" class="w-9 h-9 rounded-lg bg-white text-woo-tea font-black text-lg shadow-2xs active:scale-90">−</button>
+          <span id="modalQtyDisplay" class="w-9 text-center font-bold text-base text-woo-tea">1</span>
+          <button type="button" onclick="changeModalQty(1)" class="w-9 h-9 rounded-lg bg-white text-woo-tea font-black text-lg shadow-2xs active:scale-90">+</button>
+        </div>
+
+        <button type="button" onclick="addToCart()"
+          class="flex-1 py-3 px-4 rounded-xl bg-woo-caramel hover:bg-woo-caramelDark text-white font-bold text-sm sm:text-base shadow-md shadow-woo-caramel/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <span>加入購物車</span>
+          <span id="modalSubtotalDisplay" class="font-serif font-black">$0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：手機版購物車抽屜 ==================== -->
+  <div id="mobileCartDrawer" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/55 backdrop-blur-xs">
+    <div class="bg-woo-cream w-full rounded-t-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-modal">
+      <div class="bg-woo-tea text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-base">🛒 確認團購購物車</h3>
+          <p class="text-[11px] text-woo-cream/75">填寫姓名後送出，即時寫入 Google 試算表</p>
+        </div>
+        <button type="button" onclick="closeMobileCartDrawer()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
+      </div>
+
+      <!-- 訂購人姓名輸入框（手機抽屜） -->
+      <div class="px-4 pt-3.5 pb-3 bg-white border-b border-woo-tea/10">
+        <label for="mobileCustomerName" class="block text-xs font-bold text-woo-tea mb-1">
+          訂購人姓名 <span class="text-woo-red">*必填</span>
+        </label>
+        <input id="mobileCustomerName" type="text" placeholder="請輸入你的名字（例如：王小明 / Amy）"
+          oninput="syncCustomerName(this.value)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-woo-cream/70 border border-woo-tea/15 text-sm font-medium text-woo-tea focus:outline-none focus:ring-2 focus:ring-woo-caramel" />
+      </div>
+
+      <!-- 手機購物車品項列表 -->
+      <div id="mobileCartList" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+
+      <!-- 手機購物車底部結帳列 -->
+      <div class="bg-white px-5 py-4 border-t border-woo-tea/10 space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-woo-teaLight font-bold">共 <strong id="mobileDrawerCups" class="text-woo-tea">0</strong> 杯飲品</span>
+          <div>
+            <span class="text-xs text-woo-teaLight mr-1">應付總金額</span>
+            <span id="mobileDrawerAmount" class="font-serif font-black text-2xl text-woo-caramel">$0</span>
+          </div>
+        </div>
+
+        <button id="mobileSubmitBtn" type="button" onclick="submitOrderToSheet()"
+          class="w-full py-3.5 px-5 rounded-2xl bg-woo-mintDeep hover:bg-woo-mintDeep/90 disabled:opacity-45 text-white font-bold text-base shadow-lg shadow-woo-mintDeep/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <span id="mobileSubmitText">🚀 確認送出訂單至試算表</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：Google Apps Script API 設定與測試 Modal ==================== -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-woo-cream w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-modal border border-woo-tea/15">
+      <div class="bg-white px-5 py-4 border-b border-woo-tea/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-black text-lg text-woo-tea">⚙️ Google Apps Script API 設定</h3>
+          <p class="text-xs text-woo-teaLight">管理後端網頁應用程式（/exec）串接網址</p>
+        </div>
+        <button type="button" onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-woo-cream hover:bg-woo-creamDark flex items-center justify-center text-woo-tea font-bold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="apiUrlInput" class="block text-xs font-bold text-woo-tea mb-1.5">網頁應用程式網址（需以 /exec 結尾）</label>
+          <textarea id="apiUrlInput" rows="3"
+            class="w-full p-3 rounded-xl bg-white border border-woo-tea/15 text-xs font-mono text-woo-tea focus:outline-none focus:ring-2 focus:ring-woo-caramel break-all"></textarea>
+        </div>
+
+        <div id="apiTestResultBox" class="hidden p-3 rounded-xl text-xs font-bold border"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="resetApiUrl()"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-woo-creamDark text-woo-teaLight hover:text-woo-tea border border-woo-tea/15 text-xs font-bold transition">
+            ↺ 恢復預設網址
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="testApiConnection()"
+              class="px-3.5 py-2 rounded-xl bg-woo-mintStart text-woo-mintDeep hover:bg-woo-mintStart/80 text-xs font-bold transition">
+              🔌 一鍵測試連線
+            </button>
+            <button type="button" onclick="saveApiUrl()"
+              class="px-4 py-2 rounded-xl bg-woo-tea text-white hover:bg-woo-tea/90 text-xs font-bold shadow-xs transition">
+              儲存設定
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 自訂 Toast 提示容器（取代 alert） ==================== -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- ==================== JavaScript 核心邏輯 ==================== -->
+  <script>
+    // =========================================================================
+    // 1. Google Apps Script Web App API 設定（支援 localStorage 自訂與恢復預設）
+    // =========================================================================
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwEo7HEo2mG-Ov3c2pWJp7sAAlD5tYckUwO-hnwpqC1qN-cCAFWgCwE3RAtp3QuQVEN3w/exec';
+    const STORAGE_API_KEY = 'wootea_gas_api_url';
+    const STORAGE_CART_KEY = 'wootea_cart_items_v2';
+    const STORAGE_NAME_KEY = 'wootea_customer_name_v2';
+
+    function getApiUrl() {
+      const saved = localStorage.getItem(STORAGE_API_KEY);
+      return (saved && saved.trim().startsWith('http')) ? saved.trim() : DEFAULT_API_URL;
+    }
+
+    // =========================================================================
+    // 2. 五桐號完整 7 大系列 49 款飲品資料庫（精確還原規格限制）
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'ALL', name: '全部系列', en: 'ALL' },
+      { id: 'SEASON', name: '季節限定', en: 'SEASON' },
+      { id: 'PURE_TEA', name: '醇茶', en: 'PURE TEA' },
+      { id: 'MILK_FOAM', name: '奶霜', en: 'MILK FOAM' },
+      { id: 'PURE_MILK', name: '鮮奶', en: 'PURE MILK' },
+      { id: 'MILK_TEA', name: '奶茶', en: 'MILK TEA' },
+      { id: 'TRADITIONAL', name: '古早味', en: 'TRADITIONAL' },
+      { id: 'FRUIT_TEA', name: '農摘', en: 'FRUIT TEA' }
+    ];
+
+    const MENU_ITEMS = [
+      // --- 1. SEASON 季節限定 (7款) ---
+      { id: 1, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '哈密瓜烏龍凍飲', price: 79, tags: ['NEW', '最低去冰'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true, hasToppingInside: true },
+      { id: 2, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '哈密瓜蕎麥拿鐵', price: 85, tags: ['NEW', '最低去冰', '無咖啡因'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true, caffeineFree: true },
+      { id: 3, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '金箔可可泰奶雪沙', price: 99, tags: ['500ml', '固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, icedOnly: true },
+      { id: 4, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '焦糖脆餅泰奶雪沙', price: 99, tags: ['500ml', '固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, icedOnly: true },
+      { id: 5, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '杏仁凍泰奶雪沙', price: 99, tags: ['500ml', '固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, icedOnly: true, hasToppingInside: true },
+      { id: 6, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '藍莓優格蜜桃雪泥', price: 99, tags: ['固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, icedOnly: true },
+      { id: 7, category: 'SEASON', categoryLabel: 'SEASON 季節限定', name: '藍莓茉莉厚奶', price: 79, tags: ['最低去冰'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true },
+
+      // --- 2. PURE TEA 醇茶 (7款) ---
+      { id: 8, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '經典五桐茶', price: 40, tags: ['固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true },
+      { id: 9, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '杏仁凍五桐茶', price: 55, tags: ['固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, hasToppingInside: true },
+      { id: 10, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '一把青茶', price: 35, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 11, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '茉莉香片', price: 35, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 12, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '老實人紅茶', price: 35, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 13, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '清香烏龍', price: 35, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 14, category: 'PURE_TEA', categoryLabel: 'PURE TEA 醇茶', name: '玄米蕎麥', price: 40, tags: ['無咖啡因', '不額外加糖'], iceRule: 'all', sweetRule: 'no_sugar', caffeineFree: true },
+
+      // --- 3. MILK FOAM 奶霜 (5款，全系列僅限冰飲) ---
+      { id: 15, category: 'MILK_FOAM', categoryLabel: 'MILK FOAM 奶霜', name: '五桐奶霜', price: 60, tags: ['僅限冰飲', '固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, icedOnly: true },
+      { id: 16, category: 'MILK_FOAM', categoryLabel: 'MILK FOAM 奶霜', name: '老實人奶霜紅茶', price: 55, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true },
+      { id: 17, category: 'MILK_FOAM', categoryLabel: 'MILK FOAM 奶霜', name: '蕎麥奶霜', price: 60, tags: ['僅限冰飲', '無咖啡因', '不額外加糖'], iceRule: 'no_hot', sweetRule: 'no_sugar', icedOnly: true, caffeineFree: true },
+      { id: 18, category: 'MILK_FOAM', categoryLabel: 'MILK FOAM 奶霜', name: '茉莉奶霜', price: 55, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true },
+      { id: 19, category: 'MILK_FOAM', categoryLabel: 'MILK FOAM 奶霜', name: '烏龍奶霜', price: 55, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true },
+
+      // --- 4. PURE MILK 鮮奶 (7款，台灣鮮乳) ---
+      { id: 20, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '濃煮拿鐵', price: 60, tags: ['台灣鮮乳'], iceRule: 'all', sweetRule: 'all' },
+      { id: 21, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '黑糖粉粿濃煮拿鐵', price: 70, tags: ['台灣鮮乳'], iceRule: 'all', sweetRule: 'all', hasToppingInside: true },
+      { id: 22, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '綠茶凍濃煮拿鐵', price: 70, tags: ['台灣鮮乳'], iceRule: 'all', sweetRule: 'all', hasToppingInside: true },
+      { id: 23, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '珍珠濃煮拿鐵', price: 60, tags: ['台灣鮮乳'], iceRule: 'all', sweetRule: 'all', hasToppingInside: true },
+      { id: 24, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '玄米蕎麥拿鐵', price: 65, tags: ['無咖啡因', '不額外加糖'], iceRule: 'all', sweetRule: 'no_sugar', caffeineFree: true },
+      { id: 25, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '茉莉綠茶拿鐵', price: 60, tags: ['台灣鮮乳'], iceRule: 'all', sweetRule: 'all' },
+      { id: 26, category: 'PURE_MILK', categoryLabel: 'PURE MILK 鮮奶', name: '鐵觀音拿鐵', price: 60, tags: ['台灣鮮乳'], iceRule: 'all', sweetRule: 'all' },
+
+      // --- 5. MILK TEA 奶茶 (9款) ---
+      { id: 28, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '濃煮奶茶', price: 55, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 29, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '黑糖粉粿濃煮奶茶', price: 65, tags: [], iceRule: 'all', sweetRule: 'all', hasToppingInside: true },
+      { id: 30, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '綠茶凍濃煮奶茶', price: 65, tags: [], iceRule: 'all', sweetRule: 'all', hasToppingInside: true },
+      { id: 31, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '鐵觀音奶茶', price: 55, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 32, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '最完美手沖泰奶', price: 79, tags: ['固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true },
+      { id: 33, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '珍珠手沖泰奶', price: 69, tags: ['固定糖冰'], iceRule: 'fixed', sweetRule: 'fixed', fixedBoth: true, hasToppingInside: true },
+      { id: 34, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '玄米蕎麥奶茶', price: 60, tags: ['無咖啡因', '不額外加糖'], iceRule: 'all', sweetRule: 'no_sugar', caffeineFree: true },
+      { id: 35, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '茉莉奶綠', price: 55, tags: [], iceRule: 'all', sweetRule: 'all' },
+      { id: 36, category: 'MILK_TEA', categoryLabel: 'MILK TEA 奶茶', name: '珍珠奶茶', price: 55, tags: [], iceRule: 'all', sweetRule: 'all', hasToppingInside: true },
+
+      // --- 6. TRADITIONAL 古早味 (4款，全系列僅限冰飲) ---
+      { id: 37, category: 'TRADITIONAL', categoryLabel: 'TRADITIONAL 古早味', name: '粉粿青檸冬瓜', price: 60, tags: ['僅限冰飲', '固定甜度', '僅供少冰/去冰'], iceRule: 'shao_qu', sweetRule: 'fixed', icedOnly: true, hasToppingInside: true },
+      { id: 38, category: 'TRADITIONAL', categoryLabel: 'TRADITIONAL 古早味', name: '農榨青檸冬瓜', price: 55, tags: ['僅限冰飲', '固定甜度', '僅供少冰/去冰'], iceRule: 'shao_qu', sweetRule: 'fixed', icedOnly: true },
+      { id: 39, category: 'TRADITIONAL', categoryLabel: 'TRADITIONAL 古早味', name: '老鹽梅子', price: 60, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true },
+      { id: 40, category: 'TRADITIONAL', categoryLabel: 'TRADITIONAL 古早味', name: '青梅烏龍凍飲', price: 55, tags: ['僅限冰飲', '最低微冰'], iceRule: 'min_wei', sweetRule: 'all', icedOnly: true, hasToppingInside: true },
+
+      // --- 7. FRUIT TEA 農摘 (9款，全系列僅限冰飲) ---
+      { id: 41, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '麝香葡萄粉粿烏龍', price: 79, tags: ['僅限冰飲', '最低去冰'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true, hasToppingInside: true },
+      { id: 42, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '柚香荔枝凍飲', price: 70, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true, hasToppingInside: true },
+      { id: 43, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '山形蜜桃凍飲', price: 70, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true, hasToppingInside: true },
+      { id: 44, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '桂花烏龍凍飲', price: 65, tags: ['僅限冰飲'], iceRule: 'no_hot', sweetRule: 'all', icedOnly: true, hasToppingInside: true },
+      { id: 45, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '青檸青茶', price: 50, tags: ['僅限冰飲', '最低微糖微冰'], iceRule: 'min_wei', sweetRule: 'min_wei', icedOnly: true },
+      { id: 46, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '桂花梨青', price: 65, tags: ['僅限冰飲', '最低微糖去冰'], iceRule: 'no_hot', sweetRule: 'min_wei', icedOnly: true },
+      { id: 47, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '鹹梨青茶', price: 65, tags: ['僅限冰飲', '最低微糖去冰'], iceRule: 'no_hot', sweetRule: 'min_wei', icedOnly: true },
+      { id: 48, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '紅心芭樂綠茶', price: 65, tags: ['僅限冰飲', '最低微冰'], iceRule: 'min_wei', sweetRule: 'all', icedOnly: true },
+      { id: 49, category: 'FRUIT_TEA', categoryLabel: 'FRUIT TEA 農摘', name: '紅心芭樂烏龍', price: 65, tags: ['僅限冰飲', '最低微冰'], iceRule: 'min_wei', sweetRule: 'all', icedOnly: true }
+    ];
+
+    const TOPPINGS = [
+      { id: 'pearl', name: '珍珠', price: 10 },
+      { id: 'green_jelly', name: '綠茶凍', price: 15 },
+      { id: 'taro_ball', name: '小芋圓', price: 15 },
+      { id: 'brown_sugar_fenkui', name: '黑糖粉粿', price: 15 },
+      { id: 'almond_jelly', name: '杏仁凍', price: 20 },
+      { id: 'milk_foam', name: '奶霜', price: 20 },
+      { id: 'osmanthus_fenkui', name: '桂花粉粿', price: 20 }
+    ];
+
+    // =========================================================================
+    // 3. 應用程式狀態
+    // =========================================================================
+    let activeCategory = 'ALL';
+    let activeQuickTag = 'ALL';
+    let searchKeyword = '';
+    let customerName = '';
+    let cart = [];
+    let modalState = {
+      drink: null,
+      ice: '',
+      sweetness: '',
+      selectedToppings: [],
+      quantity: 1
+    };
+    let boardOrders = [];
+    let boardViewMode = 'person';
+
+    // =========================================================================
+    // 4. 初始化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 載入記憶的訂購人姓名與購物車
+      customerName = localStorage.getItem(STORAGE_NAME_KEY) || '';
+      syncCustomerName(customerName);
+
+      try {
+        const savedCart = localStorage.getItem(STORAGE_CART_KEY);
+        if (savedCart) cart = JSON.parse(savedCart);
+      } catch (e) {
+        cart = [];
+      }
+
+      renderCategoryTabs();
+      renderMenu();
+      updateCartUI();
+
+      // 背景預抓一次即時團購杯數徽章
+      fetchGroupOrders(true);
+    });
+
+    function syncCustomerName(val) {
+      customerName = val;
+      const dInput = document.getElementById('desktopCustomerName');
+      const mInput = document.getElementById('mobileCustomerName');
+      if (dInput && dInput.value !== val) dInput.value = val;
+      if (mInput && mInput.value !== val) mInput.value = val;
+      try {
+        localStorage.setItem(STORAGE_NAME_KEY, val.trim());
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. 頂部導覽與視圖切換
+    // =========================================================================
+    function switchView(view) {
+      const menuWrapper = document.getElementById('viewMenuWrapper');
+      const boardWrapper = document.getElementById('viewBoardWrapper');
+      const heroBanner = document.getElementById('heroBanner');
+      const navMenuBtn = document.getElementById('navMenuBtn');
+      const navBoardBtn = document.getElementById('navBoardBtn');
+
+      if (view === 'menu') {
+        menuWrapper.classList.remove('hidden');
+        heroBanner.classList.remove('hidden');
+        boardWrapper.classList.add('hidden');
+        navMenuBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-woo-tea text-white shadow-xs';
+        navBoardBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-woo-tea hover:bg-woo-creamDark border border-woo-tea/10';
+      } else {
+        menuWrapper.classList.add('hidden');
+        heroBanner.classList.add('hidden');
+        boardWrapper.classList.remove('hidden');
+        navBoardBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-woo-tea text-white shadow-xs';
+        navMenuBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-woo-tea hover:bg-woo-creamDark border border-woo-tea/10';
+        fetchGroupOrders(false);
+      }
+    }
+
+    function handleCartNavClick() {
+      // 桌機版自動切回菜單並聚焦訂購人姓名；手機版開啟購物車抽屜
+      if (window.innerWidth >= 1024) {
+        switchView('menu');
+        const input = document.getElementById('desktopCustomerName');
+        if (input) input.focus();
+      } else {
+        openMobileCartDrawer();
+      }
+    }
+
+    // =========================================================================
+    // 6. 菜單篩選與卡片渲染
+    // =========================================================================
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button type="button" onclick="selectCategory('${cat.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${
+              isActive
+                ? 'bg-woo-tea text-white shadow-2xs'
+                : 'bg-white text-woo-tea hover:bg-woo-creamDark border border-woo-tea/10'
+            }">
+            ${cat.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function toggleQuickTag(tag) {
+      activeQuickTag = tag;
+      ['ALL', 'SEASON', 'CAFFEINE_FREE', 'TOPPING_INSIDE'].forEach(t => {
+        const btn = document.getElementById(`qTag_${t}`);
+        if (!btn) return;
+        btn.className = (t === activeQuickTag)
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-woo-tea text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition';
+      });
+      renderMenu();
+    }
+
+    function handleSearch(val) {
+      searchKeyword = val.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchKeyword);
+      renderMenu();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      handleSearch('');
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'ALL';
+      activeQuickTag = 'ALL';
+      clearSearch();
+      renderCategoryTabs();
+      toggleQuickTag('ALL');
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menuContainer');
+      const emptyState = document.getElementById('emptySearchState');
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = activeCategory === 'ALL' || item.category === activeCategory;
+        const matchQuick =
+          activeQuickTag === 'ALL' ||
+          (activeQuickTag === 'SEASON' && item.category === 'SEASON') ||
+          (activeQuickTag === 'CAFFEINE_FREE' && item.caffeineFree) ||
+          (activeQuickTag === 'TOPPING_INSIDE' && item.hasToppingInside);
+        const matchKey = !searchKeyword ||
+          item.name.toLowerCase().includes(searchKeyword) ||
+          item.categoryLabel.toLowerCase().includes(searchKeyword) ||
+          item.tags.some(t => t.toLowerCase().includes(searchKeyword));
+        return matchCat && matchQuick && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const groups = CATEGORIES.filter(c => c.id !== 'ALL' && (activeCategory === 'ALL' || activeCategory === c.id));
+
+      container.innerHTML = groups.map(group => {
+        const items = filtered.filter(i => i.category === group.id);
+        if (items.length === 0) return '';
+
+        const isIcedSeries = ['MILK_FOAM', 'TRADITIONAL', 'FRUIT_TEA'].includes(group.id);
+        const isPureMilk = group.id === 'PURE_MILK';
+
+        return `
+          <section class="scroll-mt-24">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3 border-b-2 border-woo-tea/10 pb-2">
+              <div class="flex items-center gap-2">
+                ${isIcedSeries ? '<span class="w-5 h-5 rounded-full bg-woo-blue text-white text-xs font-bold inline-flex items-center justify-center">冰</span>' : ''}
+                <h3 class="font-serif font-black text-lg sm:text-xl text-woo-tea tracking-wider">
+                  ${group.en} <span class="text-sm sm:text-base font-bold text-woo-teaLight ml-1">${group.name}</span>
+                </h3>
+              </div>
+              <span class="text-xs font-bold text-woo-teaLight">L 杯${isPureMilk ? '｜使用台灣鮮乳' : ''}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${items.map(item => renderDrinkCard(item)).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderDrinkCard(item) {
+      const badgesHtml = item.tags.map(tag => {
+        if (tag === 'NEW') {
+          return `<span class="px-1.5 py-0.5 rounded bg-woo-caramel text-white text-[10px] font-black tracking-wider">NEW</span>`;
+        }
+        if (tag.includes('固定')) {
+          return `<span class="px-1.5 py-0.5 rounded bg-woo-red/10 text-woo-red border border-woo-red/20 text-[10px] font-bold">${tag}</span>`;
+        }
+        if (tag === '無咖啡因') {
+          return `<span class="px-1.5 py-0.5 rounded bg-woo-mintDeep/15 text-woo-mintDeep text-[10px] font-bold">${tag}</span>`;
+        }
+        return `<span class="px-1.5 py-0.5 rounded bg-woo-blue/10 text-woo-blue text-[10px] font-bold">${tag}</span>`;
+      }).join('');
+
+      return `
+        <div onclick="openDrinkModalById(${item.id})"
+          class="group bg-woo-creamCard hover:bg-white rounded-2xl p-4 border border-woo-tea/10 hover:border-woo-caramel/60 shadow-2xs hover:shadow-md transition cursor-pointer flex items-center justify-between gap-3 active:scale-[0.99]">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${item.fixedBoth ? '<span class="w-4 h-4 rounded-full bg-woo-red text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0">固</span>' : ''}
+              ${!item.fixedBoth && item.icedOnly ? '<span class="w-4 h-4 rounded-full bg-woo-blue text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0">冰</span>' : ''}
+              <h4 class="font-bold text-base text-woo-tea group-hover:text-woo-caramel transition truncate">${item.name}</h4>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${badgesHtml || '<span class="text-[11px] text-woo-teaLight/70">冰塊甜度可調</span>'}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-serif font-black text-lg text-woo-tea">$${item.price}</span>
+            <button type="button" aria-label="選擇 ${item.name}"
+              class="w-9 h-9 rounded-xl bg-white group-hover:bg-woo-caramel text-woo-tea group-hover:text-white border border-woo-tea/10 font-black text-lg flex items-center justify-center transition">
+              +
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 規格防呆規則引擎與客製化彈窗
+    // =========================================================================
+    const ALL_ICE_LEVELS = ['正常冰', '少冰', '微冰', '去冰', '熱飲'];
+    const ALL_SWEET_LEVELS = ['正常糖', '少糖', '半糖', '微糖', '不額外加糖'];
+
+    function getIceRuleConfig(iceRule) {
+      switch (iceRule) {
+        case 'fixed':
+          return { allowed: ['固定冰量'], hint: '本品項為固定糖冰比例' };
+        case 'shao_qu':
+          return { allowed: ['少冰', '去冰'], hint: '古早味青檸冬瓜僅提供少冰或去冰' };
+        case 'min_wei':
+          return { allowed: ['正常冰', '少冰', '微冰'], hint: '最低微冰（不可去冰或熱飲）' };
+        case 'no_hot':
+          return { allowed: ['正常冰', '少冰', '微冰', '去冰'], hint: '僅限冰飲（無提供熱飲）' };
+        default:
+          return { allowed: ALL_ICE_LEVELS, hint: '可選冷飲或熱飲' };
+      }
+    }
+
+    function getSweetRuleConfig(sweetRule) {
+      switch (sweetRule) {
+        case 'fixed':
+          return { allowed: ['固定甜度'], hint: '本品項為固定甜度比例' };
+        case 'no_sugar':
+          return { allowed: ['不額外加糖'], hint: '玄米蕎麥原物料含些許黑糖，僅提供不額外加糖' };
+        case 'min_wei':
+          return { allowed: ['正常糖', '少糖', '半糖', '微糖'], hint: '最低微糖（不可無糖）' };
+        default:
+          return { allowed: ALL_SWEET_LEVELS, hint: '可依喜好調整甜度' };
+      }
+    }
+
+    function openDrinkModalById(id) {
+      const drink = MENU_ITEMS.find(d => d.id === id);
+      if (!drink) return;
+
+      const iceConf = getIceRuleConfig(drink.iceRule);
+      const sweetConf = getSweetRuleConfig(drink.sweetRule);
+
+      modalState = {
+        drink,
+        ice: iceConf.allowed.includes('少冰') ? '少冰' : iceConf.allowed[0],
+        sweetness: sweetConf.allowed.includes('微糖') ? '微糖' : sweetConf.allowed[0],
+        selectedToppings: [],
+        quantity: 1
+      };
+
+      document.getElementById('drinkNoteInput').value = '';
+      document.getElementById('modalCategoryBadge').textContent = drink.categoryLabel;
+      document.getElementById('modalDrinkName').textContent = drink.name;
+      document.getElementById('modalBasePrice').textContent = `單杯原價 $${drink.price}`;
+      document.getElementById('modalTagsContainer').innerHTML = drink.tags.map(t =>
+        `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-woo-caramel/15 text-woo-caramel">${t}</span>`
+      ).join('');
+
+      document.getElementById('iceRuleHint').textContent = iceConf.hint;
+      document.getElementById('sweetRuleHint').textContent = sweetConf.hint;
+
+      renderModalControls();
+      updateModalPrice();
+
+      const modal = document.getElementById('drinkModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDrinkModal() {
+      const modal = document.getElementById('drinkModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderModalControls() {
+      const { drink, ice, sweetness, selectedToppings } = modalState;
+      const iceConf = getIceRuleConfig(drink.iceRule);
+      const sweetConf = getSweetRuleConfig(drink.sweetRule);
+
+      // 若為固定冰量，只顯示「固定冰量」；否則顯示 5 階並將不可選的項目置灰鎖定
+      const iceListToShow = drink.iceRule === 'fixed' ? ['固定冰量'] : ALL_ICE_LEVELS;
+      document.getElementById('iceOptionsGrid').innerHTML = iceListToShow.map(opt => {
+        const isAllowed = iceConf.allowed.includes(opt);
+        const isSelected = ice === opt;
+        if (!isAllowed) {
+          return `<button type="button" disabled title="此飲品不提供${opt}"
+            class="py-2.5 px-2 rounded-xl text-xs font-bold border border-woo-tea/10 bg-woo-creamDark/60 text-woo-teaLight/40 line-through cursor-not-allowed">${opt}</button>`;
+        }
+        return `<button type="button" onclick="selectModalIce('${opt}')"
+          class="py-2.5 px-2 rounded-xl text-xs font-bold border transition active:scale-95 ${
+            isSelected
+              ? 'bg-woo-blue text-white border-woo-blue shadow-2xs'
+              : 'bg-white text-woo-tea border-woo-tea/15 hover:border-woo-blue/50'
+          }">${opt}</button>`;
+      }).join('');
+
+      // 若為固定甜度，只顯示「固定甜度」；否則顯示 5 階並將不可選的項目置灰鎖定
+      const sweetListToShow = drink.sweetRule === 'fixed' ? ['固定甜度'] : ALL_SWEET_LEVELS;
+      document.getElementById('sweetOptionsGrid').innerHTML = sweetListToShow.map(opt => {
+        const isAllowed = sweetConf.allowed.includes(opt);
+        const isSelected = sweetness === opt;
+        if (!isAllowed) {
+          return `<button type="button" disabled title="此飲品不提供${opt}"
+            class="py-2.5 px-2 rounded-xl text-xs font-bold border border-woo-tea/10 bg-woo-creamDark/60 text-woo-teaLight/40 line-through cursor-not-allowed">${opt}</button>`;
+        }
+        return `<button type="button" onclick="selectModalSweet('${opt}')"
+          class="py-2.5 px-2 rounded-xl text-xs font-bold border transition active:scale-95 ${
+            isSelected
+              ? 'bg-woo-caramel text-white border-woo-caramel shadow-2xs'
+              : 'bg-white text-woo-tea border-woo-tea/15 hover:border-woo-caramel/50'
+          }">${opt}</button>`;
+      }).join('');
+
+      // 加料複選按鈕
+      document.getElementById('toppingsGrid').innerHTML = TOPPINGS.map(top => {
+        const checked = selectedToppings.some(t => t.id === top.id);
+        return `
+          <button type="button" onclick="toggleModalTopping('${top.id}')"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold border transition active:scale-95 flex items-center justify-between ${
+              checked
+                ? 'bg-woo-mintDeep text-white border-woo-mintDeep shadow-2xs'
+                : 'bg-white text-woo-tea border-woo-tea/15 hover:border-woo-mintDeep/50'
+            }">
+            <span>${top.name}</span>
+            <span class="${checked ? 'text-woo-cream' : 'text-woo-caramel'}">+$${top.price}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('modalQtyDisplay').textContent = modalState.quantity;
+    }
+
+    function selectModalIce(val) {
+      modalState.ice = val;
+      renderModalControls();
+    }
+
+    function selectModalSweet(val) {
+      modalState.sweetness = val;
+      renderModalControls();
+    }
+
+    function toggleModalTopping(id) {
+      const idx = modalState.selectedToppings.findIndex(t => t.id === id);
+      if (idx > -1) {
+        modalState.selectedToppings.splice(idx, 1);
+      } else {
+        const found = TOPPINGS.find(t => t.id === id);
+        if (found) modalState.selectedToppings.push(found);
+      }
+      renderModalControls();
+      updateModalPrice();
+    }
+
+    function changeModalQty(delta) {
+      const next = modalState.quantity + delta;
+      if (next >= 1 && next <= 30) {
+        modalState.quantity = next;
+        document.getElementById('modalQtyDisplay').textContent = next;
+        updateModalPrice();
+      }
+    }
+
+    function updateModalPrice() {
+      const topSum = modalState.selectedToppings.reduce((s, t) => s + t.price, 0);
+      const sub = (modalState.drink.price + topSum) * modalState.quantity;
+      document.getElementById('modalSubtotalDisplay').textContent = `$${sub}`;
+    }
+
+    // =========================================================================
+    // 8. 購物車管理（同步桌機右側欄與手機抽屜）
+    // =========================================================================
+    function addToCart() {
+      const note = document.getElementById('drinkNoteInput').value.trim();
+      const topPrice = modalState.selectedToppings.reduce((s, t) => s + t.price, 0);
+      const unitPrice = modalState.drink.price + topPrice;
+      const toppingsStr = modalState.selectedToppings.length > 0
+        ? modalState.selectedToppings.map(t => `${t.name}(+$${t.price})`).join('、')
+        : '無';
+
+      // 同規格自動合併數量
+      const existIdx = cart.findIndex(item =>
+        item.drinkName === modalState.drink.name &&
+        item.ice === modalState.ice &&
+        item.sweetness === modalState.sweetness &&
+        item.toppings === toppingsStr &&
+        item.note === note
+      );
+
+      if (existIdx > -1) {
+        cart[existIdx].quantity += modalState.quantity;
+        cart[existIdx].subtotal = cart[existIdx].quantity * cart[existIdx].unitPrice;
+      } else {
+        cart.push({
+          uid: Date.now() + Math.random().toString(16).slice(2),
+          category: modalState.drink.categoryLabel,
+          drinkName: modalState.drink.name,
+          ice: modalState.ice,
+          sweetness: modalState.sweetness,
+          toppings: toppingsStr,
+          quantity: modalState.quantity,
+          unitPrice,
+          subtotal: unitPrice * modalState.quantity,
+          note
+        });
+      }
+
+      persistCart();
+      updateCartUI();
+      closeDrinkModal();
+      showToast(`已加入「${modalState.drink.name}」× ${modalState.quantity}`, 'success');
+    }
+
+    function persistCart() {
+      try {
+        localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function updateCartUI() {
+      const totalCups = cart.reduce((s, i) => s + i.quantity, 0);
+      const totalAmount = cart.reduce((s, i) => s + i.subtotal, 0);
+
+      // 頂部導覽列徽章
+      document.getElementById('navCartBadge').textContent = totalCups;
+
+      // 桌機右側購物車統計
+      document.getElementById('desktopCartBadge').textContent = `${totalCups} 杯`;
+      document.getElementById('desktopTotalCups').textContent = totalCups;
+      document.getElementById('desktopTotalAmount').textContent = `$${totalAmount}`;
+      document.getElementById('desktopSubmitBtn').disabled = totalCups === 0;
+
+      // 手機抽屜統計
+      document.getElementById('mobileDrawerCups').textContent = totalCups;
+      document.getElementById('mobileDrawerAmount').textContent = `$${totalAmount}`;
+      document.getElementById('mobileSubmitBtn').disabled = totalCups === 0;
+
+      // 手機底部懸浮結帳條
+      const floatBar = document.getElementById('mobileFloatingBar');
+      if (totalCups === 0) {
+        floatBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+      } else {
+        floatBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+        document.getElementById('mobileBarCount').textContent = totalCups;
+        document.getElementById('mobileBarTotal').textContent = `$${totalAmount}`;
+        document.getElementById('mobileBarSummary').textContent = cart.map(i => `${i.drinkName}×${i.quantity}`).join('、');
+      }
+
+      const listHtml = renderCartItemsHtml();
+      document.getElementById('desktopCartList').innerHTML = listHtml;
+      document.getElementById('mobileCartList').innerHTML = listHtml;
+    }
+
+    function renderCartItemsHtml() {
+      if (cart.length === 0) {
+        return `
+          <div class="py-10 text-center text-woo-teaLight">
+            <p class="text-3xl mb-1.5">🧋</p>
+            <p class="text-xs font-bold">購物車目前空空的喔</p>
+            <p class="text-[11px] mt-0.5">點擊左側飲品即可開始客製點餐</p>
+          </div>
+        `;
+      }
+
+      return cart.map((item, idx) => `
+        <div class="bg-white rounded-2xl p-3 border border-woo-tea/10 shadow-2xs flex items-start justify-between gap-2.5">
+          <div class="space-y-0.5 min-w-0">
+            <h4 class="font-bold text-sm text-woo-tea truncate">${escapeHtml(item.drinkName)}</h4>
+            <p class="text-[11px] text-woo-teaLight">
+              ${escapeHtml(item.ice)} / ${escapeHtml(item.sweetness)}
+              ${item.toppings !== '無' ? ` ｜ 加：${escapeHtml(item.toppings)}` : ''}
+            </p>
+            ${item.note ? `<p class="text-[11px] text-woo-caramel">備註：${escapeHtml(item.note)}</p>` : ''}
+            <p class="text-xs font-bold text-woo-tea pt-1">$${item.unitPrice} × ${item.quantity} = <span class="text-woo-caramel">$${item.subtotal}</span></p>
+          </div>
+
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <button type="button" onclick="removeCartItem(${idx})" class="text-[11px] text-woo-teaLight hover:text-woo-red">刪除</button>
+            <div class="flex items-center bg-woo-cream rounded-lg p-0.5 border border-woo-tea/10">
+              <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white text-woo-tea font-bold text-xs">−</button>
+              <span class="w-6 text-center text-xs font-bold">${item.quantity}</span>
+              <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-white text-woo-tea font-bold text-xs">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeCartQty(idx, delta) {
+      if (!cart[idx]) return;
+      const next = cart[idx].quantity + delta;
+      if (next <= 0) {
+        removeCartItem(idx);
+        return;
+      }
+      cart[idx].quantity = next;
+      cart[idx].subtotal = next * cart[idx].unitPrice;
+      persistCart();
+      updateCartUI();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      persistCart();
+      updateCartUI();
+      if (cart.length === 0) closeMobileCartDrawer();
+    }
+
+    function openMobileCartDrawer() {
+      const drawer = document.getElementById('mobileCartDrawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function closeMobileCartDrawer() {
+      const drawer = document.getElementById('mobileCartDrawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. Google Apps Script API 串接（POST 送出訂單 & GET 即時看板）
+    // =========================================================================
+    async function submitOrderToSheet() {
+      if (cart.length === 0) {
+        showToast('購物車是空的，請先選擇飲品！', 'error');
+        return;
+      }
+
+      const trimmedName = (customerName || '').trim();
+      if (!trimmedName) {
+        showToast('請先填寫「訂購人姓名」再送出訂單喔！', 'error');
+        if (window.innerWidth >= 1024) {
+          const dInput = document.getElementById('desktopCustomerName');
+          dInput.focus();
+          dInput.classList.add('ring-2', 'ring-woo-red');
+          setTimeout(() => dInput.classList.remove('ring-2', 'ring-woo-red'), 2000);
+        } else {
+          openMobileCartDrawer();
+          const mInput = document.getElementById('mobileCustomerName');
+          mInput.focus();
+          mInput.classList.add('ring-2', 'ring-woo-red');
+          setTimeout(() => mInput.classList.remove('ring-2', 'ring-woo-red'), 2000);
+        }
+        return;
+      }
+
+      const dBtn = document.getElementById('desktopSubmitBtn');
+      const mBtn = document.getElementById('mobileSubmitBtn');
+      const dTxt = document.getElementById('desktopSubmitText');
+      const mTxt = document.getElementById('mobileSubmitText');
+
+      dBtn.disabled = true;
+      mBtn.disabled = true;
+      dTxt.textContent = '⏳ 正在寫入 Google 試算表...';
+      mTxt.textContent = '⏳ 正在寫入 Google 試算表...';
+
+      const payload = {
+        items: cart.map(item => ({
+          customerName: trimmedName,
+          category: item.category,
+          drinkName: item.drinkName,
+          ice: item.ice,
+          sweetness: item.sweetness,
+          toppings: item.toppings,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          subtotal: item.subtotal,
+          note: item.note
+        }))
+      };
+
+      try {
+        // 嚴格使用 Content-Type: text/plain;charset=utf-8 避免瀏覽器 CORS 預檢錯誤
+        const response = await fetch(getApiUrl(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          cart = [];
+          persistCart();
+          updateCartUI();
+          closeMobileCartDrawer();
+          showToast(`🎉 ${trimmedName} 的 ${result.count || payload.items.length} 筆訂單已成功寫入試算表！`, 'success');
+          switchView('board');
+        } else {
+          throw new Error(result.message || '試算表寫入異常');
+        }
+      } catch (err) {
+        console.error('POST 訂單失敗:', err);
+        showToast('送出失敗，請檢查 API 設定網址或網路狀態：' + err.message, 'error');
+      } finally {
+        dBtn.disabled = cart.length === 0;
+        mBtn.disabled = cart.length === 0;
+        dTxt.textContent = '🚀 送出訂單至 Google 試算表';
+        mTxt.textContent = '🚀 確認送出訂單至試算表';
+      }
+    }
+
+    async function fetchGroupOrders(silent = false) {
+      const loadingEl = document.getElementById('boardLoading');
+      const spinner = document.getElementById('refreshSpinner');
+
+      if (!silent) {
+        loadingEl.classList.remove('hidden');
+        spinner.classList.add('animate-spin');
+      }
+
+      try {
+        const response = await fetch(getApiUrl());
+        const result = await response.json();
+
+        if (result.status === 'success' && Array.isArray(result.orders)) {
+          boardOrders = result.orders;
+          updateBoardStats();
+          renderBoardContent();
+          const nowTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('lastSyncText').textContent = `最後同步時間：${nowTime}（共 ${boardOrders.length} 筆紀錄）`;
+        } else {
+          throw new Error(result.message || '資料格式錯誤');
+        }
+      } catch (err) {
+        console.error('GET 看板失敗:', err);
+        if (!silent) {
+          showToast('無法讀取試算表資料，請確認 API 網址是否正確', 'error');
+        }
+      } finally {
+        loadingEl.classList.add('hidden');
+        spinner.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================================
+    // 10. 團購看板統計、雙檢視模式與一鍵複製純文字清單
+    // =========================================================================
+    function switchBoardView(mode) {
+      boardViewMode = mode;
+      const pBtn = document.getElementById('viewByPersonBtn');
+      const iBtn = document.getElementById('viewByItemBtn');
+
+      if (mode === 'person') {
+        pBtn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-woo-tea text-white shadow-xs transition';
+        iBtn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition';
+      } else {
+        iBtn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-woo-tea text-white shadow-xs transition';
+        pBtn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-woo-tea border border-woo-tea/15 hover:bg-woo-creamDark transition';
+      }
+      renderBoardContent();
+    }
+
+    function updateBoardStats() {
+      const totalCups = boardOrders.reduce((s, o) => s + (Number(o.quantity) || 0), 0);
+      const totalAmount = boardOrders.reduce((s, o) => s + (Number(o.subtotal) || 0), 0);
+      const peopleCount = new Set(boardOrders.map(o => (o.customerName || '匿名').trim())).size;
+
+      document.getElementById('statTotalCups').textContent = totalCups;
+      document.getElementById('statTotalAmount').textContent = `$${totalAmount}`;
+      document.getElementById('statTotalPeople').textContent = peopleCount;
+      document.getElementById('navBoardBadge').textContent = `${totalCups} 杯`;
+    }
+
+    function renderBoardContent() {
+      const container = document.getElementById('boardContent');
+
+      if (boardOrders.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 text-center bg-woo-creamCard rounded-3xl border border-woo-tea/10">
+            <p class="text-4xl mb-2">🍈</p>
+            <p class="font-bold text-woo-tea text-base">目前試算表內還沒有訂單喔！</p>
+            <p class="text-xs text-woo-teaLight mt-1">快切回點餐菜單，點第一杯哈密瓜蕎麥拿鐵吧～</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (boardViewMode === 'person') {
+        const personMap = new Map();
+        boardOrders.forEach(order => {
+          const name = (order.customerName || '匿名').trim();
+          if (!personMap.has(name)) {
+            personMap.set(name, { name, items: [], cups: 0, pay: 0 });
+          }
+          const grp = personMap.get(name);
+          grp.items.push(order);
+          grp.cups += Number(order.quantity) || 0;
+          grp.pay += Number(order.subtotal) || 0;
+        });
+
+        container.innerHTML = Array.from(personMap.values()).map(grp => `
+          <div class="bg-woo-creamCard rounded-2xl p-4 sm:p-5 border border-woo-tea/10 shadow-2xs">
+            <div class="flex items-center justify-between border-b border-woo-tea/10 pb-3 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-full bg-woo-mintStart text-woo-mintDeep font-serif font-black text-base flex items-center justify-center">
+                  ${escapeHtml(grp.name.slice(0, 1))}
+                </span>
+                <div>
+                  <h4 class="font-bold text-base text-woo-tea">${escapeHtml(grp.name)}</h4>
+                  <span class="text-xs text-woo-teaLight">共訂購 ${grp.cups} 杯</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-woo-teaLight block">應收金額</span>
+                <strong class="font-serif font-black text-xl text-woo-caramel">$${grp.pay}</strong>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${grp.items.map(it => `
+                <div class="flex items-start justify-between gap-2 text-xs sm:text-sm bg-white rounded-xl px-3.5 py-2.5 border border-woo-tea/5">
+                  <div>
+                    <span class="font-bold text-woo-tea">${escapeHtml(it.drinkName)}</span>
+                    <span class="text-woo-teaLight ml-1">(${escapeHtml(it.ice)} / ${escapeHtml(it.sweetness)})</span>
+                    ${it.toppings && it.toppings !== '無' ? `<span class="block text-xs text-woo-mintDeep font-bold mt-0.5">+ 加料：${escapeHtml(it.toppings)}</span>` : ''}
+                    ${it.note ? `<span class="block text-xs text-woo-caramel mt-0.5">備註：${escapeHtml(it.note)}</span>` : ''}
+                  </div>
+                  <div class="text-right shrink-0 font-bold text-woo-tea">
+                    <span>× ${it.quantity}</span>
+                    <span class="text-woo-teaLight font-normal ml-2">$${it.subtotal}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        // 依品項規格彙總（團主照唸叫單用）
+        const itemMap = new Map();
+        boardOrders.forEach(order => {
+          const topStr = order.toppings && order.toppings !== '無' ? order.toppings : '無加料';
+          const key = `${order.drinkName}__${order.ice}__${order.sweetness}__${topStr}`;
+          if (!itemMap.has(key)) {
+            itemMap.set(key, {
+              drinkName: order.drinkName,
+              ice: order.ice,
+              sweetness: order.sweetness,
+              toppings: topStr,
+              count: 0,
+              subtotal: 0,
+              buyers: []
+            });
+          }
+          const entry = itemMap.get(key);
+          const qty = Number(order.quantity) || 1;
+          entry.count += qty;
+          entry.subtotal += Number(order.subtotal) || 0;
+          entry.buyers.push(`${order.customerName}×${qty}`);
+        });
+
+        const sorted = Array.from(itemMap.values()).sort((a, b) => b.count - a.count);
+
+        container.innerHTML = `
+          <div class="bg-woo-creamCard rounded-2xl border border-woo-tea/10 shadow-2xs overflow-hidden">
+            <div class="bg-woo-mintStart/60 px-4 py-3 text-xs font-bold text-woo-mintDeep flex justify-between">
+              <span>相同飲品與甜度冰塊已自動合併，方便直接致電門市叫單</span>
+              <span>總計 ${sorted.reduce((s, i) => s + i.count, 0)} 杯</span>
+            </div>
+            <div class="divide-y divide-woo-tea/10">
+              ${sorted.map(it => `
+                <div class="p-4 bg-white flex items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <h4 class="font-bold text-base text-woo-tea">${escapeHtml(it.drinkName)}</h4>
+                    <p class="text-xs font-medium text-woo-teaLight">
+                      <span class="text-woo-blue font-bold">${escapeHtml(it.ice)}</span> ・
+                      <span class="text-woo-caramel font-bold">${escapeHtml(it.sweetness)}</span> ・
+                      <span>${escapeHtml(it.toppings)}</span>
+                    </p>
+                    <p class="text-[11px] text-woo-teaLight/80">訂購好友：${escapeHtml(it.buyers.join('、'))}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="inline-block px-3 py-1 rounded-xl bg-woo-tea text-white font-serif font-black text-base">
+                      ${it.count} 杯
+                    </span>
+                    <span class="block text-xs font-bold text-woo-teaLight mt-1">$${it.subtotal}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function copyOrderSummaryText() {
+      if (boardOrders.length === 0) {
+        showToast('目前沒有訂單可以複製喔！', 'error');
+        return;
+      }
+
+      const itemMap = new Map();
+      let totalCups = 0;
+      let totalMoney = 0;
+
+      boardOrders.forEach(o => {
+        const topStr = o.toppings && o.toppings !== '無' ? ` +${o.toppings}` : '';
+        const key = `${o.drinkName}（${o.ice}/${o.sweetness}${topStr}）`;
+        const qty = Number(o.quantity) || 1;
+        itemMap.set(key, (itemMap.get(key) || 0) + qty);
+        totalCups += qty;
+        totalMoney += Number(o.subtotal) || 0;
+      });
+
+      const lines = ['【WOO TEA 五桐號 團購叫單明細】'];
+      itemMap.forEach((count, label) => {
+        lines.push(`• ${label} × ${count} 杯`);
+      });
+      lines.push(`--------------------`);
+      lines.push(`總杯數：${totalCups} 杯｜總金額：$${totalMoney}`);
+
+      const textToCopy = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製純文字叫單清單，可直接貼到 LINE 群組！', 'success');
+      } catch (e) {
+        showToast('複製失敗，請手動選取複製', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // =========================================================================
+    // 11. API 設定視窗與一鍵連線測試
+    // =========================================================================
+    function openApiModal() {
+      document.getElementById('apiUrlInput').value = getApiUrl();
+      document.getElementById('apiTestResultBox').classList.add('hidden');
+      const modal = document.getElementById('apiModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById('apiModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('請輸入有效的 Google Apps Script 網址（https://script.google.com/...）', 'error');
+        return;
+      }
+      if (val.includes('/library/')) {
+        showToast('注意：這是程式庫網址，請改用「部署 > 網頁應用程式」的 /exec 結尾網址！', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_API_KEY, val);
+      closeApiModal();
+      showToast('✅ API 網址已儲存！', 'success');
+      fetchGroupOrders(true);
+    }
+
+    function resetApiUrl() {
+      localStorage.removeItem(STORAGE_API_KEY);
+      document.getElementById('apiUrlInput').value = DEFAULT_API_URL;
+      showToast('已恢復為預設的 /exec 網頁應用程式網址', 'info');
+    }
+
+    async function testApiConnection() {
+      const testUrl = document.getElementById('apiUrlInput').value.trim();
+      const box = document.getElementById('apiTestResultBox');
+      box.classList.remove('hidden');
+      box.className = 'p-3 rounded-xl text-xs font-bold border bg-woo-cream text-woo-tea border-woo-tea/15';
+      box.textContent = '⏳ 正在測試連線至 Google 試算表...';
+
+      if (testUrl.includes('/library/')) {
+        box.className = 'p-3 rounded-xl text-xs font-bold border bg-woo-red/10 text-woo-red border-woo-red/30';
+        box.textContent = '❌ 偵測到 /library/ 程式庫網址！前端無法直接呼叫程式庫網址，請使用「部署 > 網頁應用程式」產生的 /exec 網址。';
+        return;
+      }
+
+      try {
+        const res = await fetch(testUrl);
+        const data = await res.json();
+        if (data.status === 'success') {
+          box.className = 'p-3 rounded-xl text-xs font-bold border bg-woo-mintStart text-woo-mintDeep border-woo-mintDeep/30';
+          box.textContent = `✅ 連線成功！目前試算表內共有 ${Array.isArray(data.orders) ? data.orders.length : 0} 筆訂單紀錄。`;
+        } else {
+          throw new Error(data.message || '伺服器回應異常');
+        }
+      } catch (err) {
+        box.className = 'p-3 rounded-xl text-xs font-bold border bg-woo-red/10 text-woo-red border-woo-red/30';
+        box.textContent = `❌ 連線失敗：${err.message}（請確認部署權限是否設為「所有人」）`;
+      }
+    }
+
+    // =========================================================================
+    // 12. 工具函式（防 XSS 與自訂 Toast 提示）
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette = {
+        success: 'bg-woo-mintDeep text-white border-woo-mintDeep',
+        error: 'bg-woo-red text-white border-woo-red',
+        info: 'bg-woo-tea text-white border-woo-tea'
+      };
+      el.className = `${palette[type] || palette.info} px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold transition-all duration-300 transform -translate-y-4 opacity-0 pointer-events-auto`;
+      el.textContent = msg;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => el.classList.remove('-translate-y-4', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('-translate-y-4', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
