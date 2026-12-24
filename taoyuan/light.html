@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>光的折射｜國中八年級自然科</title>
+  <style>
+    /* =====================================================================
+       黑板插畫風設計系統與 16:9 等比縮放畫布
+       純原生 CSS，零外部 CDN / 字型 / 圖片
+       ===================================================================== */
+    :root {
+      /* 16:9 等比基準：100rem × 56.25rem */
+      font-size: min(1vw, 1.7777778dvh);
+
+      /* 黑板與木框色彩 */
+      --board-top: #15443b;
+      --board-bottom: #0c3030;
+      --board-panel: rgba(11, 37, 34, 0.56);
+      --board-border: rgba(255, 249, 223, 0.22);
+      --wood-light: #db9b5a;
+      --wood-dark: #7b4d32;
+      --wood-deep: #4e2f1d;
+
+      /* 粉筆色系 */
+      --chalk-white: #fff9df;
+      --chalk-yellow: #ffdc6d;
+      --chalk-mint: #95ead3;
+      --chalk-orange: #ffab8b;
+      --chalk-muted: #d8e5df;
+      --chalk-green: #57d699;
+      --chalk-red: #ff7d7d;
+      --pen-color: #ef6846;
+
+      /* 便條紙色 */
+      --note-bg: #fff8df;
+      --note-ink: #2c261c;
+      --note-line: #e4d5aa;
+
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      --radius-lg: 1.1rem;
+      --radius-md: 0.75rem;
+      --radius-sm: 0.5rem;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #141a18;
+      color: var(--chalk-white);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 主容器置中 */
+    .viewport {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #23302c 0%, #0d1312 100%);
+    }
+
+    /* 16:9 黑板舞台 */
+    .stage {
+      position: relative;
+      width: 100rem;
+      height: 56.25rem;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 249, 223, 0.06), transparent 48%),
+        radial-gradient(circle at 80% 78%, rgba(149, 234, 211, 0.05), transparent 52%),
+        linear-gradient(155deg, var(--board-top) 0%, var(--board-bottom) 100%);
+      border: 0.75rem solid var(--wood-dark);
+      box-shadow:
+        0 0 0 0.25rem var(--wood-deep),
+        inset 0 0 0 0.22rem var(--wood-light),
+        inset 0 0 2.6rem rgba(0, 0, 0, 0.52),
+        0 1.8rem 4rem rgba(0, 0, 0, 0.65);
+      border-radius: 0.9rem;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 疊加微細粉筆顆粒質感 (內聯 SVG noise) */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      mix-blend-mode: screen;
+      z-index: 1;
+    }
+
+    /* 左下角三色粉筆裝飾條 */
+    .chalk-tray-deco {
+      position: absolute;
+      left: 2.2rem;
+      bottom: 4.55rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.85;
+    }
+    .chalk-stick {
+      height: 0.48rem;
+      border-radius: 0.3rem;
+      box-shadow: 0 0.14rem 0.28rem rgba(0, 0, 0, 0.45);
+    }
+    .chalk-stick.white { width: 3.4rem; background: linear-gradient(180deg, #fffdf0, #dcd4b8); transform: rotate(-1.5deg); }
+    .chalk-stick.yellow { width: 2.6rem; background: linear-gradient(180deg, #ffe588, #d8b245); transform: rotate(2deg); }
+    .chalk-stick.mint { width: 2.1rem; background: linear-gradient(180deg, #b0f2e0, #68bda6); transform: rotate(-3deg); }
+
+    /* ================= 固定頁首 (Header) ================= */
+    .deck-header {
+      position: relative;
+      z-index: 10;
+      height: 4.9rem;
+      padding: 0 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.12rem dashed rgba(255, 249, 223, 0.2);
+      background: rgba(9, 29, 27, 0.36);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand-icon {
+      width: 3.2rem;
+      height: 3.2rem;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--chalk-white);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 1.08rem;
+      color: var(--chalk-mint);
+      margin-top: 0.18rem;
+      letter-spacing: 0.05em;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* 按鈕通用樣式 */
+    .btn {
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      padding: 0.52rem 1.05rem;
+      border-radius: var(--radius-sm);
+      border: 0.12rem solid rgba(255, 249, 223, 0.32);
+      background: rgba(255, 249, 223, 0.08);
+      color: var(--chalk-white);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: rgba(255, 249, 223, 0.18);
+      border-color: rgba(255, 249, 223, 0.6);
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn.is-active {
+      background: var(--chalk-mint);
+      color: #0b2c26;
+      border-color: var(--chalk-mint);
+      box-shadow: 0 0 0.9rem rgba(149, 234, 211, 0.38);
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe37e 0%, #f0be3c 100%);
+      color: #2b2108;
+      border-color: #fff2b2;
+      box-shadow: 0 0.25rem 0.7rem rgba(0, 0, 0, 0.28);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(180deg, #ffeb9c 0%, #f8cb52 100%);
+      border-color: #fff9df;
+    }
+    .btn-danger {
+      border-color: rgba(255, 125, 125, 0.55);
+      color: #ffd0d0;
+    }
+    .btn-danger:hover {
+      background: rgba(255, 125, 125, 0.2);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= 主內容區 (Slides) ================= */
+    .slides-wrap {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      min-height: 0;
+      padding: 1.7rem 2.4rem 1.4rem;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      gap: 2rem;
+      animation: slideFade 0.28s ease-out;
+    }
+    .slide.is-active {
+      display: grid;
+      grid-template-columns: 44% 1fr;
+    }
+    .slide.slide-quiz.is-active {
+      grid-template-columns: 1fr;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(0.5rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .col-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 0.4rem;
+    }
+    .col-visual {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* 標籤與標題 */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      align-self: flex-start;
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: rgba(255, 220, 109, 0.16);
+      border: 0.11rem solid rgba(255, 220, 109, 0.6);
+      color: var(--chalk-yellow);
+    }
+    .slide-title {
+      margin: 0;
+      font-size: 2.35rem;
+      line-height: 1.24;
+      color: var(--chalk-white);
+      text-shadow: 0 0.12rem 0.35rem rgba(0, 0, 0, 0.35);
+    }
+
+    /* 粉筆資訊卡 */
+    .chalk-card {
+      background: var(--board-panel);
+      border: 0.12rem solid var(--board-border);
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.25rem;
+      line-height: 1.62;
+      font-size: 1.22rem;
+      color: var(--chalk-muted);
+    }
+    .chalk-card.accent-yellow {
+      border-color: rgba(255, 220, 109, 0.55);
+      background: rgba(255, 220, 109, 0.08);
+    }
+    .chalk-card.accent-mint {
+      border-color: rgba(149, 234, 211, 0.5);
+      background: rgba(149, 234, 211, 0.07);
+    }
+    .chalk-card.accent-orange {
+      border-color: rgba(255, 171, 139, 0.5);
+      background: rgba(255, 171, 139, 0.08);
+    }
+    .card-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--chalk-yellow);
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .chalk-card.accent-mint .card-heading { color: var(--chalk-mint); }
+    .chalk-card.accent-orange .card-heading { color: var(--chalk-orange); }
+
+    .chalk-list {
+      margin: 0.3rem 0 0;
+      padding-left: 1.4rem;
+    }
+    .chalk-list li {
+      margin-bottom: 0.38rem;
+    }
+    .hl-y { color: var(--chalk-yellow); font-weight: 700; }
+    .hl-m { color: var(--chalk-mint); font-weight: 700; }
+    .hl-o { color: var(--chalk-orange); font-weight: 700; }
+
+    /* 可編輯模式提示 */
+    body.is-editing [data-edit] {
+      outline: 0.14rem dashed var(--chalk-yellow);
+      outline-offset: 0.18rem;
+      border-radius: 0.25rem;
+      background: rgba(255, 220, 109, 0.09);
+      user-select: text;
+      cursor: text;
+    }
+
+    /* Canvas 容器 */
+    .canvas-frame {
+      flex: 1;
+      min-height: 22rem;
+      width: 100%;
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 0.15rem solid rgba(255, 249, 223, 0.3);
+      background: rgba(8, 28, 25, 0.62);
+      box-shadow: inset 0 0 1.8rem rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    .canvas-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .canvas-hint {
+      position: absolute;
+      left: 1rem;
+      bottom: 0.85rem;
+      font-size: 0.98rem;
+      padding: 0.26rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(9, 29, 27, 0.82);
+      border: 0.08rem solid rgba(255, 249, 223, 0.25);
+      color: var(--chalk-yellow);
+      pointer-events: none;
+    }
+
+    /* ================= 第 4 頁：互動模擬控制面板 ================= */
+    .sim-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.45rem;
+    }
+    .sim-mode-btn {
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 700;
+      padding: 0.62rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 0.12rem solid rgba(255, 249, 223, 0.3);
+      background: rgba(255, 249, 223, 0.07);
+      color: var(--chalk-white);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sim-mode-btn:hover {
+      background: rgba(255, 249, 223, 0.16);
+    }
+    .sim-mode-btn.is-active {
+      background: var(--chalk-yellow);
+      color: #241b06;
+      border-color: #fff3b8;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-top: 0.45rem;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      height: 0.5rem;
+      accent-color: var(--chalk-yellow);
+      cursor: pointer;
+    }
+    .slider-val {
+      min-width: 4.1rem;
+      text-align: right;
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--chalk-yellow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.4rem;
+    }
+    .readout-item {
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 249, 223, 0.06);
+      border: 0.09rem solid rgba(255, 249, 223, 0.18);
+    }
+    .readout-label {
+      font-size: 0.95rem;
+      color: var(--chalk-muted);
+    }
+    .readout-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--chalk-mint);
+      margin-top: 0.12rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .readout-value.is-tir {
+      color: var(--chalk-orange);
+    }
+
+    .formula-box {
+      margin-top: 0.65rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: rgba(149, 234, 211, 0.08);
+      border: 0.1rem dashed rgba(149, 234, 211, 0.45);
+      font-size: 1.12rem;
+      color: var(--chalk-white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    /* ================= 第 5 頁：情境切換按鈕 ================= */
+    .app-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .app-tab-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 0.13rem solid rgba(255, 249, 223, 0.24);
+      background: var(--board-panel);
+      color: var(--chalk-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .app-tab-btn:hover {
+      background: rgba(255, 249, 223, 0.12);
+    }
+    .app-tab-btn.is-active {
+      border-color: var(--chalk-yellow);
+      background: rgba(255, 220, 109, 0.12);
+      color: var(--chalk-white);
+      box-shadow: 0 0 0 0.08rem rgba(255, 220, 109, 0.3);
+    }
+    .app-tab-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--chalk-yellow);
+      margin-bottom: 0.28rem;
+    }
+    .app-tab-desc {
+      font-size: 1.12rem;
+      line-height: 1.5;
+    }
+
+    /* ================= 第 6 頁：進階分析隨堂測驗 ================= */
+    .quiz-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 1rem;
+      min-height: 0;
+    }
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+    .quiz-stats {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 1.15rem;
+    }
+    .stat-pill {
+      padding: 0.34rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 249, 223, 0.09);
+      border: 0.1rem solid rgba(255, 249, 223, 0.26);
+      font-weight: 700;
+    }
+    .quiz-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .q-pill {
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      border: 0.12rem solid rgba(255, 249, 223, 0.28);
+      background: rgba(255, 249, 223, 0.07);
+      color: var(--chalk-white);
+      cursor: pointer;
+    }
+    .q-pill.is-active {
+      border-color: var(--chalk-yellow);
+      background: var(--chalk-yellow);
+      color: #261c06;
+    }
+    .q-pill.is-correct {
+      border-color: var(--chalk-green);
+      color: var(--chalk-green);
+    }
+    .q-pill.is-wrong {
+      border-color: var(--chalk-red);
+      color: var(--chalk-red);
+    }
+    .q-pill.is-active.is-correct,
+    .q-pill.is-active.is-wrong {
+      color: #16241f;
+    }
+
+    .quiz-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 1.8rem;
+      border-radius: var(--radius-lg);
+      background: var(--board-panel);
+      border: 0.14rem solid rgba(255, 249, 223, 0.26);
+      overflow-y: auto;
+    }
+    .quiz-q-tag {
+      display: inline-block;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--chalk-mint);
+      margin-bottom: 0.45rem;
+    }
+    .quiz-question {
+      font-size: 1.62rem;
+      line-height: 1.48;
+      font-weight: 700;
+      color: var(--chalk-white);
+      margin-bottom: 1.2rem;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    .opt-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 0.13rem solid rgba(255, 249, 223, 0.3);
+      background: rgba(255, 249, 223, 0.06);
+      color: var(--chalk-white);
+      font-size: 1.22rem;
+      line-height: 1.42;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(255, 249, 223, 0.15);
+      border-color: var(--chalk-yellow);
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+    .opt-key {
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: rgba(255, 249, 223, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--chalk-yellow);
+    }
+    .opt-btn.is-correct {
+      border-color: var(--chalk-green);
+      background: rgba(87, 214, 153, 0.18);
+    }
+    .opt-btn.is-correct .opt-key {
+      background: var(--chalk-green);
+      color: #0b2c1e;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--chalk-red);
+      background: rgba(255, 125, 125, 0.18);
+    }
+    .opt-btn.is-wrong .opt-key {
+      background: var(--chalk-red);
+      color: #360c0c;
+    }
+
+    .quiz-feedback {
+      margin-top: 1.15rem;
+      padding: 0.95rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-size: 1.18rem;
+      line-height: 1.56;
+      border: 0.12rem solid transparent;
+    }
+    .quiz-feedback.ok {
+      background: rgba(87, 214, 153, 0.14);
+      border-color: rgba(87, 214, 153, 0.65);
+      color: #e4fff1;
+    }
+    .quiz-feedback.no {
+      background: rgba(255, 125, 125, 0.14);
+      border-color: rgba(255, 125, 125, 0.65);
+      color: #ffe8e8;
+    }
+    .quiz-bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      gap: 0.8rem;
+    }
+
+    /* ================= 固定頁尾 (Footer) ================= */
+    .deck-footer {
+      position: relative;
+      z-index: 10;
+      height: 4.55rem;
+      padding: 0 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.12rem dashed rgba(255, 249, 223, 0.2);
+      background: rgba(9, 29, 27, 0.44);
+      flex-shrink: 0;
+    }
+    .footer-left, .footer-mid, .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .page-counter {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--chalk-yellow);
+      font-variant-numeric: tabular-nums;
+      min-width: 5.5rem;
+    }
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dot {
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      border: 0.12rem solid rgba(255, 249, 223, 0.45);
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+    .dot.is-active {
+      background: var(--chalk-yellow);
+      border-color: var(--chalk-yellow);
+      transform: scale(1.22);
+    }
+
+    /* ================= 畫筆批註層 ================= */
+    #ink-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+      touch-action: none;
+    }
+    body.is-drawing #ink-canvas {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .draw-banner {
+      position: absolute;
+      top: 5.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      padding: 0.35rem 1.1rem;
+      border-radius: 999px;
+      background: rgba(239, 104, 70, 0.92);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.35);
+    }
+
+    /* ================= 講稿便條紙浮動視窗 ================= */
+    .notes-panel {
+      position: absolute;
+      right: 2.2rem;
+      bottom: 5.4rem;
+      width: 34rem;
+      max-height: 26rem;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      background: var(--note-bg);
+      color: var(--note-ink);
+      border-radius: var(--radius-md);
+      border: 0.18rem solid var(--note-line);
+      box-shadow: 0 1.2rem 2.8rem rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: #f3e4b2;
+      border-bottom: 0.1rem solid var(--note-line);
+      font-weight: 800;
+      font-size: 1.12rem;
+    }
+    .notes-close {
+      border: none;
+      background: rgba(44, 38, 28, 0.12);
+      color: var(--note-ink);
+      width: 1.9rem;
+      height: 1.9rem;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .notes-body {
+      padding: 0.85rem 1rem;
+      font-family: inherit;
+      font-size: 1.12rem;
+      line-height: 1.6;
+      color: var(--note-ink);
+      background: repeating-linear-gradient(
+        transparent,
+        transparent 1.72rem,
+        rgba(228, 213, 170, 0.55) 1.72rem,
+        rgba(228, 213, 170, 0.55) 1.8rem
+      );
+      border: none;
+      resize: vertical;
+      min-height: 13rem;
+      width: 100%;
+      outline: none;
+    }
+
+    /* 輕量 Toast 通知（取代 alert） */
+    .toast {
+      position: fixed;
+      top: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 0.55rem 1.25rem;
+      border-radius: 999px;
+      background: rgba(15, 45, 39, 0.96);
+      border: 0.12rem solid var(--chalk-mint);
+      color: var(--chalk-white);
+      font-size: 1.05rem;
+      font-weight: 700;
+      box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    /* ================= 寬高比 < 5/4 或手機直向 RWD ================= */
+    @media (max-aspect-ratio: 5/4), (max-width: 760px) {
+      :root {
+        font-size: clamp(11px, 2.25vw, 15px);
+      }
+      html, body {
+        overflow: auto;
+        height: auto;
+        min-height: 100%;
+      }
+      .viewport {
+        display: block;
+        height: auto;
+        min-height: 100dvh;
+      }
+      .stage {
+        width: 100%;
+        height: auto;
+        min-height: 100dvh;
+        border-width: 0.45rem;
+        border-radius: 0;
+        overflow: visible;
+      }
+      .deck-header {
+        height: auto;
+        padding: 0.85rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+      .brand-title { font-size: 1.45rem; }
+      .toolbar { flex-wrap: wrap; gap: 0.4rem; }
+      .btn { font-size: 0.92rem; padding: 0.42rem 0.72rem; }
+      .slides-wrap {
+        padding: 1rem;
+        overflow: visible;
+      }
+      .slide.is-active {
+        grid-template-columns: 1fr;
+        gap: 1.1rem;
+      }
+      .col-text { overflow: visible; padding-right: 0; }
+      .canvas-frame { min-height: 20rem; }
+      .quiz-options { grid-template-columns: 1fr; }
+      .deck-footer {
+        height: auto;
+        padding: 0.8rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        position: sticky;
+        bottom: 0;
+        background: rgba(9, 29, 27, 0.95);
+      }
+      .chalk-tray-deco { display: none; }
+      .notes-panel {
+        position: fixed;
+        left: 0.8rem;
+        right: 0.8rem;
+        bottom: 4.5rem;
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide, .btn, .sim-mode-btn, .app-tab-btn, .opt-btn, .dot {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage">
+      <!-- 固定頁首 -->
+      <header class="deck-header">
+        <div class="brand">
+          <!-- 內聯 SVG 三稜鏡光路圖示 -->
+          <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <line x1="2" y1="28" x2="18" y2="23" stroke="#fff9df" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon points="24,6 41,38 7,38" fill="rgba(149,234,211,0.16)" stroke="#95ead3" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="18" y1="23" x2="31" y2="22" stroke="#ffdc6d" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="31" y1="22" x2="46" y2="17" stroke="#ff7d7d" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="31" y1="22" x2="46" y2="25" stroke="#ffdc6d" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="31" y1="22" x2="46" y2="33" stroke="#95ead3" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="brand-title" data-edit>光的折射</div>
+            <div class="brand-sub" data-edit>國中八年級自然科</div>
+          </div>
+        </div>
+
+        <nav class="toolbar" aria-label="教師工具列">
+          <button type="button" class="btn" id="btn-notes" title="開啟講稿 (S)">講稿 (S)</button>
+          <button type="button" class="btn" id="btn-draw" title="畫筆批註 (D)">畫筆 (D)</button>
+          <button type="button" class="btn" id="btn-edit" title="編輯文字內容 (E)">編輯 (E)</button>
+          <button type="button" class="btn btn-gold hidden" id="btn-save" title="另存新檔 (Ctrl+S)">另存新檔</button>
+          <button type="button" class="btn" id="btn-full" title="全螢幕 (F)">全螢幕 (F)</button>
+        </nav>
+      </header>
+
+      <!-- 畫筆模式提示橫幅 -->
+      <div class="draw-banner hidden" id="draw-banner">畫筆批註模式中：可直接於畫面圈選重點（按 D 或 Esc 退出）</div>
+
+      <!-- 主簡報內容區 -->
+      <main class="slides-wrap" id="slides-wrap">
+
+        <!-- ==================== 第 1 頁：提問 ==================== -->
+        <section class="slide is-active" data-slide="1" aria-label="第 1 頁 提問">
+          <div class="col-text">
+            <span class="step-badge">01 · 提問探究</span>
+            <h1 class="slide-title" data-edit>為什麼水杯裡的吸管看起來「斷掉」了？</h1>
+
+            <div class="chalk-card" data-edit>
+              <div class="card-heading">生活情境引導</div>
+              把吸管斜插進裝水的透明玻璃杯中，從側面觀察，吸管在<span class="hl-y">水面交界處</span>看起來像是折斷或向外錯位了一段。
+            </div>
+
+            <div class="chalk-card accent-yellow" data-edit>
+              <div class="card-heading">核心探究問題</div>
+              是吸管本身真的變彎了，還是<span class="hl-y">「光」在水中走的路徑</span>改變了，才騙過了我們的眼睛？
+            </div>
+
+            <div class="chalk-card accent-mint" data-edit>
+              <div class="card-heading">觀察提示</div>
+              <ul class="chalk-list">
+                <li>比較<strong>正視（由上往下看）</strong>與<strong>斜視（由側面看）</strong>的差異。</li>
+                <li>比較<strong>裝水前</strong>與<strong>裝水後</strong>吸管影像的位置變化。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-visual">
+            <div class="canvas-frame">
+              <canvas id="canvas-s1"></canvas>
+              <div class="canvas-hint">循環 6 秒：實體吸管 → 光線偏折 → 反向延伸虛像</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第 2 頁：觀察 ==================== -->
+        <section class="slide" data-slide="2" aria-label="第 2 頁 觀察">
+          <div class="col-text">
+            <span class="step-badge">02 · 觀察規律</span>
+            <h1 class="slide-title" data-edit>光跨過不同介質，會發生什麼事？</h1>
+
+            <div class="chalk-card" data-edit>
+              <div class="card-heading">兩大觀察對照</div>
+              <ul class="chalk-list">
+                <li><span class="hl-m">空氣 → 水</span>（快 → 慢）：折射線<span class="hl-y">偏向法線</span>（θ₂ &lt; θ₁）</li>
+                <li><span class="hl-o">水 → 空氣</span>（慢 → 快）：折射線<span class="hl-y">偏離法線</span>（θ₂ &gt; θ₁）</li>
+              </ul>
+            </div>
+
+            <div class="chalk-card accent-mint" data-edit>
+              <div class="card-heading">關鍵名詞</div>
+              <ul class="chalk-list">
+                <li><strong>入射線 / 折射線</strong>：進入介面與穿過介面後的光線。</li>
+                <li><strong>法線</strong>：通過入射點並<span class="hl-y">垂直於介面</span>的參考虛線。</li>
+                <li><strong>入射角 θ₁ / 折射角 θ₂</strong>：光線與<span class="hl-y">「法線」</span>的夾角。</li>
+              </ul>
+            </div>
+
+            <div class="chalk-card accent-yellow" data-edit>
+              <div class="card-heading">規律整理</div>
+              1. <strong>垂直入射</strong>（θ₁ = 0°）：方向不變、速率改變。<br />
+              2. <strong>斜向入射</strong>：行進方向發生偏折，並同時伴隨部分反射。
+            </div>
+          </div>
+
+          <div class="col-visual">
+            <div class="canvas-frame">
+              <canvas id="canvas-s2"></canvas>
+              <div class="canvas-hint">循環 8 秒：0–4s 空氣→水 ／ 4–8s 水→空氣</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第 3 頁：原理 ==================== -->
+        <section class="slide" data-slide="3" aria-label="第 3 頁 原理">
+          <div class="col-text">
+            <span class="step-badge">03 · 原理解析</span>
+            <h1 class="slide-title" data-edit>為什麼光速不同，路徑就會轉彎？</h1>
+
+            <div class="chalk-card" data-edit>
+              <div class="card-heading">光速比較（由快到慢）</div>
+              真空 <span class="hl-y">c ≈ 3×10⁸ m/s</span> ＞ 空氣 ＞ 水 <span class="hl-m">≈ 2.25×10⁸ m/s</span> ＞ 玻璃 <span class="hl-o">≈ 2.0×10⁸ m/s</span>
+            </div>
+
+            <div class="chalk-card accent-yellow" data-edit>
+              <div class="card-heading">割草機／車輪類比模型</div>
+              雙輪小車從柏油路（快）斜開進草地（慢），<span class="hl-y">先進入草地的那側車輪會先減速</span>，另一側仍在快速區前進，於是整台車便會往減速側（<strong>偏向法線</strong>）轉彎！
+            </div>
+
+            <div class="chalk-card accent-mint" data-edit>
+              <div class="card-heading">司乃耳定律（補充概念）</div>
+              <strong>n₁ sinθ₁ = n₂ sinθ₂</strong><br />
+              波速越慢的介質，折射率 <strong>n</strong> 越大、與法線的夾角越小。
+            </div>
+          </div>
+
+          <div class="col-visual">
+            <div class="canvas-frame">
+              <canvas id="canvas-s3"></canvas>
+              <div class="canvas-hint">循環 7 秒：粉筆雙輪小車與光波波前偏折模型</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第 4 頁：互動實驗 ==================== -->
+        <section class="slide" data-slide="4" aria-label="第 4 頁 互動實驗">
+          <div class="col-text">
+            <span class="step-badge">04 · 互動實驗</span>
+            <h1 class="slide-title" data-edit>折射光路與全反射模擬器</h1>
+
+            <div class="chalk-card">
+              <div class="card-heading">1. 切換介質方向（n₁ → n₂）</div>
+              <div class="sim-btn-grid">
+                <button type="button" class="sim-mode-btn is-active" data-pair="air-water">空氣 → 水</button>
+                <button type="button" class="sim-mode-btn" data-pair="air-glass">空氣 → 玻璃</button>
+                <button type="button" class="sim-mode-btn" data-pair="water-air">水 → 空氣</button>
+                <button type="button" class="sim-mode-btn" data-pair="glass-air">玻璃 → 空氣</button>
+              </div>
+            </div>
+
+            <div class="chalk-card">
+              <div class="card-heading">2. 調整入射角 θ₁（或直接拖曳右側雷射筆）</div>
+              <div class="slider-row">
+                <input type="range" id="sim-angle-slider" min="0" max="89" value="45" aria-label="入射角滑桿" />
+                <span class="slider-val" id="sim-angle-val">45°</span>
+              </div>
+            </div>
+
+            <div class="chalk-card accent-mint">
+              <div class="card-heading">即時物理讀數</div>
+              <div class="readout-grid">
+                <div class="readout-item">
+                  <div class="readout-label">介質折射率</div>
+                  <div class="readout-value" id="ro-n">1.00 → 1.33</div>
+                </div>
+                <div class="readout-item">
+                  <div class="readout-label">折射角 θ₂</div>
+                  <div class="readout-value" id="ro-t2">32.1°</div>
+                </div>
+                <div class="readout-item">
+                  <div class="readout-label">偏折狀態</div>
+                  <div class="readout-value" id="ro-state">偏向法線</div>
+                </div>
+                <div class="readout-item">
+                  <div class="readout-label">臨界角 θc</div>
+                  <div class="readout-value" id="ro-crit">不會發生</div>
+                </div>
+              </div>
+              <div class="formula-box">
+                <span>sinθ₂ = (n₁ / n₂) sinθ₁</span>
+                <span id="ro-formula" class="hl-y">sinθ₂ = 0.532</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-visual">
+            <div class="canvas-frame">
+              <canvas id="canvas-s4" data-no-swipe="true"></canvas>
+              <div class="canvas-hint">可直接使用滑鼠或觸控拖曳雷射筆端點</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第 5 頁：應用 ==================== -->
+        <section class="slide" data-slide="5" aria-label="第 5 頁 應用">
+          <div class="col-text">
+            <span class="step-badge">05 · 生活應用</span>
+            <h1 class="slide-title" data-edit>生活中的折射奇觀與光學工具</h1>
+
+            <div class="app-tabs" role="tablist" aria-label="生活應用情境">
+              <button type="button" class="app-tab-btn is-active" data-app="fish" role="tab" aria-selected="true">
+                <div class="app-tab-title">1. 岸上看魚（視深變淺）</div>
+                <div class="app-tab-desc" data-edit>魚的光線從水到空氣偏離法線，人眼逆向延伸會看到比實際更淺的虛像，因此叉魚要瞄準「更下方」。</div>
+              </button>
+
+              <button type="button" class="app-tab-btn" data-app="prism" role="tab" aria-selected="false">
+                <div class="app-tab-title">2. 三稜鏡色散（彩虹）</div>
+                <div class="app-tab-desc" data-edit>不同色光在玻璃中速度不同：紫光折射率大、偏折角度最大；紅光偏折最小，白光因而展開為七彩光譜。</div>
+              </button>
+
+              <button type="button" class="app-tab-btn" data-app="fiber" role="tab" aria-selected="false">
+                <div class="app-tab-title">3. 光纖通訊（全反射）</div>
+                <div class="app-tab-desc" data-edit>光脈衝在玻璃纖維內部不斷以大於臨界角的方式發生全反射，能沿彎曲管壁高速且低損耗地傳遞資訊。</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="col-visual">
+            <div class="canvas-frame">
+              <canvas id="canvas-s5"></canvas>
+              <div class="canvas-hint" id="s5-hint">目前情境：岸上看魚（實際魚 vs 視深虛像魚）</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 第 6 頁：複習測驗 ==================== -->
+        <section class="slide slide-quiz" data-slide="6" aria-label="第 6 頁 複習測驗">
+          <div class="quiz-shell">
+            <div class="quiz-top">
+              <div>
+                <span class="step-badge">06 · 複習測驗</span>
+                <h1 class="slide-title" style="font-size:2rem;margin-top:0.3rem;" data-edit>進階分析隨堂測驗（共 5 題）</h1>
+              </div>
+
+              <div class="quiz-stats">
+                <span class="stat-pill" id="quiz-progress">已作答 0 / 5</span>
+                <span class="stat-pill" style="color:var(--chalk-green);" id="quiz-score">得分 0 / 5</span>
+                <button type="button" class="btn btn-danger" id="btn-quiz-reset">重做測驗</button>
+              </div>
+            </div>
+
+            <div class="quiz-nav-pills" id="quiz-nav-pills" aria-label="題號切換"></div>
+
+            <div class="quiz-card" id="quiz-card">
+              <div>
+                <div class="quiz-q-tag" id="quiz-q-tag">第 1 題 / 共 5 題</div>
+                <div class="quiz-question" id="quiz-question"></div>
+                <div class="quiz-options" id="quiz-options"></div>
+                <div class="quiz-feedback hidden" id="quiz-feedback"></div>
+              </div>
+
+              <div class="quiz-bottom-nav">
+                <button type="button" class="btn" id="btn-q-prev">← 上一題</button>
+                <span style="color:var(--chalk-muted);font-size:1.05rem;">點擊選項後立即鎖定並顯示對錯與詳解</span>
+                <button type="button" class="btn btn-gold" id="btn-q-next">下一題 →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- 左下角粉筆裝飾條 -->
+      <div class="chalk-tray-deco" aria-hidden="true">
+        <div class="chalk-stick white"></div>
+        <div class="chalk-stick yellow"></div>
+        <div class="chalk-stick mint"></div>
+      </div>
+
+      <!-- 固定頁尾 -->
+      <footer class="deck-footer">
+        <div class="footer-left">
+          <span class="page-counter" id="page-counter">01 / 06</span>
+          <div class="dots" id="page-dots" aria-label="跳頁圓點"></div>
+        </div>
+
+        <div class="footer-mid">
+          <button type="button" class="btn" id="btn-anim-toggle">暫停動畫</button>
+          <button type="button" class="btn" id="btn-anim-replay">重播</button>
+          <button type="button" class="btn btn-danger hidden" id="btn-clear-ink">清除筆跡</button>
+        </div>
+
+        <div class="footer-right">
+          <button type="button" class="btn" id="btn-prev">上一頁</button>
+          <button type="button" class="btn btn-gold" id="btn-next">下一頁</button>
+        </div>
+      </footer>
+
+      <!-- 全畫面畫筆批註層 -->
+      <canvas id="ink-canvas"></canvas>
+
+      <!-- 講稿便條紙浮動視窗 -->
+      <aside class="notes-panel hidden" id="notes-panel" aria-label="教師講稿">
+        <div class="notes-header">
+          <span id="notes-title">教師講稿｜第 1 頁</span>
+          <button type="button" class="notes-close" id="notes-close" aria-label="關閉講稿">×</button>
+        </div>
+        <textarea class="notes-body" id="notes-textarea" placeholder="在此輸入本頁教學提醒與講稿..."></textarea>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast 訊息 -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 內建 6 頁教師講稿 JSON -->
+  <script type="application/json" id="deck-notes">
+{
+  "1": "【第 1 頁｜提問破冰】\n先不要急著說出「折射」兩個字！可請學生回想喝手搖飲時吸管看起來斷掉的經驗，引導他們說出「視覺位置改變」。\n搭配右側動畫提醒：人眼習慣假設光是走直線的，因此大腦把進入眼睛的折射光往後延長，才會誤判吸管位置。",
+  "2": "【第 2 頁｜觀察重點】\n★ 八年級最常考的陷阱：入射角 θ₁ 與折射角 θ₂ 都是光線跟「法線」的夾角，絕對不是跟水面的夾角！\n可強調口訣：「快到慢，偏向法線；慢到快，偏離法線」。垂直入射時方向不變，但光速仍會改變。",
+  "3": "【第 3 頁｜原理類比】\n請學生伸出雙手比擬小車左右兩個前輪：斜開進草地時，右輪先變慢、左輪仍快，車頭就會自然往慢的那側（偏向法線）轉彎。\n補充：司乃耳定律 n₁ sinθ₁ = n₂ sinθ₂ 供程度較好同學延伸連結高中物理。",
+  "4": "【第 4 頁｜互動實驗示範】\n建議操作順序：\n1. 先示範「空氣 → 水」拖曳雷射筆，觀察折射角永遠小於入射角。\n2. 切換「玻璃 → 空氣」，緩慢把入射角拖過 41.8°，讓全班觀察折射光瞬間消失、只剩橘色全反射光束的震撼畫面！",
+  "5": "【第 5 頁｜生活應用】\n可開啟畫筆 (D) 圈選「岸上看魚」中實際魚與虛像魚的位置差，強調古人說「叉魚要瞄準下方」。\n三稜鏡色散可用來伏筆第 6 頁第 4 題：紫光偏折最大代表它在玻璃裡速度最慢！",
+  "6": "【第 6 頁｜隨堂測驗參考解答與迷思】\n1.(B) 垂直入射仍會變慢，只是不轉彎。\n2.(B) 玻璃光速較慢，偏折越大、折射角越小。\n3.(A) 易錯題！潛水員從水中看岸上的人反而會覺得「變高」。\n4.(B) 偏折越小代表光速越快，紅光 > 紫光。\n5.(C) 全反射必要條件：慢→快（光密→光疏）且 θ₁ > θc。"
+}
+  </script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         1. 全域狀態與工具函式
+         ===================================================================== */
+      const TOTAL_SLIDES = 6;
+      let currentSlide = 1;
+      let isPlaying = true;
+      let isDrawing = false;
+      let isEditing = false;
+      let isNotesOpen = false;
+      let toastTimer = null;
+
+      // 動畫時間控制（秒）
+      const animElapsed = { 1: 0, 2: 0, 3: 0, 5: 0 };
+      let lastFrameTime = performance.now();
+
+      // DOM 快取
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const stageEl = document.getElementById("stage");
+      const pageCounter = document.getElementById("page-counter");
+      const dotsWrap = document.getElementById("page-dots");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnNotes = document.getElementById("btn-notes");
+      const btnDraw = document.getElementById("btn-draw");
+      const btnEdit = document.getElementById("btn-edit");
+      const btnSave = document.getElementById("btn-save");
+      const btnFull = document.getElementById("btn-full");
+      const btnAnimToggle = document.getElementById("btn-anim-toggle");
+      const btnAnimReplay = document.getElementById("btn-anim-replay");
+      const btnClearInk = document.getElementById("btn-clear-ink");
+      const drawBanner = document.getElementById("draw-banner");
+      const notesPanel = document.getElementById("notes-panel");
+      const notesTitle = document.getElementById("notes-title");
+      const notesTextarea = document.getElementById("notes-textarea");
+      const notesClose = document.getElementById("notes-close");
+      const toastEl = document.getElementById("toast");
+
+      // 載入講稿資料
+      const notesScriptEl = document.getElementById("deck-notes");
+      let deckNotes = {};
+      try {
+        deckNotes = JSON.parse(notesScriptEl.textContent || "{}");
+      } catch (e) {
+        deckNotes = {};
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2100);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      /* 建立頁尾圓點 */
+      for (let i = 1; i <= TOTAL_SLIDES; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot" + (i === 1 ? " is-active" : "");
+        dot.title = `跳至第 ${i} 頁`;
+        dot.setAttribute("aria-label", `跳至第 ${i} 頁`);
+        dot.addEventListener("click", () => goToSlide(i));
+        dotsWrap.appendChild(dot);
+      }
+
+      /* 切換頁面 */
+      function goToSlide(num, updateHash = true) {
+        const target = Math.max(1, Math.min(TOTAL_SLIDES, Number(num) || 1));
+        if (target === currentSlide && updateHash) return;
+
+        // 換頁自動清除畫筆筆跡
+        clearInkCanvas();
+
+        currentSlide = target;
+        slides.forEach((s) => {
+          s.classList.toggle("is-active", Number(s.dataset.slide) === currentSlide);
+        });
+
+        pageCounter.textContent = `${pad2(currentSlide)} / ${pad2(TOTAL_SLIDES)}`;
+        Array.from(dotsWrap.children).forEach((d, idx) => {
+          d.classList.toggle("is-active", idx + 1 === currentSlide);
+        });
+
+        btnPrev.disabled = currentSlide === 1;
+        btnNext.disabled = currentSlide === TOTAL_SLIDES;
+
+        // 同步講稿
+        syncNotesUI();
+
+        // 更新網址 Hash
+        if (updateHash) {
+          history.replaceState(null, "", `#${currentSlide}`);
+        }
+
+        // 重新計算並繪製該頁 Canvas
+        requestAnimationFrame(() => {
+          resizeAllCanvases();
+          renderCurrentSlideCanvas();
+        });
+      }
+
+      /* =====================================================================
+         2. 講稿、畫筆、編輯另存、全螢幕
+         ===================================================================== */
+      function syncNotesUI() {
+        notesTitle.textContent = `教師講稿｜第 ${currentSlide} 頁`;
+        notesTextarea.value = deckNotes[String(currentSlide)] || "";
+      }
+
+      function toggleNotes(force) {
+        isNotesOpen = typeof force === "boolean" ? force : !isNotesOpen;
+        notesPanel.classList.toggle("hidden", !isNotesOpen);
+        btnNotes.classList.toggle("is-active", isNotesOpen);
+        if (isNotesOpen) syncNotesUI();
+      }
+
+      notesTextarea.addEventListener("input", () => {
+        deckNotes[String(currentSlide)] = notesTextarea.value;
+      });
+      btnNotes.addEventListener("click", () => toggleNotes());
+      notesClose.addEventListener("click", () => toggleNotes(false));
+
+      /* 畫筆批註層 */
+      const inkCanvas = document.getElementById("ink-canvas");
+      const inkCtx = inkCanvas.getContext("2d");
+      let inkDrawing = false;
+      let inkLast = null;
+
+      function resizeInkCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (inkCanvas.width !== w || inkCanvas.height !== h) {
+          inkCanvas.width = w;
+          inkCanvas.height = h;
+          inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function clearInkCanvas() {
+        inkCtx.save();
+        inkCtx.setTransform(1, 0, 0, 1, 0, 0);
+        inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+        inkCtx.restore();
+      }
+
+      function getInkPos(e) {
+        const rect = inkCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      inkCanvas.addEventListener("pointerdown", (e) => {
+        if (!isDrawing) return;
+        inkDrawing = true;
+        inkLast = getInkPos(e);
+        inkCanvas.setPointerCapture(e.pointerId);
+      });
+      inkCanvas.addEventListener("pointermove", (e) => {
+        if (!isDrawing || !inkDrawing) return;
+        const pos = getInkPos(e);
+        inkCtx.strokeStyle = "#ef6846";
+        inkCtx.lineWidth = 4;
+        inkCtx.lineCap = "round";
+        inkCtx.lineJoin = "round";
+        inkCtx.beginPath();
+        inkCtx.moveTo(inkLast.x, inkLast.y);
+        inkCtx.lineTo(pos.x, pos.y);
+        inkCtx.stroke();
+        inkLast = pos;
+      });
+      const endInk = () => { inkDrawing = false; inkLast = null; };
+      inkCanvas.addEventListener("pointerup", endInk);
+      inkCanvas.addEventListener("pointercancel", endInk);
+
+      function toggleDraw(force) {
+        isDrawing = typeof force === "boolean" ? force : !isDrawing;
+        document.body.classList.toggle("is-drawing", isDrawing);
+        btnDraw.classList.toggle("is-active", isDrawing);
+        drawBanner.classList.toggle("hidden", !isDrawing);
+        btnClearInk.classList.toggle("hidden", !isDrawing);
+        if (isDrawing) resizeInkCanvas();
+      }
+      btnDraw.addEventListener("click", () => toggleDraw());
+      btnClearInk.addEventListener("click", () => {
+        clearInkCanvas();
+        showToast("已清除所有筆跡");
+      });
+
+      /* 編輯模式與另存新檔 */
+      function toggleEdit(force) {
+        isEditing = typeof force === "boolean" ? force : !isEditing;
+        document.body.classList.toggle("is-editing", isEditing);
+        btnEdit.classList.toggle("is-active", isEditing);
+        btnSave.classList.toggle("hidden", !isEditing);
+
+        document.querySelectorAll("[data-edit]").forEach((el) => {
+          if (isEditing) {
+            el.setAttribute("contenteditable", "plaintext-only");
+          } else {
+            el.removeAttribute("contenteditable");
+          }
+        });
+        showToast(isEditing ? "已進入編輯模式：可直接修改文字" : "已離開編輯模式");
+      }
+
+      function saveEditedHTML() {
+        // 將講稿寫回 script#deck-notes
+        deckNotes[String(currentSlide)] = notesTextarea.value;
+        notesScriptEl.textContent = "\n" + JSON.stringify(deckNotes, null, 2) + "\n  ";
+
+        // 複製一份乾淨的 DOM 輸出
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
+        clone.body.classList.remove("is-editing", "is-drawing");
+
+        const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "光的折射-國中八年級自然科-編輯版.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("已下載：光的折射-國中八年級自然科-編輯版.html");
+      }
+
+      btnEdit.addEventListener("click", () => toggleEdit());
+      btnSave.addEventListener("click", () => saveEditedHTML());
+
+      /* 全螢幕 */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+      btnFull.addEventListener("click", toggleFullscreen);
+
+      /* 動畫控制 */
+      btnAnimToggle.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        btnAnimToggle.textContent = isPlaying ? "暫停動畫" : "繼續播放";
+        showToast(isPlaying ? "動畫已繼續播放" : "動畫已暫停");
+      });
+      btnAnimReplay.addEventListener("click", () => {
+        if (animElapsed.hasOwnProperty(currentSlide)) {
+          animElapsed[currentSlide] = 0;
+        }
+        renderCurrentSlideCanvas();
+        showToast("已重播本頁動畫");
+      });
+
+      /* 導覽按鈕 */
+      btnPrev.addEventListener("click", () => goToSlide(currentSlide - 1));
+      btnNext.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+      /* 鍵盤快捷鍵 */
+      window.addEventListener("keydown", (e) => {
+        const activeTag = document.activeElement?.tagName;
+        const typing = activeTag === "INPUT" || activeTag === "TEXTAREA" || document.activeElement?.isContentEditable;
+
+        // Ctrl/Cmd + S 另存新檔
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          saveEditedHTML();
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (isDrawing) toggleDraw(false);
+          else if (isNotesOpen) toggleNotes(false);
+          else if (isEditing) toggleEdit(false);
+          return;
+        }
+
+        if (typing) return;
+
+        switch (e.key) {
+          case "ArrowRight":
+          case "PageDown":
+            e.preventDefault();
+            goToSlide(currentSlide + 1);
+            break;
+          case " ":
+            e.preventDefault();
+            goToSlide(currentSlide + 1);
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+            e.preventDefault();
+            goToSlide(currentSlide - 1);
+            break;
+          case "Home":
+            e.preventDefault();
+            goToSlide(1);
+            break;
+          case "End":
+            e.preventDefault();
+            goToSlide(TOTAL_SLIDES);
+            break;
+          case "s":
+          case "S":
+            toggleNotes();
+            break;
+          case "d":
+          case "D":
+            toggleDraw();
+            break;
+          case "e":
+          case "E":
+            toggleEdit();
+            break;
+          case "f":
+          case "F":
+            toggleFullscreen();
+            break;
+          case "c":
+          case "C":
+            clearInkCanvas();
+            showToast("已清除筆跡");
+            break;
+          case "r":
+          case "R":
+            if (animElapsed.hasOwnProperty(currentSlide)) animElapsed[currentSlide] = 0;
+            renderCurrentSlideCanvas();
+            break;
+        }
+      });
+
+      /* 觸控左右滑動換頁（排除按鈕、滑桿與可拖曳畫布） */
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeActive = false;
+      stageEl.addEventListener("touchstart", (e) => {
+        if (isDrawing || isEditing || e.touches.length !== 1) return;
+        const target = e.target;
+        if (target.closest("button, input, textarea, [data-no-swipe='true'], .notes-panel")) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeActive = true;
+      }, { passive: true });
+      stageEl.addEventListener("touchend", (e) => {
+        if (!swipeActive) return;
+        swipeActive = false;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(currentSlide + 1);
+          else goToSlide(currentSlide - 1);
+        }
+      }, { passive: true });
+
+      /* =====================================================================
+         3. Canvas 輔助與自適應縮放
+         ===================================================================== */
+      const c1 = document.getElementById("canvas-s1");
+      const c2 = document.getElementById("canvas-s2");
+      const c3 = document.getElementById("canvas-s3");
+      const c4 = document.getElementById("canvas-s4");
+      const c5 = document.getElementById("canvas-s5");
+
+      function fitCanvas(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: rect.width, h: rect.height };
+      }
+
+      function resizeAllCanvases() {
+        resizeInkCanvas();
+        [c1, c2, c3, c4, c5].forEach(fitCanvas);
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, width = 3, head = 10) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+        ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+      /* =====================================================================
+         4. 第 1 頁 Canvas：水杯吸管折射（循環 6 秒）
+         ===================================================================== */
+      function drawSlide1(tSec) {
+        const info = fitCanvas(c1);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        const t = tSec % 6.0;
+        const fade = t > 5.5 ? 1 - (t - 5.5) / 0.5 : 1;
+        ctx.save();
+        ctx.globalAlpha = clamp01(fade);
+
+        const cupW = Math.min(w * 0.36, 190);
+        const cupH = Math.min(h * 0.56, 250);
+        const cupX = w * 0.24;
+        const cupY = h * 0.29;
+        const waterY = cupY + cupH * 0.36;
+
+        // 0–1.5s：繪製玻璃杯、水面與實體吸管
+        const p1 = clamp01(t / 1.1);
+
+        // 水體
+        ctx.fillStyle = "rgba(105, 196, 214, 0.22)";
+        ctx.fillRect(cupX + 3, waterY, cupW - 6, cupY + cupH - waterY - 3);
+
+        // 實體吸管（杯外段）
+        const sxTop = cupX + cupW * 0.72;
+        const syTop = cupY - cupH * 0.22;
+        const sxWater = cupX + cupW * 0.50;
+        const sxBot = cupX + cupW * 0.24;
+        const syBot = cupY + cupH - 14;
+
+        ctx.save();
+        ctx.strokeStyle = "#ffab8b";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.globalAlpha *= p1;
+        ctx.beginPath();
+        ctx.moveTo(sxTop, syTop);
+        ctx.lineTo(sxWater, waterY);
+        ctx.stroke();
+
+        // 實體吸管（水下真實位置）
+        ctx.strokeStyle = "rgba(255, 171, 139, 0.85)";
+        ctx.beginPath();
+        ctx.moveTo(sxWater, waterY);
+        ctx.lineTo(sxBot, syBot);
+        ctx.stroke();
+        ctx.restore();
+
+        // 水面波紋
+        ctx.strokeStyle = "#95ead3";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let x = 0; x <= cupW; x += 6) {
+          const wy = waterY + Math.sin(x * 0.09 + tSec * 3.2) * 2.5;
+          if (x === 0) ctx.moveTo(cupX + x, wy);
+          else ctx.lineTo(cupX + x, wy);
+        }
+        ctx.stroke();
+
+        // 玻璃杯外框
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cupX, cupY);
+        ctx.lineTo(cupX, cupY + cupH);
+        ctx.lineTo(cupX + cupW, cupY + cupH);
+        ctx.lineTo(cupX + cupW, cupY);
+        ctx.stroke();
+
+        // 標籤：人眼位置
+        const eyeX = w * 0.82;
+        const eyeY = h * 0.30;
+        ctx.save();
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(eyeX - 20, eyeY);
+        ctx.quadraticCurveTo(eyeX, eyeY - 14, eyeX + 20, eyeY);
+        ctx.quadraticCurveTo(eyeX, eyeY + 14, eyeX - 20, eyeY);
+        ctx.stroke();
+        ctx.fillStyle = "#ffdc6d";
+        ctx.beginPath();
+        ctx.arc(eyeX - 3, eyeY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillStyle = "#fff9df";
+        ctx.fillText("人眼", eyeX - 15, eyeY + 30);
+        ctx.restore();
+
+        // 1.5–3.5s：光線自水下吸管底部射向水面再偏折進入人眼
+        if (t >= 1.5) {
+          const pRay = clamp01((t - 1.5) / 1.4);
+          const hitX = cupX + cupW * 0.66;
+          const hitY = waterY;
+
+          // 水下入射光
+          const pSub = clamp01(pRay * 1.8);
+          const ix = sxBot + (hitX - sxBot) * pSub;
+          const iy = syBot + (hitY - syBot) * pSub;
+          drawArrow(ctx, sxBot, syBot, ix, iy, "#ffdc6d", 3, 9);
+
+          // 空氣折射光進入人眼
+          if (pRay > 0.5) {
+            const pAir = clamp01((pRay - 0.5) * 2);
+            const ax = hitX + (eyeX - 20 - hitX) * pAir;
+            const ay = hitY + (eyeY - hitY) * pAir;
+            drawArrow(ctx, hitX, hitY, ax, ay, "#ffdc6d", 3, 9);
+          }
+
+          // 法線
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = "rgba(255,249,223,0.45)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(hitX, hitY - 48);
+          ctx.lineTo(hitX, hitY + 48);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3.5–5.5s：反向延長虛線浮現虛像吸管與標註
+        if (t >= 3.5) {
+          const pVirt = clamp01((t - 3.5) / 1.0);
+          const hitX = cupX + cupW * 0.66;
+          const hitY = waterY;
+          const dirX = eyeX - 20 - hitX;
+          const dirY = eyeY - hitY;
+          const vx = hitX - dirX * 0.45;
+          const vy = hitY - dirY * 0.45;
+
+          ctx.save();
+          ctx.globalAlpha *= pVirt;
+          ctx.setLineDash([7, 6]);
+          ctx.strokeStyle = "#95ead3";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(hitX, hitY);
+          ctx.lineTo(vx, vy);
+          ctx.stroke();
+
+          // 虛像吸管
+          ctx.strokeStyle = "rgba(149, 234, 211, 0.78)";
+          ctx.lineWidth = 9;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(sxWater, waterY);
+          ctx.lineTo(vx, vy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 標註點
+          ctx.fillStyle = "#ffab8b";
+          ctx.beginPath();
+          ctx.arc(sxBot, syBot, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 14px sans-serif";
+          ctx.fillText("實際位置", sxBot - 68, syBot + 5);
+
+          ctx.fillStyle = "#95ead3";
+          ctx.beginPath();
+          ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillText("視深錯位處（虛像）", vx - 58, vy - 14);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         5. 第 2 頁 Canvas：空氣→水 與 水→空氣 對照（循環 8 秒）
+         ===================================================================== */
+      function drawSlide2(tSec) {
+        const info = fitCanvas(c2);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        const t = tSec % 8.0;
+        const isAirToWater = t < 4.0;
+        const localT = isAirToWater ? t : t - 4.0;
+        const p = clamp01(localT / 1.6);
+
+        const midY = h * 0.5;
+        const cx = w * 0.5;
+
+        // 上下介質背景
+        if (isAirToWater) {
+          ctx.fillStyle = "rgba(105, 196, 214, 0.19)";
+          ctx.fillRect(0, midY, w, h - midY);
+        } else {
+          ctx.fillStyle = "rgba(105, 196, 214, 0.19)";
+          ctx.fillRect(0, 0, w, midY);
+        }
+
+        // 介質文字
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillStyle = "#fff9df";
+        ctx.fillText(isAirToWater ? "空氣（快）" : "水（慢）", 22, 34);
+        ctx.fillStyle = "#95ead3";
+        ctx.fillText(isAirToWater ? "水（慢）" : "空氣（快）", 22, midY + 34);
+
+        // 交界線與法線
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(w, midY);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.strokeStyle = "rgba(255, 249, 223, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, 26);
+        ctx.lineTo(cx, h - 26);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillStyle = "#d8e5df";
+        ctx.fillText("法線", cx + 10, 42);
+
+        const len = Math.min(w, h) * 0.42;
+        const th1 = (isAirToWater ? 48 : 30) * Math.PI / 180;
+        const th2 = (isAirToWater ? 32 : 48) * Math.PI / 180;
+
+        // 入射光起點（左上）
+        const xStart = cx - len * Math.sin(th1);
+        const yStart = midY - len * Math.cos(th1);
+        const xRef = cx + len * Math.sin(th2);
+        const yRef = midY + len * Math.cos(th2);
+        const xRel = cx + len * Math.sin(th1);
+        const yRel = midY - len * Math.cos(th1);
+
+        // 繪製入射光
+        const pIn = clamp01(p * 1.9);
+        drawArrow(ctx, xStart, yStart, xStart + (cx - xStart) * pIn, yStart + (midY - yStart) * pIn, "#ffdc6d", 3.5, 11);
+
+        if (p > 0.48) {
+          const pOut = clamp01((p - 0.48) * 2);
+          // 折射光
+          drawArrow(ctx, cx, midY, cx + (xRef - cx) * pOut, midY + (yRef - midY) * pOut, "#95ead3", 3.5, 11);
+          // 微弱反射光
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          drawArrow(ctx, cx, midY, cx + (xRel - cx) * pOut, midY + (yRel - midY) * pOut, "#ffab8b", 2, 8);
+          ctx.restore();
+
+          // 角度弧 θ₁, θ₂
+          ctx.strokeStyle = "#ffdc6d";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, midY, 44, -Math.PI / 2 - th1, -Math.PI / 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#95ead3";
+          ctx.beginPath();
+          ctx.arc(cx, midY, 52, Math.PI / 2 - th2, Math.PI / 2);
+          ctx.stroke();
+
+          ctx.font = "bold 16px sans-serif";
+          ctx.fillStyle = "#ffdc6d";
+          ctx.fillText("θ₁", cx - 34, midY - 48);
+          ctx.fillStyle = "#95ead3";
+          ctx.fillText("θ₂", cx + 16, midY + 66);
+        }
+
+        // 右上角重點提示
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillStyle = isAirToWater ? "#ffdc6d" : "#ffab8b";
+        const msg = isAirToWater ? "偏向法線（θ₂ < θ₁）" : "偏離法線（θ₂ > θ₁）";
+        ctx.fillText(msg, w - 210, 38);
+      }
+
+      /* =====================================================================
+         6. 第 3 頁 Canvas：雙輪小車／波前類比模型（循環 7 秒）
+         ===================================================================== */
+      function drawSlide3(tSec) {
+        const info = fitCanvas(c3);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        const midY = h * 0.5;
+        // 上半部：柏油路（空氣・快）
+        ctx.fillStyle = "rgba(216, 229, 223, 0.12)";
+        ctx.fillRect(0, 0, w, midY);
+
+        // 下半部：草地（水/玻璃・慢，斜線紋理）
+        ctx.fillStyle = "rgba(57, 134, 97, 0.28)";
+        ctx.fillRect(0, midY, w, h - midY);
+        ctx.save();
+        ctx.strokeStyle = "rgba(149, 234, 211, 0.14)";
+        ctx.lineWidth = 2;
+        for (let x = -h; x < w + h; x += 24) {
+          ctx.beginPath();
+          ctx.moveTo(x, midY);
+          ctx.lineTo(x + 60, h);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 交界線
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(w, midY);
+        ctx.stroke();
+
+        // 標籤
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillStyle = "#fff9df";
+        ctx.fillText("柏油路（空氣・光速快）", 18, 30);
+        ctx.fillStyle = "#95ead3";
+        ctx.fillText("草地（水／玻璃・光速慢）", 18, midY + 30);
+
+        // 法線參考
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(255,249,223,0.45)";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.52, 20);
+        ctx.lineTo(w * 0.52, h - 20);
+        ctx.stroke();
+        ctx.restore();
+
+        // 7 秒循環軌跡
+        const p = (tSec % 7.0) / 7.0;
+        const a1 = 44 * Math.PI / 180;
+        const a2 = 24 * Math.PI / 180;
+        const hitX = w * 0.52;
+
+        let carX, carY, heading;
+        if (p < 0.45) {
+          const u = p / 0.45;
+          carX = hitX - (1 - u) * h * 0.42 * Math.sin(a1);
+          carY = midY - (1 - u) * h * 0.42 * Math.cos(a1);
+          heading = a1;
+        } else if (p < 0.58) {
+          // 過渡區平滑轉向偏向法線
+          const u = (p - 0.45) / 0.13;
+          heading = a1 + (a2 - a1) * u;
+          carX = hitX + u * 22 * Math.sin(heading);
+          carY = midY + u * 22 * Math.cos(heading);
+        } else {
+          const u = (p - 0.58) / 0.42;
+          heading = a2;
+          carX = hitX + (22 + u * h * 0.38) * Math.sin(a2);
+          carY = midY + (22 + u * h * 0.38) * Math.cos(a2);
+        }
+
+        // 歷史中心軌跡虛線
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#ffdc6d";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hitX - h * 0.42 * Math.sin(a1), midY - h * 0.42 * Math.cos(a1));
+        ctx.lineTo(hitX, midY);
+        ctx.lineTo(hitX + h * 0.44 * Math.sin(a2), midY + h * 0.44 * Math.cos(a2));
+        ctx.stroke();
+        ctx.restore();
+
+        // 繪製雙輪粉筆小車＋波前線段
+        ctx.save();
+        ctx.translate(carX, carY);
+        ctx.rotate(-heading);
+
+        // 波前輔助線
+        ctx.strokeStyle = "rgba(255, 220, 109, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-48, 0);
+        ctx.lineTo(48, 0);
+        ctx.stroke();
+
+        // 車身
+        ctx.fillStyle = "rgba(255, 249, 223, 0.2)";
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-24, -22, 48, 44, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // 左右輪軸
+        ctx.fillStyle = "#ffab8b";
+        ctx.fillRect(-31, -14, 9, 28);
+        ctx.fillStyle = "#95ead3";
+        ctx.fillRect(22, -14, 9, 28);
+
+        // 前進方向小箭頭
+        drawArrow(ctx, 0, -10, 0, 16, "#ffdc6d", 3, 7);
+        ctx.restore();
+
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillStyle = "#ffdc6d";
+        ctx.fillText("右前輪先減速 → 偏向法線轉彎", w - 235, h - 22);
+      }
+
+      /* =====================================================================
+         7. 第 4 頁 Canvas：可拖曳折射與全反射互動模擬器
+         ===================================================================== */
+      const PAIRS = {
+        "air-water": { name1: "空氣", name2: "水", n1: 1.00, n2: 1.33, fillBottom: "rgba(105,196,214,0.22)", fillTop: "rgba(255,255,255,0.03)" },
+        "air-glass": { name1: "空氣", name2: "玻璃", n1: 1.00, n2: 1.50, fillBottom: "rgba(149,234,211,0.24)", fillTop: "rgba(255,255,255,0.03)" },
+        "water-air": { name1: "水", name2: "空氣", n1: 1.33, n2: 1.00, fillTop: "rgba(105,196,214,0.22)", fillBottom: "rgba(255,255,255,0.03)" },
+        "glass-air": { name1: "玻璃", name2: "空氣", n1: 1.50, n2: 1.00, fillTop: "rgba(149,234,211,0.24)", fillBottom: "rgba(255,255,255,0.03)" }
+      };
+
+      let simPairKey = "air-water";
+      let simAngleDeg = 45;
+      let simDragging = false;
+
+      const simSlider = document.getElementById("sim-angle-slider");
+      const simVal = document.getElementById("sim-angle-val");
+      const roN = document.getElementById("ro-n");
+      const roT2 = document.getElementById("ro-t2");
+      const roState = document.getElementById("ro-state");
+      const roCrit = document.getElementById("ro-crit");
+      const roFormula = document.getElementById("ro-formula");
+
+      document.querySelectorAll(".sim-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sim-mode-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          simPairKey = btn.dataset.pair;
+          drawSlide4();
+        });
+      });
+
+      simSlider.addEventListener("input", () => {
+        simAngleDeg = Number(simSlider.value);
+        simVal.textContent = `${simAngleDeg}°`;
+        drawSlide4();
+      });
+
+      function updateSimAngleFromPointer(e) {
+        const rect = c4.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.5;
+        const dx = cx - x;
+        const dy = Math.max(8, cy - y);
+        let deg = Math.round(Math.atan2(dx, dy) * 180 / Math.PI);
+        deg = Math.max(0, Math.min(89, deg));
+        simAngleDeg = deg;
+        simSlider.value = String(deg);
+        simVal.textContent = `${deg}°`;
+        drawSlide4();
+      }
+
+      c4.addEventListener("pointerdown", (e) => {
+        simDragging = true;
+        c4.setPointerCapture(e.pointerId);
+        updateSimAngleFromPointer(e);
+      });
+      c4.addEventListener("pointermove", (e) => {
+        if (!simDragging) return;
+        updateSimAngleFromPointer(e);
+      });
+      const stopSimDrag = () => { simDragging = false; };
+      c4.addEventListener("pointerup", stopSimDrag);
+      c4.addEventListener("pointercancel", stopSimDrag);
+
+      function drawSlide4() {
+        const info = fitCanvas(c4);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        const pair = PAIRS[simPairKey];
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const rayLen = Math.min(w, h) * 0.42;
+
+        // 介質背景
+        ctx.fillStyle = pair.fillTop;
+        ctx.fillRect(0, 0, w, cy);
+        ctx.fillStyle = pair.fillBottom;
+        ctx.fillRect(0, cy, w, h - cy);
+
+        // 交界線與法線
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(255,249,223,0.58)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, 20);
+        ctx.lineTo(cx, h - 20);
+        ctx.stroke();
+        ctx.restore();
+
+        // 介質標籤
+        ctx.font = "bold 17px sans-serif";
+        ctx.fillStyle = "#fff9df";
+        ctx.fillText(`介質 1：${pair.name1} (n₁ = ${pair.n1.toFixed(2)})`, 18, 30);
+        ctx.fillStyle = "#95ead3";
+        ctx.fillText(`介質 2：${pair.name2} (n₂ = ${pair.n2.toFixed(2)})`, 18, cy + 30);
+
+        // 物理計算
+        const t1 = simAngleDeg * Math.PI / 180;
+        const sinT2 = (pair.n1 / pair.n2) * Math.sin(t1);
+        const isTIR = sinT2 > 1;
+        const critDeg = pair.n1 > pair.n2 ? (Math.asin(pair.n2 / pair.n1) * 180 / Math.PI) : null;
+
+        // 更新讀數卡
+        roN.textContent = `${pair.n1.toFixed(2)} → ${pair.n2.toFixed(2)}`;
+        roCrit.textContent = critDeg !== null ? `${critDeg.toFixed(1)}°` : "不會發生";
+        roFormula.textContent = `sinθ₂ = ${Math.min(sinT2, 9.99).toFixed(3)}`;
+
+        if (isTIR) {
+          roT2.textContent = "全反射！";
+          roT2.classList.add("is-tir");
+          roState.textContent = `θ₁ > θc (${critDeg.toFixed(1)}°)`;
+          roState.classList.add("is-tir");
+        } else {
+          const t2Deg = Math.asin(sinT2) * 180 / Math.PI;
+          roT2.textContent = `${t2Deg.toFixed(1)}°`;
+          roT2.classList.remove("is-tir");
+          if (simAngleDeg === 0) roState.textContent = "垂直不偏折";
+          else if (pair.n2 > pair.n1) roState.textContent = "偏向法線";
+          else roState.textContent = "偏離法線";
+          roState.classList.remove("is-tir");
+        }
+
+        // 入射光起點（可拖曳的雷射筆端點）
+        const lx = cx - rayLen * Math.sin(t1);
+        const ly = cy - rayLen * Math.cos(t1);
+
+        // 入射光
+        drawArrow(ctx, lx, ly, cx, cy, "#ffdc6d", 3.6, 11);
+
+        // 反射光 / 全反射光
+        const rx = cx + rayLen * Math.sin(t1);
+        const ry = cy - rayLen * Math.cos(t1);
+        if (isTIR) {
+          drawArrow(ctx, cx, cy, rx, ry, "#ff7c3a", 4.5, 13);
+          ctx.font = "bold 18px sans-serif";
+          ctx.fillStyle = "#ffab8b";
+          ctx.fillText("★ 全反射！", cx + 24, 34);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = 0.35;
+          drawArrow(ctx, cx, cy, rx, ry, "#ffab8b", 2, 8);
+          ctx.restore();
+
+          // 折射光
+          const t2 = Math.asin(sinT2);
+          const bx = cx + rayLen * Math.sin(t2);
+          const by = cy + rayLen * Math.cos(t2);
+          drawArrow(ctx, cx, cy, bx, by, "#95ead3", 3.6, 11);
+
+          // 折射角弧
+          if (simAngleDeg > 0) {
+            ctx.strokeStyle = "#95ead3";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 48, Math.PI / 2 - t2, Math.PI / 2);
+            ctx.stroke();
+          }
+        }
+
+        // 入射角弧
+        if (simAngleDeg > 0) {
+          ctx.strokeStyle = "#ffdc6d";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 42, -Math.PI / 2 - t1, -Math.PI / 2);
+          ctx.stroke();
+        }
+
+        // 雷射筆端點把手
+        ctx.fillStyle = "#ffdc6d";
+        ctx.strokeStyle = "#fff9df";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      /* =====================================================================
+         8. 第 5 頁 Canvas：生活應用三大情境
+         ===================================================================== */
+      let activeApp = "fish";
+      const s5Hint = document.getElementById("s5-hint");
+      const appHints = {
+        fish: "目前情境：岸上看魚（實際魚 vs 視深虛像魚）",
+        prism: "目前情境：三稜鏡色散（紫光偏折最大、紅光最小）",
+        fiber: "目前情境：光纖通訊（光脈衝連續全反射前進）"
+      };
+
+      document.querySelectorAll(".app-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".app-tab-btn").forEach((b) => {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-selected", "true");
+          activeApp = btn.dataset.app;
+          s5Hint.textContent = appHints[activeApp];
+          drawSlide5(animElapsed[5]);
+        });
+      });
+
+      function drawSlide5(tSec) {
+        const info = fitCanvas(c5);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        ctx.clearRect(0, 0, w, h);
+
+        if (activeApp === "fish") {
+          const waterY = h * 0.42;
+          ctx.fillStyle = "rgba(105,196,214,0.22)";
+          ctx.fillRect(0, waterY, w, h - waterY);
+
+          ctx.strokeStyle = "#95ead3";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 8) {
+            const wy = waterY + Math.sin(x * 0.05 + tSec * 2.5) * 3;
+            if (x === 0) ctx.moveTo(x, wy);
+            else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+
+          const realX = w * 0.30, realY = h * 0.78;
+          const hitX = w * 0.56, hitY = waterY;
+          const eyeX = w * 0.80, eyeY = h * 0.22;
+
+          // 光路
+          drawArrow(ctx, realX + 18, realY - 8, hitX, hitY, "#ffdc6d", 3, 9);
+          drawArrow(ctx, hitX, hitY, eyeX - 18, eyeY + 6, "#ffdc6d", 3, 9);
+
+          // 虛像延伸線與虛像魚
+          const vx = hitX - (eyeX - 18 - hitX) * 0.72;
+          const vy = hitY - (eyeY + 6 - hitY) * 0.72;
+          ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = "#95ead3";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(hitX, hitY);
+          ctx.lineTo(vx, vy);
+          ctx.stroke();
+          ctx.restore();
+
+          // 繪製實際魚
+          ctx.fillStyle = "#ffab8b";
+          ctx.beginPath();
+          ctx.ellipse(realX, realY, 24, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(realX - 22, realY);
+          ctx.lineTo(realX - 38, realY - 11);
+          ctx.lineTo(realX - 38, realY + 11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.font = "bold 15px sans-serif";
+          ctx.fillText("實際的魚（要瞄準這！）", realX - 58, realY + 32);
+
+          // 繪製虛像魚
+          ctx.save();
+          ctx.globalAlpha = 0.65;
+          ctx.strokeStyle = "#95ead3";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(vx, vy, 22, 11, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#95ead3";
+          ctx.fillText("虛像魚（看起來較淺）", vx - 62, vy - 18);
+          ctx.restore();
+
+          // 人眼
+          ctx.strokeStyle = "#fff9df";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(eyeX, eyeY, 10, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#ffdc6d";
+          ctx.beginPath();
+          ctx.arc(eyeX - 3, eyeY, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (activeApp === "prism") {
+          const px = w * 0.46, py = h * 0.54;
+          const sz = Math.min(w, h) * 0.36;
+
+          // 白光射入
+          drawArrow(ctx, w * 0.08, h * 0.62, px - sz * 0.45, py - sz * 0.05, "#fff9df", 4, 10);
+          ctx.font = "bold 15px sans-serif";
+          ctx.fillStyle = "#fff9df";
+          ctx.fillText("白光", w * 0.08, h * 0.58);
+
+          // 三稜鏡
+          ctx.fillStyle = "rgba(149,234,211,0.18)";
+          ctx.strokeStyle = "#95ead3";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px, py - sz);
+          ctx.lineTo(px + sz * 0.95, py + sz * 0.65);
+          ctx.lineTo(px - sz * 0.95, py + sz * 0.65);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 七彩光譜展開
+          const colors = ["#ff5e5e", "#ff9e4a", "#ffdc6d", "#57d699", "#5ec8ff", "#6e8cff", "#c27dff"];
+          const inX = px - sz * 0.45, inY = py - sz * 0.05;
+          colors.forEach((col, i) => {
+            const outX = px + sz * 0.48 + i * 2;
+            const outY = py - sz * 0.14 + i * 9;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(inX, inY);
+            ctx.lineTo(outX, outY);
+            ctx.lineTo(w * 0.92, outY + 12 + i * 16);
+            ctx.stroke();
+          });
+
+          ctx.fillStyle = "#ff7d7d";
+          ctx.fillText("紅光（偏折較小）", w * 0.68, py - 10);
+          ctx.fillStyle = "#c27dff";
+          ctx.fillText("紫光（偏折最大）", w * 0.68, py + 110);
+
+        } else {
+          // 光纖通訊
+          const cy = h * 0.5;
+          const tubeH = Math.min(h * 0.24, 96);
+          ctx.fillStyle = "rgba(149,234,211,0.15)";
+          ctx.fillRect(w * 0.06, cy - tubeH / 2, w * 0.88, tubeH);
+          ctx.strokeStyle = "#95ead3";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(w * 0.06, cy - tubeH / 2, w * 0.88, tubeH);
+
+          // 連續全反射折線
+          const pts = [];
+          const segs = 6;
+          const startX = w * 0.08;
+          const stepX = (w * 0.84) / segs;
+          for (let i = 0; i <= segs; i++) {
+            pts.push({
+              x: startX + i * stepX,
+              y: i % 2 === 0 ? cy - tubeH * 0.42 : cy + tubeH * 0.42
+            });
+          }
+
+          ctx.strokeStyle = "rgba(255, 220, 109, 0.55)";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+
+          // 動態光脈衝
+          const u = ((tSec * 0.45) % 1) * segs;
+          const segIdx = Math.min(segs - 1, Math.floor(u));
+          const frac = u - segIdx;
+          const px = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * frac;
+          const py = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * frac;
+
+          ctx.fillStyle = "#ffab8b";
+          ctx.shadowColor = "#ffab8b";
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.font = "bold 16px sans-serif";
+          ctx.fillStyle = "#fff9df";
+          ctx.fillText("每次撞擊管壁皆滿足 θ₁ > θc → 連續全反射", w * 0.2, cy + tubeH * 0.85);
+        }
+      }
+
+      /* =====================================================================
+         9. 第 6 頁：5 題進階分析隨堂測驗
+         ===================================================================== */
+      const QUIZ = [
+        {
+          q: "光線以 0°（垂直介面）從空氣射入厚玻璃磚時，下列敘述何者正確？",
+          opts: ["光速不變、方向不變", "光速變慢、方向不變", "光速變快、偏向法線", "不會發生折射也不會改變波長"],
+          ans: 1,
+          exp: "光進入折射率較大的玻璃磚時波速必定變慢，但因入射角為 0°，兩側波前同時進入介質，行進方向不偏折（波長隨波速縮短，頻率不變）。"
+        },
+        {
+          q: "已知光速大小為「空氣 > 水 > 玻璃」。同一束單色光分別以 40° 入射角從空氣斜射入水中與玻璃中，哪一個介質內的折射角較小？",
+          opts: ["水，密度較小", "玻璃，光速較慢、偏折程度較大", "兩者相同", "無法判斷"],
+          ans: 1,
+          exp: "從快進入慢的介質時光線偏向法線，速度降得越慢，偏向法線幅度越大、折射角越小，故玻璃折射角小於水。"
+        },
+        {
+          q: "小明站在泳池邊覺得水底硬幣比實際淺；若潛水員在水中往上看岸邊的小明，覺得小明的位置如何？",
+          opts: ["比實際位置高", "比實際位置低", "與實際位置相同", "看不見小明"],
+          ans: 0,
+          exp: "光線從空氣斜射入水中進入潛水員眼中時偏向法線，大腦反向直線延伸會覺得小明比實際更高（遠離水面）。"
+        },
+        {
+          q: "白光通過三稜鏡色散且紫光偏折大於紅光，可推論在同一塊玻璃中哪一種色光傳播速率較快？",
+          opts: ["紫光，頻率較高", "紅光，偏折較小代表折射率較小、光速較快", "紅光與紫光速率完全相同", "綠光最快"],
+          ans: 1,
+          exp: "偏折程度越小代表介質對該色光的折射率 n 越小，即該色光在玻璃中前進的速率越快，故紅光大於紫光。"
+        },
+        {
+          q: "下列哪一種光線路徑與入射條件才可能發生「全反射」？",
+          opts: ["空氣斜射入玻璃，入射角大於臨界角", "水中斜射入空氣，入射角小於臨界角", "玻璃斜射入空氣，入射角大於臨界角", "空氣垂直射入水中"],
+          ans: 2,
+          exp: "全反射需同時滿足：① 由光密（慢）射向光疏（快）介質；② 入射角大於臨界角 θc。僅 (C) 符合。"
+        }
+      ];
+
+      let quizIdx = 0;
+      const quizAnswers = new Array(QUIZ.length).fill(null);
+
+      const quizNavPills = document.getElementById("quiz-nav-pills");
+      const quizProgress = document.getElementById("quiz-progress");
+      const quizScore = document.getElementById("quiz-score");
+      const quizQTag = document.getElementById("quiz-q-tag");
+      const quizQuestion = document.getElementById("quiz-question");
+      const quizOptions = document.getElementById("quiz-options");
+      const quizFeedback = document.getElementById("quiz-feedback");
+      const btnQPrev = document.getElementById("btn-q-prev");
+      const btnQNext = document.getElementById("btn-q-next");
+      const btnQuizReset = document.getElementById("btn-quiz-reset");
+
+      function renderQuiz() {
+        const answeredCount = quizAnswers.filter((v) => v !== null).length;
+        const correctCount = quizAnswers.filter((v, i) => v === QUIZ[i].ans).length;
+        quizProgress.textContent = `已作答 ${answeredCount} / ${QUIZ.length}`;
+        quizScore.textContent = `得分 ${correctCount} / ${QUIZ.length}`;
+
+        // 題號切換鈕
+        quizNavPills.innerHTML = "";
+        QUIZ.forEach((item, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "q-pill";
+          if (i === quizIdx) b.classList.add("is-active");
+          if (quizAnswers[i] !== null) {
+            b.classList.add(quizAnswers[i] === item.ans ? "is-correct" : "is-wrong");
+          }
+          b.textContent = `第 ${i + 1} 題`;
+          b.addEventListener("click", () => { quizIdx = i; renderQuiz(); });
+          quizNavPills.appendChild(b);
+        });
+
+        const cur = QUIZ[quizIdx];
+        const chosen = quizAnswers[quizIdx];
+        quizQTag.textContent = `第 ${quizIdx + 1} 題 / 共 ${QUIZ.length} 題`;
+        quizQuestion.textContent = cur.q;
+
+        const keys = ["A", "B", "C", "D"];
+        quizOptions.innerHTML = "";
+        cur.opts.forEach((text, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          if (chosen !== null) {
+            btn.disabled = true;
+            if (i === cur.ans) btn.classList.add("is-correct");
+            else if (i === chosen && chosen !== cur.ans) btn.classList.add("is-wrong");
+          }
+          btn.innerHTML = `<span class="opt-key">${keys[i]}</span><span>${text}</span>`;
+          btn.addEventListener("click", () => {
+            if (quizAnswers[quizIdx] !== null) return;
+            quizAnswers[quizIdx] = i;
+            renderQuiz();
+          });
+          quizOptions.appendChild(btn);
+        });
+
+        if (chosen !== null) {
+          const isOk = chosen === cur.ans;
+          quizFeedback.className = "quiz-feedback " + (isOk ? "ok" : "no");
+          quizFeedback.textContent = `${isOk ? "答對了！" : `答錯了，正確答案為 (${keys[cur.ans]})。`}解析：${cur.exp}`;
+        } else {
+          quizFeedback.className = "quiz-feedback hidden";
+          quizFeedback.textContent = "";
+        }
+
+        btnQPrev.disabled = quizIdx === 0;
+        btnQNext.disabled = quizIdx === QUIZ.length - 1;
+      }
+
+      btnQPrev.addEventListener("click", () => { if (quizIdx > 0) { quizIdx--; renderQuiz(); } });
+      btnQNext.addEventListener("click", () => { if (quizIdx < QUIZ.length - 1) { quizIdx++; renderQuiz(); } });
+      btnQuizReset.addEventListener("click", () => {
+        quizAnswers.fill(null);
+        quizIdx = 0;
+        renderQuiz();
+        showToast("已重置隨堂測驗");
+      });
+
+      /* =====================================================================
+         10. 主動畫迴圈與啟動
+         ===================================================================== */
+      function renderCurrentSlideCanvas() {
+        if (currentSlide === 1) drawSlide1(animElapsed[1]);
+        else if (currentSlide === 2) drawSlide2(animElapsed[2]);
+        else if (currentSlide === 3) drawSlide3(animElapsed[3]);
+        else if (currentSlide === 4) drawSlide4();
+        else if (currentSlide === 5) drawSlide5(animElapsed[5]);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        if (isPlaying && animElapsed.hasOwnProperty(currentSlide)) {
+          animElapsed[currentSlide] += dt;
+        }
+        renderCurrentSlideCanvas();
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeAllCanvases();
+        renderCurrentSlideCanvas();
+      });
+
+      // 初始化：支援 URL Hash #1~#6
+      const initHash = parseInt((location.hash || "").replace("#", ""), 10);
+      renderQuiz();
+      goToSlide(initHash >= 1 && initHash <= TOTAL_SLIDES ? initHash : 1, false);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
