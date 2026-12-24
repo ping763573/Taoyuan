@@ -3,33 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>光合作用｜國中八年級自然科</title>
+  <title>光合作用｜國中八年級自然科（熱血漫畫版）</title>
   <style>
     /* =====================================================================
-       全站設計變數與黑板插畫風基礎樣式（零外部相依）
+       美式／日式熱血漫畫風設計變數（零外部相依）
        ===================================================================== */
     :root {
       /* 16:9 等比縮放根字級：標準桌機橫向 100rem × 56.25rem */
       font-size: min(1vw, 1.7777778dvh);
 
-      /* 黑板插畫風色彩系統 */
-      --board-top: #15443b;
-      --board-bottom: #0c3030;
-      --wood-light: #db9b5a;
-      --wood-dark: #7b4d32;
-      --chalk-white: #fff9df;
-      --chalk-yellow: #ffdc6d;
-      --chalk-mint: #95ead3;
-      --chalk-orange: #ffab8b;
-      --chalk-green: #6de09f;
-      --chalk-red: #ff8a80;
-      --pen-red: #ef6846;
+      /* 漫畫風格色彩系統 */
+      --paper: #fffdf2;
+      --ink: #141414;
+      --sun-yellow: #ffd43b;
+      --leaf-green: #27ae60;
+      --mint-cyan: #22b8cf;
+      --energy-orange: #ff6b35;
+      --pop-pink: #ff4d6d;
+      --sky-blue: #e7f5ff;
+      --pen-red: #ff4d2e;
 
-      /* 半透明輔助層 */
-      --panel-bg: rgba(9, 34, 30, 0.56);
-      --panel-border: rgba(255, 249, 223, 0.22);
-      --btn-bg: rgba(255, 249, 223, 0.11);
-      --btn-hover: rgba(255, 249, 223, 0.22);
+      --panel-bg: #ffffff;
+      --shadow-sm: 3px 3px 0 #141414;
+      --shadow-md: 5px 5px 0 #141414;
+      --shadow-lg: 8px 8px 0 #141414;
       --font-sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
     }
 
@@ -43,27 +40,34 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #081e1c;
-      color: var(--chalk-white);
+      background: #ffd43b;
+      color: var(--ink);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
 
-    /* 置中容器 */
+    /* 置中容器：外框漫畫網點底 */
     .viewport {
       width: 100%;
       height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255, 220, 109, 0.05), transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(149, 234, 211, 0.05), transparent 45%),
-        #071c1a;
+      background-color: #22b8cf;
+      background-image:
+        radial-gradient(rgba(20, 20, 20, 0.16) 2px, transparent 2px),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 253, 242, 0.12) 0px,
+          rgba(255, 253, 242, 0.12) 14px,
+          transparent 14px,
+          transparent 28px
+        );
+      background-size: 16px 16px, 100% 100%;
     }
 
-    /* 主舞台：100rem × 56.25rem (16:9) */
+    /* 主舞台：100rem × 56.25rem (16:9) 漫畫原稿紙 */
     .stage {
       position: relative;
       width: 100rem;
@@ -71,43 +75,21 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border-radius: 1.1rem;
-      /* 黑板深綠漸層＋程式化粉筆灰微粒質感 */
-      background-color: var(--board-top);
+      border-radius: 1rem;
+      background-color: var(--paper);
       background-image:
-        radial-gradient(rgba(255, 249, 223, 0.045) 1px, transparent 0),
-        radial-gradient(rgba(255, 249, 223, 0.03) 1px, transparent 0),
-        linear-gradient(155deg, rgba(255, 255, 255, 0.04) 0%, transparent 45%, rgba(0, 0, 0, 0.14) 100%),
-        linear-gradient(180deg, var(--board-top) 0%, var(--board-bottom) 100%);
-      background-size: 3.2rem 3.2rem, 1.9rem 1.9rem, 100% 100%, 100% 100%;
-      background-position: 0 0, 1.1rem 0.9rem, 0 0, 0 0;
-      /* 木頭邊框與內陰影 */
-      border: 0.72rem solid var(--wood-dark);
-      box-shadow:
-        inset 0 0 0 0.22rem var(--wood-light),
-        inset 0 0 3.5rem rgba(0, 0, 0, 0.45),
-        0 1.4rem 3.6rem rgba(0, 0, 0, 0.65);
+        radial-gradient(rgba(20, 20, 20, 0.08) 1.5px, transparent 1.5px),
+        repeating-linear-gradient(
+          125deg,
+          transparent 0px,
+          transparent 28px,
+          rgba(255, 212, 59, 0.09) 28px,
+          rgba(255, 212, 59, 0.09) 34px
+        );
+      background-size: 18px 18px, 100% 100%;
+      border: 0.42rem solid var(--ink);
+      box-shadow: 10px 10px 0 rgba(20, 20, 20, 0.92);
     }
-
-    /* 左下角三色粉筆條裝飾 */
-    .chalk-tray {
-      position: absolute;
-      left: 2.2rem;
-      bottom: 4.55rem;
-      display: flex;
-      gap: 0.55rem;
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0.9;
-    }
-    .chalk-stick {
-      height: 0.38rem;
-      border-radius: 99px;
-      box-shadow: 0 0.14rem 0.25rem rgba(0, 0, 0, 0.45);
-    }
-    .chalk-stick.white { width: 3.4rem; background: var(--chalk-white); transform: rotate(-2deg); }
-    .chalk-stick.yellow { width: 2.6rem; background: var(--chalk-yellow); transform: rotate(1.5deg); }
-    .chalk-stick.mint { width: 2.2rem; background: var(--chalk-mint); transform: rotate(-1deg); }
 
     /* =====================================================================
        固定頁首 Header
@@ -115,41 +97,46 @@
     .deck-header {
       position: relative;
       z-index: 20;
-      height: 4.8rem;
-      padding: 0 2.2rem;
+      height: 4.9rem;
+      padding: 0 2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 0.12rem dashed rgba(255, 249, 223, 0.22);
-      background: rgba(8, 29, 26, 0.45);
+      background: #ffffff;
+      border-bottom: 0.28rem solid var(--ink);
       flex-shrink: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
     .brand-icon {
-      width: 2.6rem;
-      height: 2.6rem;
+      width: 2.9rem;
+      height: 2.9rem;
       flex-shrink: 0;
-      filter: drop-shadow(0 0.1rem 0.3rem rgba(0, 0, 0, 0.35));
     }
     .brand-title {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--chalk-white);
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--ink);
       line-height: 1.1;
+      text-shadow: 2px 2px 0 var(--sun-yellow);
     }
     .brand-sub {
-      font-size: 1.05rem;
-      color: var(--chalk-mint);
-      margin-left: 0.7rem;
-      padding-left: 0.75rem;
-      border-left: 0.12rem solid rgba(149, 234, 211, 0.38);
-      font-weight: 500;
+      display: inline-block;
+      font-size: 0.98rem;
+      color: var(--ink);
+      background: var(--sun-yellow);
+      border: 0.18rem solid var(--ink);
+      border-radius: 99px;
+      padding: 0.16rem 0.78rem;
+      margin-left: 0.75rem;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--ink);
+      vertical-align: middle;
     }
 
     .toolbar {
@@ -158,55 +145,54 @@
       gap: 0.6rem;
     }
 
-    /* 通用黑板按鈕樣式 */
+    /* 漫畫粗框按鈕 */
     .btn {
       appearance: none;
-      border: 0.12rem solid rgba(255, 249, 223, 0.28);
-      background: var(--btn-bg);
-      color: var(--chalk-white);
+      border: 0.2rem solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 1.02rem;
-      font-weight: 600;
-      padding: 0.48rem 0.95rem;
-      border-radius: 0.55rem;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0.44rem 0.92rem;
+      border-radius: 0.5rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      gap: 0.32rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
       white-space: nowrap;
     }
     .btn:hover {
-      background: var(--btn-hover);
-      border-color: rgba(255, 249, 223, 0.55);
+      background: var(--sky-blue);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
     }
     .btn:active {
-      transform: translateY(0.08rem);
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
     }
     .btn.active {
-      background: rgba(239, 104, 70, 0.28);
-      border-color: var(--pen-red);
-      color: #fff;
+      background: var(--pop-pink);
+      color: #ffffff;
     }
     .btn.active-mint {
-      background: rgba(149, 234, 211, 0.24);
-      border-color: var(--chalk-mint);
-      color: var(--chalk-mint);
+      background: var(--mint-cyan);
+      color: #ffffff;
     }
     .btn-gold {
-      background: linear-gradient(180deg, #ffe588 0%, #f0c243 100%);
-      color: #1f2b1f;
-      border-color: #ffdf73;
-      box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.28);
+      background: var(--sun-yellow);
+      color: var(--ink);
     }
     .btn-gold:hover {
-      background: linear-gradient(180deg, #ffec9f 0%, #f6cd5a 100%);
-      border-color: #fff2b2;
+      background: #ffe066;
     }
     .btn:disabled {
-      opacity: 0.38;
+      opacity: 0.42;
       cursor: not-allowed;
       transform: none;
+      box-shadow: 2px 2px 0 var(--ink);
     }
     .hidden {
       display: none !important;
@@ -225,15 +211,15 @@
     .slide {
       position: absolute;
       inset: 0;
-      padding: 1.9rem 2.4rem 1.8rem;
+      padding: 1.7rem 2.2rem 1.6rem;
       display: grid;
       grid-template-columns: 44% 1fr;
-      gap: 2.1rem;
+      gap: 2rem;
       align-items: stretch;
       opacity: 0;
       visibility: hidden;
       transform: translateX(2rem);
-      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease;
     }
     .slide.active {
       opacity: 1;
@@ -243,113 +229,207 @@
     }
     .slide.slide-full {
       grid-template-columns: 1fr;
-      gap: 1.1rem;
-      padding: 1.35rem 2.2rem 1.4rem;
+      gap: 0.95rem;
+      padding: 1.25rem 2.1rem 1.3rem;
     }
 
-    /* 左側教學文本欄位 */
+    /* 左側漫畫分格欄 */
     .content-col {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 1.05rem;
+      gap: 0.95rem;
       min-width: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
     }
 
     .slide-tag {
       align-self: flex-start;
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.28rem 0.85rem;
-      border-radius: 99px;
-      background: rgba(255, 220, 109, 0.16);
-      border: 0.12rem solid rgba(255, 220, 109, 0.55);
-      color: var(--chalk-yellow);
+      gap: 0.4rem;
+      padding: 0.26rem 0.9rem;
+      border-radius: 0.4rem;
+      background: var(--energy-orange);
+      border: 0.2rem solid var(--ink);
+      color: #ffffff;
       font-size: 1.02rem;
-      font-weight: 700;
+      font-weight: 900;
       letter-spacing: 0.06em;
+      box-shadow: var(--shadow-sm);
+      transform: rotate(-1.5deg);
+    }
+
+    .sfx-badge {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 0.35rem;
+      background: var(--sun-yellow);
+      border: 0.16rem solid var(--ink);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 900;
+      transform: rotate(3deg);
+      box-shadow: 2px 2px 0 var(--ink);
     }
 
     .slide-title {
-      font-size: 2.38rem;
-      line-height: 1.26;
-      font-weight: 800;
-      color: var(--chalk-white);
-      text-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.35);
+      font-size: 2.3rem;
+      line-height: 1.24;
+      font-weight: 900;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 rgba(255, 212, 59, 0.85);
     }
 
-    .chalk-card {
+    /* 漫畫分格卡片 */
+    .comic-panel {
       background: var(--panel-bg);
-      border: 0.14rem solid var(--panel-border);
-      border-radius: 0.9rem;
-      padding: 1.15rem 1.35rem;
-      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.2);
+      border: 0.24rem solid var(--ink);
+      border-radius: 0.65rem;
+      padding: 1.05rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
     }
-    .chalk-card.highlight {
-      border-color: rgba(255, 220, 109, 0.45);
-      background: rgba(255, 220, 109, 0.08);
+    .comic-panel.yellow {
+      background: #fff3bf;
     }
-    .chalk-card.mint {
-      border-color: rgba(149, 234, 211, 0.45);
-      background: rgba(149, 234, 211, 0.08);
+    .comic-panel.blue {
+      background: var(--sky-blue);
+    }
+
+    /* 漫畫對話框（Speech Bubble） */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 0.22rem solid var(--ink);
+      border-radius: 1.1rem;
+      padding: 0.85rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      right: 2.2rem;
+      bottom: -0.92rem;
+      width: 1.1rem;
+      height: 1.1rem;
+      background: #ffffff;
+      border-right: 0.22rem solid var(--ink);
+      border-bottom: 0.22rem solid var(--ink);
+      transform: rotate(45deg);
+    }
+    .speech-bubble.mint {
+      background: #e6fcf5;
+    }
+    .speech-bubble.mint::after {
+      background: #e6fcf5;
     }
 
     .bullet-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.88rem;
+      gap: 0.78rem;
     }
     .bullet-list li {
       position: relative;
       padding-left: 1.55rem;
-      font-size: 1.24rem;
-      line-height: 1.56;
-      color: var(--chalk-white);
+      font-size: 1.18rem;
+      line-height: 1.5;
+      color: var(--ink);
+      font-weight: 600;
     }
     .bullet-list li::before {
-      content: "✦";
+      content: "★";
       position: absolute;
       left: 0;
-      top: 0.04rem;
-      color: var(--chalk-yellow);
-      font-size: 1.1rem;
+      top: 0.02rem;
+      color: var(--energy-orange);
+      font-size: 1.18rem;
+      -webkit-text-stroke: 0.05rem var(--ink);
     }
-    .em-yellow { color: var(--chalk-yellow); font-weight: 700; }
-    .em-mint { color: var(--chalk-mint); font-weight: 700; }
-    .em-orange { color: var(--chalk-orange); font-weight: 700; }
 
-    /* 方程式方塊 */
+    .em-yellow {
+      background: linear-gradient(transparent 55%, var(--sun-yellow) 55%);
+      font-weight: 900;
+      padding: 0 0.12rem;
+    }
+    .em-green {
+      color: #167c41;
+      font-weight: 900;
+    }
+    .em-orange {
+      color: #d9480f;
+      font-weight: 900;
+    }
+    .em-cyan {
+      color: #0c8599;
+      font-weight: 900;
+    }
+
+    /* 反應方程式方塊 */
     .equation-box {
-      padding: 0.85rem 1.1rem;
-      border-radius: 0.75rem;
-      background: rgba(8, 28, 25, 0.68);
-      border: 0.14rem dashed var(--chalk-yellow);
+      padding: 0.8rem 1rem;
+      border-radius: 0.6rem;
+      background: var(--sun-yellow);
+      border: 0.24rem solid var(--ink);
+      box-shadow: var(--shadow-sm);
       text-align: center;
-      font-size: 1.26rem;
-      font-weight: 700;
-      color: var(--chalk-yellow);
-      letter-spacing: 0.03em;
-      line-height: 1.5;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      line-height: 1.45;
     }
     .equation-arrow {
       display: inline-block;
-      color: var(--chalk-mint);
-      margin: 0 0.25rem;
-      font-size: 1.1rem;
+      color: #c92a2a;
+      margin: 0 0.22rem;
+      font-size: 1.08rem;
     }
 
-    /* 右側 Canvas 視覺互動容器 */
+    /* 第 05 話：四格漫畫步驟卡 */
+    .four-koma {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    .koma-card {
+      background: #ffffff;
+      border: 0.2rem solid var(--ink);
+      border-radius: 0.55rem;
+      padding: 0.6rem 0.78rem;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 1rem;
+      line-height: 1.38;
+      font-weight: 700;
+    }
+    .koma-num {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--sun-yellow);
+      padding: 0.04rem 0.42rem;
+      border-radius: 0.25rem;
+      font-size: 0.86rem;
+      margin-right: 0.3rem;
+      font-weight: 900;
+    }
+
+    /* 右側 Canvas 漫畫分格容器 */
     .visual-col {
       position: relative;
       display: flex;
       flex-direction: column;
-      border-radius: 1rem;
+      border-radius: 0.75rem;
       overflow: hidden;
-      background: rgba(7, 26, 23, 0.62);
-      border: 0.16rem solid rgba(255, 249, 223, 0.24);
-      box-shadow: inset 0 0 2.2rem rgba(0, 0, 0, 0.35);
+      background: #ffffff;
+      border: 0.3rem solid var(--ink);
+      box-shadow: var(--shadow-lg);
       min-height: 0;
     }
     .visual-col canvas {
@@ -359,85 +439,117 @@
     }
     .visual-badge {
       position: absolute;
-      top: 0.8rem;
-      left: 0.9rem;
-      padding: 0.24rem 0.72rem;
-      border-radius: 99px;
-      background: rgba(8, 29, 26, 0.78);
-      border: 0.1rem solid rgba(149, 234, 211, 0.45);
-      color: var(--chalk-mint);
-      font-size: 0.92rem;
-      font-weight: 600;
+      top: 0.75rem;
+      left: 0.85rem;
+      padding: 0.24rem 0.75rem;
+      border-radius: 0.4rem;
+      background: var(--sun-yellow);
+      border: 0.18rem solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 900;
       pointer-events: none;
+      z-index: 3;
     }
 
-    /* 編輯模式視覺提示 */
+    /* 爆炸徽章 SVG */
+    .starburst-wrap {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.7rem;
+      width: 6.2rem;
+      height: 6.2rem;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .starburst-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.92rem;
+      line-height: 1.15;
+      font-weight: 900;
+      color: var(--ink);
+      transform: rotate(-8deg);
+    }
+
+    /* 編輯模式提示 */
     body.edit-mode [data-edit] {
-      outline: 0.14rem dashed var(--chalk-yellow);
-      outline-offset: 0.2rem;
-      border-radius: 0.35rem;
-      background: rgba(255, 220, 109, 0.08);
+      outline: 0.18rem dashed var(--pop-pink);
+      outline-offset: 0.16rem;
+      border-radius: 0.28rem;
+      background: rgba(255, 77, 109, 0.12);
       cursor: text;
       user-select: text;
     }
     body.edit-mode [data-edit]:focus {
       outline-style: solid;
-      background: rgba(255, 220, 109, 0.14);
+      background: rgba(255, 212, 59, 0.25);
     }
 
     /* =====================================================================
-       第 04 頁：互動實驗控制面板
+       第 04 話：漫畫互動實驗控制面板
        ===================================================================== */
     .sim-controls {
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
     .slider-group {
       display: flex;
       flex-direction: column;
-      gap: 0.32rem;
+      gap: 0.3rem;
     }
     .slider-label-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 1.12rem;
-      font-weight: 600;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink);
     }
     .slider-val {
-      color: var(--chalk-yellow);
+      background: var(--sun-yellow);
+      border: 0.14rem solid var(--ink);
+      border-radius: 0.3rem;
+      padding: 0.04rem 0.48rem;
       font-variant-numeric: tabular-nums;
-      font-weight: 700;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--ink);
     }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 0.58rem;
+      height: 0.72rem;
       border-radius: 99px;
-      background: rgba(255, 249, 223, 0.18);
+      background: var(--sky-blue);
+      border: 0.16rem solid var(--ink);
       outline: none;
       cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 1.45rem;
-      height: 1.45rem;
+      width: 1.65rem;
+      height: 1.65rem;
       border-radius: 50%;
-      background: var(--chalk-yellow);
-      border: 0.2rem solid #0d322c;
-      box-shadow: 0 0.1rem 0.45rem rgba(0, 0, 0, 0.45);
+      background: var(--energy-orange);
+      border: 0.2rem solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
       cursor: pointer;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 1.45rem;
-      height: 1.45rem;
+      width: 1.65rem;
+      height: 1.65rem;
       border-radius: 50%;
-      background: var(--chalk-yellow);
-      border: 0.2rem solid #0d322c;
-      box-shadow: 0 0.1rem 0.45rem rgba(0, 0, 0, 0.45);
+      background: var(--energy-orange);
+      border: 0.2rem solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
       cursor: pointer;
     }
 
@@ -447,67 +559,74 @@
       gap: 0.75rem;
     }
     .readout-box {
-      padding: 0.72rem 0.9rem;
-      border-radius: 0.75rem;
-      background: rgba(7, 25, 22, 0.7);
-      border: 0.12rem solid rgba(255, 249, 223, 0.22);
+      padding: 0.68rem 0.9rem;
+      border-radius: 0.6rem;
+      background: #ffffff;
+      border: 0.22rem solid var(--ink);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.18rem;
+    }
+    .readout-box.highlight {
+      background: #fff3bf;
     }
     .readout-label {
-      font-size: 0.9rem;
-      color: var(--chalk-mint);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #495057;
     }
     .readout-value {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--chalk-yellow);
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #d9480f;
       font-variant-numeric: tabular-nums;
-      line-height: 1.15;
+      line-height: 1.1;
     }
     .readout-factor {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: var(--chalk-orange);
-      line-height: 1.3;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #0c8599;
+      line-height: 1.28;
     }
 
     /* =====================================================================
-       第 06 頁：5 題進階分析測驗（緊湊雙欄排版，不溢位）
+       第 06 話：5 題進階分析測驗
        ===================================================================== */
     .quiz-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding-bottom: 0.65rem;
-      border-bottom: 0.12rem dashed rgba(255, 249, 223, 0.22);
+      padding-bottom: 0.6rem;
+      border-bottom: 0.22rem solid var(--ink);
       flex-shrink: 0;
     }
     .quiz-header-left {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
     .quiz-title {
       font-size: 1.85rem;
-      font-weight: 800;
-      color: var(--chalk-white);
+      font-weight: 900;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 var(--sun-yellow);
     }
     .quiz-status {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.8rem;
     }
     .score-pill {
-      padding: 0.36rem 0.95rem;
-      border-radius: 99px;
-      background: rgba(255, 220, 109, 0.16);
-      border: 0.13rem solid var(--chalk-yellow);
-      color: var(--chalk-yellow);
+      padding: 0.34rem 0.95rem;
+      border-radius: 0.45rem;
+      background: var(--sun-yellow);
+      border: 0.2rem solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      color: var(--ink);
       font-size: 1.08rem;
-      font-weight: 700;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
     }
 
@@ -518,38 +637,43 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.85rem;
-      padding-right: 0.35rem;
+      padding: 0.1rem 0.4rem 0.25rem 0.1rem;
       align-content: start;
     }
-    .quiz-grid::-webkit-scrollbar { width: 0.45rem; }
+    .quiz-grid::-webkit-scrollbar { width: 0.55rem; }
     .quiz-grid::-webkit-scrollbar-thumb {
-      background: rgba(255, 249, 223, 0.25);
+      background: var(--ink);
       border-radius: 99px;
     }
 
     .quiz-card {
-      background: rgba(8, 29, 25, 0.66);
-      border: 0.13rem solid rgba(255, 249, 223, 0.2);
-      border-radius: 0.8rem;
-      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 0.22rem solid var(--ink);
+      border-radius: 0.65rem;
+      padding: 0.82rem 0.95rem;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
     .quiz-card.span-2 {
       grid-column: 1 / -1;
     }
     .q-stem {
       font-size: 1.02rem;
-      line-height: 1.44;
-      color: var(--chalk-white);
-      font-weight: 600;
+      line-height: 1.42;
+      color: var(--ink);
+      font-weight: 700;
     }
     .q-badge {
       display: inline-block;
-      color: var(--chalk-yellow);
-      font-weight: 800;
-      margin-right: 0.35rem;
+      background: var(--ink);
+      color: var(--sun-yellow);
+      font-weight: 900;
+      font-size: 0.86rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 0.25rem;
+      margin-right: 0.38rem;
     }
     .q-options {
       display: grid;
@@ -561,41 +685,45 @@
       text-align: left;
       font-family: var(--font-sans);
       font-size: 0.92rem;
+      font-weight: 700;
       line-height: 1.32;
-      padding: 0.46rem 0.65rem;
-      border-radius: 0.5rem;
-      border: 0.11rem solid rgba(255, 249, 223, 0.24);
-      background: rgba(255, 249, 223, 0.08);
-      color: var(--chalk-white);
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.45rem;
+      border: 0.18rem solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: background 0.12s ease, transform 0.1s ease;
     }
     .q-opt:hover:not(:disabled) {
-      background: rgba(255, 249, 223, 0.18);
-      border-color: var(--chalk-yellow);
+      background: #fff3bf;
+      transform: translate(-1px, -1px);
     }
-    .q-opt:disabled { cursor: default; }
+    .q-opt:disabled { cursor: default; box-shadow: none; }
     .q-opt.correct {
-      background: rgba(109, 224, 159, 0.24);
-      border-color: var(--chalk-green);
-      color: #e9fff3;
-      font-weight: 700;
+      background: #b2f2bb;
+      border-color: #167c41;
+      color: #0b3d1e;
+      font-weight: 900;
     }
     .q-opt.wrong {
-      background: rgba(255, 138, 128, 0.22);
-      border-color: var(--chalk-red);
-      color: #ffe8e6;
+      background: #ffc9c9;
+      border-color: #c92a2a;
+      color: #5c1010;
     }
-    .q-opt.dimmed { opacity: 0.52; }
+    .q-opt.dimmed { opacity: 0.55; }
     .q-exp {
       display: none;
       font-size: 0.88rem;
       line-height: 1.42;
-      color: var(--chalk-mint);
-      background: rgba(149, 234, 211, 0.1);
-      border-left: 0.22rem solid var(--chalk-mint);
-      padding: 0.42rem 0.65rem;
-      border-radius: 0.3rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #e6fcf5;
+      border: 0.16rem solid var(--ink);
+      border-left: 0.38rem solid var(--leaf-green);
+      padding: 0.42rem 0.68rem;
+      border-radius: 0.4rem;
     }
     .q-exp.show { display: block; }
 
@@ -605,47 +733,51 @@
     .deck-footer {
       position: relative;
       z-index: 20;
-      height: 4.5rem;
-      padding: 0 2.2rem;
+      height: 4.55rem;
+      padding: 0 2rem;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      border-top: 0.12rem dashed rgba(255, 249, 223, 0.22);
-      background: rgba(8, 29, 26, 0.55);
+      border-top: 0.28rem solid var(--ink);
+      background: #ffffff;
       flex-shrink: 0;
     }
     .footer-left {
       display: flex;
       align-items: center;
-      gap: 1.1rem;
+      gap: 1rem;
     }
     .page-indicator {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: var(--chalk-yellow);
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--sun-yellow);
+      border: 0.18rem solid var(--ink);
+      border-radius: 0.4rem;
+      padding: 0.18rem 0.68rem;
+      box-shadow: 2px 2px 0 var(--ink);
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
     }
     .dots {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.48rem;
     }
     .dot {
-      width: 0.82rem;
-      height: 0.82rem;
+      width: 0.9rem;
+      height: 0.9rem;
       border-radius: 50%;
-      border: 0.12rem solid rgba(255, 249, 223, 0.55);
-      background: transparent;
+      border: 0.18rem solid var(--ink);
+      background: #ffffff;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, background 0.12s ease;
     }
     .dot:hover { transform: scale(1.18); }
     .dot.active {
-      background: var(--chalk-yellow);
-      border-color: var(--chalk-yellow);
-      transform: scale(1.22);
+      background: var(--energy-orange);
+      transform: scale(1.24);
     }
 
     .footer-center {
@@ -653,7 +785,6 @@
       align-items: center;
       gap: 0.65rem;
     }
-
     .footer-right {
       display: flex;
       align-items: center;
@@ -679,43 +810,45 @@
     }
 
     /* =====================================================================
-       教師講稿浮動便條紙視窗 (米白便條紙)
+       教師講稿浮動便條紙視窗（漫畫亮黃底）
        ===================================================================== */
     .notes-panel {
       position: absolute;
-      right: 1.9rem;
+      right: 1.8rem;
       bottom: 5.3rem;
       width: 31rem;
-      max-width: calc(100% - 3.8rem);
+      max-width: calc(100% - 3.6rem);
       z-index: 30;
-      background: #fdf6d8;
-      color: #2c2a24;
-      border-radius: 0.75rem;
-      border: 0.16rem solid #d9c98e;
-      box-shadow: 0 0.9rem 2.4rem rgba(0, 0, 0, 0.52);
+      background: #fff3bf;
+      color: var(--ink);
+      border-radius: 0.7rem;
+      border: 0.24rem solid var(--ink);
+      box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .notes-header {
-      background: #efe2aa;
-      padding: 0.58rem 0.95rem;
+      background: var(--sun-yellow);
+      padding: 0.55rem 0.95rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 0.1rem solid #d5c484;
-      font-weight: 700;
+      border-bottom: 0.2rem solid var(--ink);
+      font-weight: 900;
       font-size: 1.05rem;
     }
     .notes-close {
       appearance: none;
-      border: none;
-      background: transparent;
-      color: #5b5134;
-      font-size: 1.25rem;
-      font-weight: 800;
+      border: 0.16rem solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 0.3rem;
+      width: 1.8rem;
+      height: 1.8rem;
+      font-size: 1rem;
+      font-weight: 900;
       cursor: pointer;
-      padding: 0 0.25rem;
       line-height: 1;
     }
     #notes-textarea {
@@ -724,33 +857,34 @@
       border: none;
       resize: vertical;
       background: transparent;
-      color: #2c2a24;
+      color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 1.05rem;
+      font-size: 1.04rem;
+      font-weight: 600;
       line-height: 1.55;
       padding: 0.85rem 1rem;
       outline: none;
       user-select: text;
     }
 
-    /* 頁內 Toast 提示訊息（取代 alert） */
+    /* 頁內 Toast 提示 */
     .toast {
       position: absolute;
-      top: 5.6rem;
+      top: 5.7rem;
       left: 50%;
       transform: translateX(-50%) translateY(-0.6rem);
       z-index: 40;
-      padding: 0.55rem 1.25rem;
-      border-radius: 99px;
-      background: rgba(12, 42, 37, 0.94);
-      border: 0.13rem solid var(--chalk-yellow);
-      color: var(--chalk-white);
+      padding: 0.5rem 1.25rem;
+      border-radius: 0.5rem;
+      background: var(--sun-yellow);
+      border: 0.22rem solid var(--ink);
+      color: var(--ink);
       font-size: 1.02rem;
-      font-weight: 600;
+      font-weight: 900;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
-      box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: var(--shadow-md);
     }
     .toast.show {
       opacity: 1;
@@ -758,7 +892,7 @@
     }
 
     /* =====================================================================
-       RWD 降級模式：寬高比 < 5/4 或手機直向 → 單欄可捲動版面
+       RWD 降級模式：寬高比 < 5/4 或手機直向 → 單欄可捲動排版
        ===================================================================== */
     @media (max-aspect-ratio: 5/4), (max-width: 720px) {
       :root {
@@ -772,20 +906,21 @@
       .viewport {
         height: auto;
         min-height: 100dvh;
-        padding: 0.4rem;
+        padding: 0.45rem;
         align-items: stretch;
       }
       .stage {
         width: 100%;
         height: auto;
-        min-height: calc(100dvh - 0.8rem);
-        border-width: 0.45rem;
+        min-height: calc(100dvh - 0.9rem);
+        border-width: 0.28rem;
+        box-shadow: 5px 5px 0 rgba(20, 20, 20, 0.9);
       }
       .deck-header {
         height: auto;
         padding: 0.7rem 0.9rem;
         flex-wrap: wrap;
-        gap: 0.6rem;
+        gap: 0.55rem;
       }
       .brand-sub { display: none; }
       .toolbar {
@@ -794,7 +929,7 @@
       }
       .btn {
         font-size: 0.86rem;
-        padding: 0.38rem 0.65rem;
+        padding: 0.36rem 0.62rem;
       }
       .slides-wrapper {
         overflow: visible;
@@ -812,16 +947,13 @@
         transform: none;
       }
       .slide.active { display: grid; }
-      .visual-col {
-        height: 22rem;
-      }
+      .visual-col { height: 22rem; }
+      .four-koma { grid-template-columns: 1fr; }
       .quiz-grid {
         grid-template-columns: 1fr;
         overflow: visible;
       }
-      .q-options {
-        grid-template-columns: 1fr;
-      }
+      .q-options { grid-template-columns: 1fr; }
       .deck-footer {
         height: auto;
         padding: 0.7rem 0.9rem;
@@ -830,7 +962,6 @@
         justify-items: center;
       }
       .footer-right { justify-content: center; }
-      .chalk-tray { display: none; }
       .notes-panel {
         position: fixed;
         right: 0.8rem;
@@ -841,7 +972,6 @@
       }
     }
 
-    /* 尊重減少動態偏好 */
     @media (prefers-reduced-motion: reduce) {
       .slide, .btn, .dot, .toast {
         transition: none !important;
@@ -851,15 +981,16 @@
 </head>
 <body>
   <div class="viewport">
-    <main class="stage" id="stage" aria-label="光合作用互動教學簡報">
+    <main class="stage" id="stage" aria-label="光合作用互動教學簡報（漫畫版）">
       <!-- ==================== 固定頁首 Header ==================== -->
       <header class="deck-header">
         <div class="brand">
-          <!-- 簡易葉片 SVG 圖示 -->
+          <!-- 漫畫風粗黑邊線葉片 SVG 圖示 -->
           <svg class="brand-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <path d="M10 38C10 19 23 8 40 8C40 25 29 38 10 38Z" fill="#2e7d5b" stroke="#95ead3" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M10 38C19 29 27 21 38 10" stroke="#fff9df" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M21 27L19 19M27 21L26 14M21 27L29 29M27 21L34 23" stroke="#ffdc6d" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9 39C9 19 22 7 40 7C40 25 29 39 9 39Z" fill="#27ae60" stroke="#141414" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M10 38C19 29 27 21 37 10" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+            <path d="M21 27L19 19M27 21L26 14M21 27L29 29M27 21L34 23" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="33" cy="15" r="2.2" fill="#ffffff"/>
           </svg>
           <div>
             <span class="brand-title" data-edit>光合作用</span>
@@ -879,42 +1010,55 @@
       <!-- ==================== 投影片主體 ==================== -->
       <div class="slides-wrapper" id="slides-wrapper">
 
-        <!-- 第 01 頁｜提問 -->
-        <section class="slide active" data-slide="0" aria-label="第 1 頁：提問">
+        <!-- 第 01 話｜提問 -->
+        <section class="slide active" data-slide="0" aria-label="第 1 話：提問">
           <div class="content-col">
-            <span class="slide-tag" data-edit>01｜探究提問</span>
+            <div class="tag-row">
+              <span class="slide-tag" data-edit>第 01 話｜探究提問</span>
+              <span class="sfx-badge">驚！</span>
+            </div>
             <h1 class="slide-title" data-edit>一棵大樹的重量，<br>究竟從哪裡來？</h1>
-            <div class="chalk-card">
+            <div class="comic-panel">
               <ul class="bullet-list">
-                <li data-edit><span class="em-yellow">赫爾蒙特（Van Helmont）</span>5 年柳樹實驗：只澆水不施肥，樹重增加約 <span class="em-yellow">74 公斤</span>，土壤僅減少不到 0.1 公斤。</li>
-                <li data-edit><span class="em-orange">迷思澄清</span>：植物不是「吃土壤」長大，而是利用空氣中的二氧化碳與水，藉「光能」製造養分。</li>
-                <li data-edit><span class="em-mint">探究目標</span>：揭開葉綠體這座太陽能工廠的秘密。</li>
+                <li data-edit><span class="em-yellow">赫爾蒙特（Van Helmont）</span>5 年柳樹實驗：只澆水不施肥，樹重增加約 <span class="em-orange">74 公斤</span>，土壤卻只減少不到 0.1 公斤！</li>
+                <li data-edit><span class="em-green">迷思破解</span>：植物不是「吃土壤」長大，而是靠空氣中的 CO₂ 與水，藉「光能」製造養分！</li>
+                <li data-edit><span class="em-cyan">本話任務</span>：潛入葉綠體這座太陽能工廠，揭開秘密！</li>
               </ul>
             </div>
-            <div class="chalk-card highlight">
-              <p style="font-size:1.15rem; line-height:1.5;" data-edit>💡 想一想：如果植物吸收的大部分物質不是來自土壤，那麼是哪些「看不見的原料」讓樹變重了？</p>
+            <div class="speech-bubble mint">
+              <p style="font-size:1.1rem; line-height:1.45; font-weight:700;" data-edit>💬 主角提問：既然土壤幾乎沒少，那到底是哪些「看不見的原料」讓柳樹變重 74 公斤？</p>
             </div>
           </div>
           <div class="visual-col">
-            <span class="visual-badge">Canvas 2D｜6 秒循環實驗動畫</span>
+            <span class="visual-badge">Canvas 2D｜6 秒漫畫實驗動畫</span>
+            <!-- 爆炸徽章 SVG -->
+            <div class="starburst-wrap" aria-hidden="true">
+              <svg viewBox="0 0 120 120" width="100%" height="100%">
+                <polygon points="60,4 73,28 100,18 93,45 116,60 93,75 100,102 73,92 60,116 47,92 20,102 27,75 4,60 27,45 20,18 47,28" fill="#ffd43b" stroke="#141414" stroke-width="4.5" stroke-linejoin="round"/>
+              </svg>
+              <div class="starburst-text">樹重<br>↑74kg!</div>
+            </div>
             <canvas id="canvas-s1"></canvas>
           </div>
         </section>
 
-        <!-- 第 02 頁｜觀察 -->
-        <section class="slide" data-slide="1" aria-label="第 2 頁：觀察">
+        <!-- 第 02 話｜觀察 -->
+        <section class="slide" data-slide="1" aria-label="第 2 話：觀察">
           <div class="content-col">
-            <span class="slide-tag" data-edit>02｜構造觀察</span>
+            <div class="tag-row">
+              <span class="slide-tag" data-edit>第 02 話｜構造觀察</span>
+              <span class="sfx-badge">透視！</span>
+            </div>
             <h2 class="slide-title" data-edit>葉片切開來看，<br>裡頭藏著什麼工廠？</h2>
-            <div class="chalk-card">
+            <div class="comic-panel blue">
               <ul class="bullet-list">
-                <li data-edit><span class="em-yellow">表皮與角質層</span>：位於最外層，負責保護內部構造與防水，透明讓陽光穿透。</li>
-                <li data-edit><span class="em-mint">葉肉細胞與葉綠體</span>：行光合作用的核心工廠，柵狀組織葉綠體最密集。</li>
-                <li data-edit><span class="em-orange">氣孔與保衛細胞</span>：控制氣體（CO₂、O₂）與水分進出的自動門（多位於下表皮）；<span class="em-yellow">葉脈</span>負責輸送水分與養分。</li>
+                <li data-edit><span class="em-yellow">上／下表皮與角質層</span>：透明防護罩，防水兼讓陽光直通內部。</li>
+                <li data-edit><span class="em-green">葉肉細胞與葉綠體</span>：核心製造廠房！柵狀組織的葉綠體最密集。</li>
+                <li data-edit><span class="em-orange">氣孔與保衛細胞</span>：進出 CO₂、O₂ 與水分的自動門（多位於下表皮）；<span class="em-cyan">葉脈</span>負責輸送水分與養分。</li>
               </ul>
             </div>
-            <div class="chalk-card mint">
-              <p style="font-size:1.12rem; line-height:1.5;" data-edit>觀察重點：注意右側動畫中 <span class="em-orange">CO₂ 進入</span>、<span class="em-mint">H₂O 由葉脈輸送</span>，以及 <span class="em-yellow">O₂ 排出</span> 的路徑方向。</p>
+            <div class="speech-bubble">
+              <p style="font-size:1.08rem; line-height:1.45; font-weight:700;" data-edit>💬 觀察任務：盯緊右側漫畫切面，<span class="em-orange">CO₂ 溜進去</span>、<span class="em-cyan">H₂O 沿葉脈送上來</span>，最後 <span class="em-green">O₂ 噴出去</span>！</p>
             </div>
           </div>
           <div class="visual-col">
@@ -923,33 +1067,39 @@
           </div>
         </section>
 
-        <!-- 第 03 頁｜原理 -->
-        <section class="slide" data-slide="2" aria-label="第 3 頁：原理">
+        <!-- 第 03 話｜原理 -->
+        <section class="slide" data-slide="2" aria-label="第 3 話：原理">
           <div class="content-col">
-            <span class="slide-tag" data-edit>03｜核心原理</span>
+            <div class="tag-row">
+              <span class="slide-tag" data-edit>第 03 話｜核心原理</span>
+              <span class="sfx-badge">合體！</span>
+            </div>
             <h2 class="slide-title" data-edit>光反應與暗反應<br>（固碳反應）的分工</h2>
             <div class="equation-box" data-edit>
-              6CO₂ + 12H₂O <span class="equation-arrow">→（光能、葉綠體）→</span> C₆H₁₂O₆ + 6O₂ + 6H₂O
+              6CO₂ + 12H₂O <span class="equation-arrow">→ 光能、葉綠體 →</span> C₆H₁₂O₆ + 6O₂ + 6H₂O
             </div>
-            <div class="chalk-card">
+            <div class="comic-panel">
               <ul class="bullet-list">
-                <li data-edit><span class="em-yellow">光反應（類囊體，需光）</span>：分解水分子產生氧氣（O₂），並將光能轉換出能量載體。</li>
-                <li data-edit><span class="em-mint">暗反應／固碳反應（基質，需酵素）</span>：不直接需光，利用光反應提供的能量，將 CO₂ 合成葡萄糖並轉存為澱粉。</li>
+                <li data-edit><span class="em-yellow">光反應（類囊體，需光！）</span>：吸收光能把水分子劈開，釋出 <span class="em-orange">O₂</span>，並充電產生能量載體。</li>
+                <li data-edit><span class="em-cyan">暗反應／固碳反應（基質，需酵素）</span>：不直接需光，吃進光反應的能量，將 CO₂ 組裝成 <span class="em-green">葡萄糖</span> 並串成澱粉！</li>
               </ul>
             </div>
           </div>
           <div class="visual-col">
-            <span class="visual-badge">Canvas 2D｜葉綠體雙區分工 8 秒循環</span>
+            <span class="visual-badge">Canvas 2D｜葉綠體雙格工廠 8 秒循環</span>
             <canvas id="canvas-s3"></canvas>
           </div>
         </section>
 
-        <!-- 第 04 頁｜互動實驗 -->
-        <section class="slide" data-slide="3" aria-label="第 4 頁：互動實驗">
+        <!-- 第 04 話｜互動實驗 -->
+        <section class="slide" data-slide="3" aria-label="第 4 話：互動實驗">
           <div class="content-col">
-            <span class="slide-tag" data-edit>04｜互動模擬</span>
+            <div class="tag-row">
+              <span class="slide-tag" data-edit>第 04 話｜互動實驗</span>
+              <span class="sfx-badge">拖曳！</span>
+            </div>
             <h2 class="slide-title" data-edit>光強度與二氧化碳<br>濃度模擬器</h2>
-            <div class="chalk-card sim-controls">
+            <div class="comic-panel sim-controls">
               <div class="slider-group">
                 <div class="slider-label-row">
                   <label for="sl-light">光照強度（也可拖曳右側太陽）</label>
@@ -973,7 +1123,7 @@
               </div>
             </div>
             <div class="sim-readout">
-              <div class="readout-box">
+              <div class="readout-box highlight">
                 <span class="readout-label">光合作用相對速率</span>
                 <span class="readout-value" id="out-rate">63%</span>
               </div>
@@ -984,26 +1134,28 @@
             </div>
           </div>
           <div class="visual-col" id="sim-visual-col" data-no-swipe="true">
-            <span class="visual-badge">拖曳太陽上下移動｜連動光照強度</span>
+            <span class="visual-badge">上下拖曳漫畫太陽｜連動光照強度</span>
             <canvas id="canvas-s4" data-no-swipe="true"></canvas>
           </div>
         </section>
 
-        <!-- 第 05 頁｜應用 -->
-        <section class="slide" data-slide="4" aria-label="第 5 頁：應用">
+        <!-- 第 05 話｜應用 -->
+        <section class="slide" data-slide="4" aria-label="第 5 話：應用">
           <div class="content-col">
-            <span class="slide-tag" data-edit>05｜實驗與應用</span>
-            <h2 class="slide-title" data-edit>澱粉檢驗實驗與<br>生活延伸</h2>
-            <div class="chalk-card">
-              <ul class="bullet-list">
-                <li data-edit><span class="em-yellow">① 沸水煮軟</span>：破壞細胞膜與細胞壁，方便酒精滲透。</li>
-                <li data-edit><span class="em-orange">② 酒精隔水加熱</span>：溶出葉綠素，避免酒精直接遇火燃燒。</li>
-                <li data-edit><span class="em-mint">③ 溫水漂洗 → ④ 滴加碘液</span>：有澱粉呈<span class="em-yellow">藍黑色</span>，無澱粉呈<span class="em-orange">黃褐色</span>。</li>
-              </ul>
+            <div class="tag-row">
+              <span class="slide-tag" data-edit>第 05 話｜實驗與應用</span>
+              <span class="sfx-badge">注意！</span>
             </div>
-            <div class="chalk-card highlight">
-              <p style="font-size:1.08rem; line-height:1.52;" data-edit>
-                <strong>對照設計：</strong>鋁箔遮光區（對照組）vs. 照光區（實驗組）。<br>
+            <h2 class="slide-title" data-edit>澱粉檢驗實驗與<br>生活延伸</h2>
+            <div class="four-koma">
+              <div class="koma-card" data-edit><span class="koma-num">①</span>沸水煮軟<br><small>破壞細胞膜利於滲透</small></div>
+              <div class="koma-card" data-edit><span class="koma-num">②</span>酒精隔水加熱<br><small>溶出葉綠素、防著火</small></div>
+              <div class="koma-card" data-edit><span class="koma-num">③</span>溫水漂洗<br><small>洗去殘留酒精</small></div>
+              <div class="koma-card" data-edit><span class="koma-num">④</span>滴加碘液<br><small>有澱粉→藍黑／無→黃褐</small></div>
+            </div>
+            <div class="comic-panel yellow">
+              <p style="font-size:1.05rem; line-height:1.48; font-weight:700;" data-edit>
+                <strong>對照組設計：</strong>鋁箔遮光區 vs. 照光區。<br>
                 <strong>生活應用：</strong>溫室補光與 CO₂ 施肥、森林碳匯減緩暖化、夜晚臥室植物呼吸耗氧。
               </p>
             </div>
@@ -1014,11 +1166,11 @@
           </div>
         </section>
 
-        <!-- 第 06 頁｜複習測驗 -->
-        <section class="slide slide-full" data-slide="5" aria-label="第 6 頁：進階分析隨堂測驗">
+        <!-- 第 06 話｜複習測驗 -->
+        <section class="slide slide-full" data-slide="5" aria-label="第 6 話：進階分析隨堂測驗">
           <div class="quiz-header">
             <div class="quiz-header-left">
-              <span class="slide-tag" data-edit>06｜隨堂測驗</span>
+              <span class="slide-tag" data-edit>第 06 話｜隨堂測驗</span>
               <h2 class="quiz-title" data-edit>5 題進階分析挑戰</h2>
             </div>
             <div class="quiz-status">
@@ -1033,20 +1185,13 @@
 
       </div>
 
-      <!-- 左下角三色粉筆裝飾條 -->
-      <div class="chalk-tray" aria-hidden="true">
-        <div class="chalk-stick white"></div>
-        <div class="chalk-stick yellow"></div>
-        <div class="chalk-stick mint"></div>
-      </div>
-
       <!-- 畫筆批註透明層 -->
       <canvas id="draw-canvas" aria-hidden="true"></canvas>
 
-      <!-- 教師講稿米白便條紙浮動視窗 -->
+      <!-- 教師講稿漫畫亮黃浮動視窗 -->
       <aside class="notes-panel hidden" id="notes-panel" aria-label="教師講稿便條紙">
         <div class="notes-header">
-          <span id="notes-title">教師講稿｜第 01 頁</span>
+          <span id="notes-title">教師講稿｜第 01 話</span>
           <button type="button" class="notes-close" id="btn-notes-close" aria-label="關閉講稿">✕</button>
         </div>
         <textarea id="notes-textarea" placeholder="在此輸入本頁教學提醒與講稿..."></textarea>
@@ -1078,12 +1223,12 @@
 
   <!-- 內建教師講稿 JSON -->
   <script type="application/json" id="deck-notes">[
-  "第 1 頁：帶領學生回想日常迷思（「植物吃土長大？」），用赫爾蒙特實驗引出「空氣與光才是關鍵」。",
-  "第 2 頁：提醒學生「葉綠體」與「氣孔」的空間位置；可順勢用畫筆 (D) 圈出保衛細胞與下表皮氣孔。",
-  "第 3 頁：強調國中階段只需掌握「光反應分解水產氧、暗反應利用能量固定二氧化碳產生葡萄糖」，不必硬背複雜化學步驟。",
-  "第 4 頁：示範直接拖曳太陽改變光照，並請學生預測「如果 CO₂ 調很低，光拉滿會發生什麼事？」強化限制因子概念。",
-  "第 5 頁：務必口頭強調「酒精隔水加熱」的實驗室安全規範（酒精易燃，不可直接對火加熱）。",
-  "第 6 頁：建議先請學生舉手投票，再點擊選項揭曉詳解；第 5 題可補充說明「光補償點」概念。"
+  "第 1 話：帶領學生回想日常迷思（「植物吃土長大？」），用赫爾蒙特實驗引出「空氣與光才是關鍵」。",
+  "第 2 話：提醒學生「葉綠體」與「氣孔」的空間位置；可順勢用畫筆 (D) 圈出保衛細胞與下表皮氣孔。",
+  "第 3 話：強調國中階段只需掌握「光反應分解水產氧、暗反應利用能量固定二氧化碳產生葡萄糖」，不必硬背複雜化學步驟。",
+  "第 4 話：示範直接拖曳太陽改變光照，並請學生預測「如果 CO₂ 調很低，光拉滿會發生什麼事？」強化限制因子概念。",
+  "第 5 話：務必口頭強調「酒精隔水加熱」的實驗室安全規範（酒精易燃，不可直接對火加熱）。",
+  "第 6 話：建議先請學生舉手投票，再點擊選項揭曉詳解；第 5 題可補充說明「光補償點」概念。"
 ]</script>
 
   <script>
@@ -1135,7 +1280,6 @@
       }
       while (notesData.length < TOTAL_SLIDES) notesData.push("");
 
-      /* 顯示頁內 Toast 提示（取代 alert） */
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add("show");
@@ -1143,19 +1287,18 @@
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
       }
 
-      /* 建立圓點跳頁指示器 */
+      /* 圓點跳頁指示器 */
       const dotButtons = [];
       for (let i = 0; i < TOTAL_SLIDES; i++) {
         const dot = document.createElement("button");
         dot.type = "button";
         dot.className = "dot" + (i === 0 ? " active" : "");
-        dot.setAttribute("aria-label", "跳至第 " + (i + 1) + " 頁");
+        dot.setAttribute("aria-label", "跳至第 " + (i + 1) + " 話");
         dot.addEventListener("click", () => goToSlide(i));
         dotsContainer.appendChild(dot);
         dotButtons.push(dot);
       }
 
-      /* 切換投影片 */
       function goToSlide(index, updateHash = true) {
         const next = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
         if (next === currentSlide && slides[next].classList.contains("active")) return;
@@ -1172,7 +1315,6 @@
         btnPrev.disabled = currentSlide === 0;
         btnNext.disabled = currentSlide === TOTAL_SLIDES - 1;
 
-        /* 換頁自動清除畫筆並重設動畫時間 */
         clearDrawing();
         animTime = 0;
         syncNotesUI();
@@ -1187,7 +1329,7 @@
          2. 教師工具：講稿、畫筆、編輯另存、全螢幕
          ================================================================= */
       function syncNotesUI() {
-        notesTitle.textContent = `教師講稿｜第 ${String(currentSlide + 1).padStart(2, "0")} 頁`;
+        notesTitle.textContent = `教師講稿｜第 ${String(currentSlide + 1).padStart(2, "0")} 話`;
         notesTextarea.value = notesData[currentSlide] || "";
       }
 
@@ -1215,8 +1357,8 @@
         drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawCtx.lineCap = "round";
         drawCtx.lineJoin = "round";
-        drawCtx.strokeStyle = "#ef6846";
-        drawCtx.lineWidth = 4;
+        drawCtx.strokeStyle = "#ff4d2e";
+        drawCtx.lineWidth = 5;
       }
       function clearDrawing() {
         const rect = stage.getBoundingClientRect();
@@ -1229,7 +1371,7 @@
         btnClearDraw.classList.toggle("hidden", !isDrawMode);
         if (isDrawMode) {
           resizeDrawCanvas();
-          showToast("畫筆模式已開啟（橘紅色）");
+          showToast("畫筆模式開啟（亮橘紅墨水）");
         }
       }
       function getDrawPoint(e) {
@@ -1266,13 +1408,10 @@
         btnEdit.classList.toggle("active-mint", isEditMode);
         btnSave.classList.toggle("hidden", !isEditMode);
         document.querySelectorAll("[data-edit]").forEach((el) => {
-          if (isEditMode) {
-            el.setAttribute("contenteditable", "plaintext-only");
-          } else {
-            el.removeAttribute("contenteditable");
-          }
+          if (isEditMode) el.setAttribute("contenteditable", "plaintext-only");
+          else el.removeAttribute("contenteditable");
         });
-        showToast(isEditMode ? "編輯模式已開啟，可直接點擊文字修改" : "已結束編輯模式");
+        showToast(isEditMode ? "編輯模式已開啟，直接點擊文字修改" : "已結束編輯模式");
       }
 
       function saveHtmlCopy() {
@@ -1285,18 +1424,17 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "光合作用-編輯版.html";
+        a.download = "光合作用-漫畫版-編輯版.html";
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast("已下載「光合作用-編輯版.html」");
+        showToast("已下載「光合作用-漫畫版-編輯版.html」");
       }
 
       btnEdit.addEventListener("click", () => toggleEdit());
       btnSave.addEventListener("click", saveHtmlCopy);
 
-      /* 全螢幕 */
       function toggleFullscreen() {
         if (!document.fullscreenElement) {
           (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen())
@@ -1307,7 +1445,6 @@
       }
       btnFullscreen.addEventListener("click", toggleFullscreen);
 
-      /* 動畫播放控制 */
       function updatePlayButton() {
         btnPlayPause.textContent = isPlaying ? "暫停動畫" : "繼續播放";
       }
@@ -1319,7 +1456,7 @@
         animTime = 0;
         isPlaying = true;
         updatePlayButton();
-        showToast("動畫已重播");
+        showToast("動畫已重播！");
       });
       btnPrev.addEventListener("click", () => goToSlide(currentSlide - 1));
       btnNext.addEventListener("click", () => goToSlide(currentSlide + 1));
@@ -1345,7 +1482,6 @@
         switch (e.key) {
           case "ArrowRight":
           case "PageDown":
-            e.preventDefault(); goToSlide(currentSlide + 1); break;
           case " ":
             e.preventDefault(); goToSlide(currentSlide + 1); break;
           case "ArrowLeft":
@@ -1366,7 +1502,7 @@
           case "c": case "C":
             clearDrawing(); showToast("已清除筆跡"); break;
           case "r": case "R":
-            animTime = 0; isPlaying = true; updatePlayButton(); showToast("動畫已重播"); break;
+            animTime = 0; isPlaying = true; updatePlayButton(); showToast("動畫已重播！"); break;
         }
       });
 
@@ -1375,8 +1511,7 @@
       let touchStartY = null;
       stage.addEventListener("touchstart", (e) => {
         if (isDrawMode || isEditMode) return;
-        const target = e.target;
-        if (target.closest("button, input, textarea, [data-no-swipe='true'], .notes-panel")) return;
+        if (e.target.closest("button, input, textarea, [data-no-swipe='true'], .notes-panel")) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
       }, { passive: true });
@@ -1392,7 +1527,6 @@
         }
       }, { passive: true });
 
-      /* URL Hash 跳頁 */
       function applyHash() {
         const m = location.hash.match(/^#(\d+)$/);
         if (m) {
@@ -1403,7 +1537,7 @@
       window.addEventListener("hashchange", applyHash);
 
       /* =================================================================
-         3. 第 06 頁：5 題進階分析隨堂測驗
+         3. 第 06 話：5 題進階分析隨堂測驗
          ================================================================= */
       const quizData = [
         {
@@ -1530,7 +1664,7 @@
       renderQuiz();
 
       /* =================================================================
-         4. Canvas 尺寸自適應輔助與繪圖小工具
+         4. Canvas 尺寸自適應與漫畫風繪圖輔助函式
          ================================================================= */
       const slideCanvases = {
         0: document.getElementById("canvas-s1"),
@@ -1562,27 +1696,6 @@
       }
       window.addEventListener("resize", resizeAllCanvases);
 
-      function drawChalkArrow(ctx, x1, y1, x2, y2, color, width = 2.5) {
-        const angle = Math.atan2(y2 - y1, x2 - x1);
-        const head = 8;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = width;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
-        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
       function roundRectPath(ctx, x, y, w, h, r) {
         const rr = Math.min(r, w / 2, h / 2);
         ctx.beginPath();
@@ -1594,92 +1707,162 @@
         ctx.closePath();
       }
 
-      /* =================================================================
-         5. 第 01 頁 Canvas 動畫：赫爾蒙特 5 年柳樹實驗（6 秒循環）
-         ================================================================= */
-      function drawSlide1(ctx, w, h, t) {
-        ctx.clearRect(0, 0, w, h);
-        const p = (t % 6) / 6; // 0 -> 1
-        const growth = Math.min(1, Math.max(0, (p - 0.15) / 0.65));
-
-        const cx = w * 0.5;
-        const potY = h * 0.72;
-        const potW = w * 0.34;
-        const potH = h * 0.18;
-
-        /* 太陽與光線 */
-        const sunX = w * 0.2;
-        const sunY = h * 0.2;
-        ctx.save();
-        ctx.fillStyle = "#ffdc6d";
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, Math.min(w, h) * 0.065, 0, Math.PI * 2);
-        ctx.fill();
-        const rayAlpha = 0.25 + 0.55 * Math.sin(t * 3.5);
-        ctx.strokeStyle = `rgba(255, 220, 109, ${Math.max(0.2, rayAlpha)})`;
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([7, 7]);
-        ctx.lineDashOffset = -t * 45;
-        for (let i = -1; i <= 1; i++) {
-          ctx.beginPath();
-          ctx.moveTo(sunX + 28, sunY + 20 + i * 8);
-          ctx.lineTo(cx - 25 + i * 22, potY - 90 - growth * 55);
-          ctx.stroke();
+      function drawComicBg(ctx, w, h, tint = "#e7f5ff") {
+        ctx.fillStyle = tint;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(20, 20, 20, 0.06)";
+        for (let y = 12; y < h; y += 18) {
+          for (let x = 12; x < w; x += 18) {
+            ctx.beginPath();
+            ctx.arc(x, y, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
-        ctx.restore();
+      }
 
-        /* 柳樹幹與動態長大的樹冠 */
-        const trunkH = 52 + growth * 95;
-        const trunkW = 10 + growth * 16;
-        ctx.fillStyle = "#9c6644";
-        roundRectPath(ctx, cx - trunkW / 2, potY - trunkH, trunkW, trunkH + 4, 5);
-        ctx.fill();
-
-        const crownR = 26 + growth * 62;
-        const crownY = potY - trunkH - crownR * 0.35;
-        ctx.fillStyle = "rgba(74, 168, 122, 0.9)";
+      function drawComicArrow(ctx, x1, y1, x2, y2, fillColor, lineWidth = 4) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const head = 13;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = lineWidth + 4;
         ctx.beginPath();
-        ctx.arc(cx, crownY, crownR, 0, Math.PI * 2);
-        ctx.arc(cx - crownR * 0.58, crownY + crownR * 0.22, crownR * 0.65, 0, Math.PI * 2);
-        ctx.arc(cx + crownR * 0.58, crownY + crownR * 0.22, crownR * 0.65, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 2.2;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.strokeStyle = fillColor;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
         ctx.stroke();
 
-        /* CO2 粒子匯入 */
-        ctx.font = "bold 13px sans-serif";
+        ctx.fillStyle = fillColor;
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSfx(ctx, text, x, y, fill = "#ffd43b", angle = -0.1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.font = "900 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#141414";
+        ctx.strokeText(text, 0, 0);
+        ctx.fillStyle = fill;
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      }
+
+      /* =================================================================
+         5. 第 01 話 Canvas 漫畫動畫：赫爾蒙特柳樹實驗（6 秒循環）
+         ================================================================= */
+      function drawSlide1(ctx, w, h, t) {
+        drawComicBg(ctx, w, h, "#e7f5ff");
+        const p = (t % 6) / 6;
+        const growth = Math.min(1, Math.max(0, (p - 0.12) / 0.68));
+        const cx = w * 0.5;
+        const potY = h * 0.72;
+        const potW = w * 0.36;
+        const potH = h * 0.18;
+
+        /* 漫畫太陽與放射光線 */
+        const sunX = w * 0.18;
+        const sunY = h * 0.2;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 196, 0, 0.75)";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -t * 50;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(sunX + 24, sunY + 18 + i * 8);
+          ctx.lineTo(cx - 20 + i * 24, potY - 90 - growth * 55);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#ffd43b";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, Math.min(w, h) * 0.068, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        /* 柳樹幹與粗黑輪廓樹冠 */
+        const trunkH = 52 + growth * 94;
+        const trunkW = 12 + growth * 18;
+        ctx.fillStyle = "#a47148";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.2;
+        roundRectPath(ctx, cx - trunkW / 2, potY - trunkH, trunkW, trunkH + 4, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        const crownR = 28 + growth * 62;
+        const crownY = potY - trunkH - crownR * 0.35;
+        ctx.fillStyle = "#27ae60";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(cx, crownY, crownR, 0, Math.PI * 2);
+        ctx.arc(cx - crownR * 0.56, crownY + crownR * 0.22, crownR * 0.65, 0, Math.PI * 2);
+        ctx.arc(cx + crownR * 0.56, crownY + crownR * 0.22, crownR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        /* CO2 粒子匯入＋擬聲詞 */
+        ctx.font = "900 12px sans-serif";
         ctx.textAlign = "center";
         for (let i = 0; i < 4; i++) {
-          const ph = ((t * 0.45 + i * 0.25) % 1);
-          const px = w * 0.86 - ph * (w * 0.32);
-          const py = h * 0.24 + i * 22 + Math.sin(ph * 6) * 10;
-          ctx.fillStyle = `rgba(255, 171, 139, ${1 - ph * 0.5})`;
+          const ph = ((t * 0.48 + i * 0.25) % 1);
+          const px = w * 0.88 - ph * (w * 0.34);
+          const py = h * 0.26 + i * 24 + Math.sin(ph * 6) * 8;
+          ctx.fillStyle = "#ff6b35";
+          ctx.strokeStyle = "#141414";
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.arc(px, py, 14, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#172b27";
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
           ctx.fillText("CO₂", px, py + 4);
         }
+
+        drawSfx(ctx, "咻～", w * 0.32, h * 0.34, "#ffd43b", -0.2);
+        if (growth > 0.3) drawSfx(ctx, "吸收！", w * 0.78, h * 0.48, "#22b8cf", 0.14);
 
         /* 水滴 */
         for (let i = 0; i < 3; i++) {
           const ph = ((t * 0.55 + i * 0.33) % 1);
           const wx = cx - potW * 0.32 + i * 16;
-          const wy = potY - 70 + ph * 70;
-          ctx.fillStyle = "#95ead3";
+          const wy = potY - 68 + ph * 68;
+          ctx.fillStyle = "#22b8cf";
+          ctx.strokeStyle = "#141414";
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(wx, wy, 5, 0, Math.PI * 2);
+          ctx.arc(wx, wy, 5.5, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
         }
-        ctx.fillStyle = "#95ead3";
-        ctx.font = "bold 13px sans-serif";
-        ctx.fillText("只澆水", cx - potW * 0.58, potY - 12);
 
-        /* 木盆與土壤 */
-        ctx.fillStyle = "#8a5a3c";
-        ctx.strokeStyle = "#db9b5a";
-        ctx.lineWidth = 3;
+        /* 木盆 */
+        ctx.fillStyle = "#d98a4e";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(cx - potW / 2, potY);
         ctx.lineTo(cx + potW / 2, potY);
@@ -1689,213 +1872,218 @@
         ctx.fill();
         ctx.stroke();
 
-        /* 數據標註 */
-        const addedKg = (growth * 74).toFixed(1);
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "bold 16px sans-serif";
-        ctx.fillText("土壤重量：幾乎不變（↓ < 0.1 kg）", cx, potY + potH * 0.62);
-
-        ctx.fillStyle = "rgba(10, 34, 30, 0.85)";
-        ctx.strokeStyle = "#ffdc6d";
-        ctx.lineWidth = 2;
-        roundRectPath(ctx, w * 0.54, h * 0.08, w * 0.4, 52, 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2.4;
+        roundRectPath(ctx, cx - potW * 0.52, potY + potH * 0.28, potW * 1.04, 34, 6);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#ffdc6d";
-        ctx.font = "bold 17px sans-serif";
-        ctx.fillText(`柳樹重量 ↑ ${addedKg} kg`, w * 0.74, h * 0.08 + 32);
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 14px sans-serif";
+        ctx.fillText("土重幾乎沒變！", cx, potY + potH * 0.28 + 22);
       }
 
       /* =================================================================
-         6. 第 02 頁 Canvas 動畫：葉片橫切面（8 秒循環）
+         6. 第 02 話 Canvas 漫畫動畫：葉片橫切面（8 秒循環）
          ================================================================= */
       function drawSlide2(ctx, w, h, t) {
-        ctx.clearRect(0, 0, w, h);
+        drawComicBg(ctx, w, h, "#fffdf2");
         const p = (t % 8) / 8;
         const left = w * 0.08;
         const right = w * 0.92;
         const bw = right - left;
 
         /* 上表皮與角質層 */
-        ctx.fillStyle = "rgba(149, 234, 211, 0.25)";
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 2;
-        roundRectPath(ctx, left, h * 0.18, bw, h * 0.1, 8);
+        ctx.fillStyle = "#b2f2bb";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, left, h * 0.17, bw, h * 0.1, 8);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "bold 13px sans-serif";
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 13px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText("角質層與上表皮（保護防水）", left + 12, h * 0.24);
+        ctx.fillText("角質層與上表皮（透明防護罩）", left + 12, h * 0.235);
 
-        /* 柵狀葉肉細胞＋閃爍葉綠體 */
-        const palTop = h * 0.295;
-        const palH = h * 0.22;
+        /* 柵狀葉肉細胞 */
+        const palTop = h * 0.29;
+        const palH = h * 0.23;
         const cols = 7;
-        const cellW = (bw - 24) / cols;
-        const glow = 0.5 + 0.5 * Math.sin(t * 5);
+        const cellW = (bw - 20) / cols;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 5);
         for (let i = 0; i < cols; i++) {
-          const cx = left + 12 + i * cellW;
-          ctx.fillStyle = "rgba(46, 125, 91, 0.65)";
-          ctx.strokeStyle = "#95ead3";
-          ctx.lineWidth = 1.6;
-          roundRectPath(ctx, cx + 3, palTop, cellW - 6, palH, 10);
+          const cx = left + 10 + i * cellW;
+          ctx.fillStyle = "#69db7c";
+          ctx.strokeStyle = "#141414";
+          ctx.lineWidth = 2.6;
+          roundRectPath(ctx, cx + 3, palTop, cellW - 6, palH, 9);
           ctx.fill();
           ctx.stroke();
-          /* 葉綠體小點 */
           for (let j = 0; j < 4; j++) {
-            ctx.fillStyle = `rgba(255, 220, 109, ${0.45 + 0.5 * glow})`;
+            ctx.fillStyle = pulse > 0.5 ? "#ffd43b" : "#27ae60";
+            ctx.strokeStyle = "#141414";
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.ellipse(cx + cellW * 0.5 + (j % 2 === 0 ? -9 : 9), palTop + 20 + j * 16, 6, 3.5, 0.3, 0, Math.PI * 2);
+            ctx.ellipse(cx + cellW * 0.5 + (j % 2 === 0 ? -9 : 9), palTop + 18 + j * 18, 6.5, 4, 0.25, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
           }
         }
-        ctx.fillStyle = "#ffdc6d";
-        ctx.font = "bold 13px sans-serif";
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 13px sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText("葉肉細胞與葉綠體", right - 12, palTop + 18);
+        ctx.fillText("葉肉細胞與葉綠體", right - 12, palTop + 19);
 
         /* 葉脈（維管束） */
         const veinX = w * 0.24;
         const veinY = h * 0.62;
-        ctx.fillStyle = "rgba(88, 178, 210, 0.35)";
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 2.5;
+        ctx.fillStyle = "#22b8cf";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.arc(veinX, veinY, 28, 0, Math.PI * 2);
+        ctx.arc(veinX, veinY, 30, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#95ead3";
+        ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
         ctx.fillText("葉脈", veinX, veinY + 5);
 
-        /* 下表皮與氣孔（保衛細胞呼吸開合） */
-        const gapOpen = 14 + Math.sin(t * 2.4) * 8;
+        /* 下表皮與氣孔 */
+        const gapOpen = 15 + Math.sin(t * 2.5) * 8;
         const stomaX = w * 0.62;
         const lowY = h * 0.72;
-        ctx.fillStyle = "rgba(149, 234, 211, 0.22)";
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 2;
+        ctx.fillStyle = "#b2f2bb";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3;
         roundRectPath(ctx, left, lowY, stomaX - gapOpen - left - 18, h * 0.09, 6);
         ctx.fill(); ctx.stroke();
         roundRectPath(ctx, stomaX + gapOpen + 18, lowY, right - (stomaX + gapOpen + 18), h * 0.09, 6);
         ctx.fill(); ctx.stroke();
 
-        /* 保衛細胞 */
-        ctx.fillStyle = "#5eb884";
+        ctx.fillStyle = "#27ae60";
         ctx.beginPath();
-        ctx.ellipse(stomaX - gapOpen - 9, lowY + h * 0.045, 11, h * 0.045, 0, 0, Math.PI * 2);
-        ctx.ellipse(stomaX + gapOpen + 9, lowY + h * 0.045, 11, h * 0.045, 0, 0, Math.PI * 2);
+        ctx.ellipse(stomaX - gapOpen - 9, lowY + h * 0.045, 11, h * 0.048, 0, 0, Math.PI * 2);
+        ctx.ellipse(stomaX + gapOpen + 9, lowY + h * 0.045, 11, h * 0.048, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff9df";
+        ctx.stroke();
+        ctx.fillStyle = "#141414";
         ctx.fillText("保衛細胞／氣孔", stomaX, lowY + h * 0.145);
 
-        /* 前半段：H2O 由葉脈進入，CO2 由氣孔進入 */
         if (p < 0.55) {
           const ph = p / 0.55;
-          drawChalkArrow(ctx, veinX, veinY - 28, veinX + 40, palTop + palH, "#95ead3", 2.5);
+          drawComicArrow(ctx, veinX, veinY - 32, veinX + 38, palTop + palH, "#22b8cf", 3);
           const cy = h * 0.92 - ph * (h * 0.36);
-          ctx.fillStyle = "#ffab8b";
+          ctx.fillStyle = "#ff6b35";
+          ctx.strokeStyle = "#141414";
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.arc(stomaX - 6, cy, 13, 0, Math.PI * 2);
+          ctx.arc(stomaX - 6, cy, 14, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#172b27";
-          ctx.font = "bold 11px sans-serif";
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 11px sans-serif";
           ctx.fillText("CO₂", stomaX - 6, cy + 4);
+          drawSfx(ctx, "吸！", stomaX - 42, cy, "#ff6b35", -0.15);
         } else {
-          /* 後半段：O2 與水蒸氣排出 */
           const ph = (p - 0.55) / 0.45;
-          const oy = h * 0.56 + ph * (h * 0.36);
-          ctx.fillStyle = "#ffdc6d";
+          const oy = h * 0.55 + ph * (h * 0.36);
+          ctx.fillStyle = "#ffd43b";
+          ctx.strokeStyle = "#141414";
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.arc(stomaX + 8, oy, 13, 0, Math.PI * 2);
+          ctx.arc(stomaX + 8, oy, 14, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#172b27";
-          ctx.font = "bold 11px sans-serif";
+          ctx.stroke();
+          ctx.fillStyle = "#141414";
+          ctx.font = "900 11px sans-serif";
           ctx.fillText("O₂", stomaX + 8, oy + 4);
+          drawSfx(ctx, "呼！", stomaX + 46, oy, "#ffd43b", 0.15);
         }
       }
 
       /* =================================================================
-         7. 第 03 頁 Canvas 動畫：光反應 vs 暗反應（8 秒循環）
+         7. 第 03 話 Canvas 漫畫動畫：雙格葉綠體工廠（8 秒循環）
          ================================================================= */
       function drawSlide3(ctx, w, h, t) {
-        ctx.clearRect(0, 0, w, h);
-        const pad = 22;
+        drawComicBg(ctx, w, h, "#fffdf2");
+        const pad = 20;
         const boxW = (w - pad * 3) / 2;
-        const boxH = h * 0.68;
+        const boxH = h * 0.7;
         const topY = h * 0.16;
 
-        /* 左區：光反應 */
-        ctx.fillStyle = "rgba(255, 220, 109, 0.11)";
-        ctx.strokeStyle = "#ffdc6d";
-        ctx.lineWidth = 2.4;
-        roundRectPath(ctx, pad, topY, boxW, boxH, 16);
+        /* 左格：光反應 */
+        ctx.fillStyle = "#fff3bf";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.5;
+        roundRectPath(ctx, pad, topY, boxW, boxH, 10);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#ffdc6d";
-        ctx.font = "bold 18px sans-serif";
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 18px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("光反應（需光）", pad + boxW / 2, topY + 34);
-        ctx.font = "13px sans-serif";
-        ctx.fillStyle = "#fff9df";
+        ctx.fillText("光反應（需光！）", pad + boxW / 2, topY + 34);
+        ctx.font = "700 13px sans-serif";
         ctx.fillText("場所：類囊體", pad + boxW / 2, topY + 56);
 
-        /* 右區：暗反應 */
+        /* 右格：暗反應 */
         const rx = pad * 2 + boxW;
-        ctx.fillStyle = "rgba(149, 234, 211, 0.1)";
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 2.4;
-        roundRectPath(ctx, rx, topY, boxW, boxH, 16);
+        ctx.fillStyle = "#e6fcf5";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.5;
+        roundRectPath(ctx, rx, topY, boxW, boxH, 10);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#95ead3";
-        ctx.font = "bold 18px sans-serif";
-        ctx.fillText("暗反應／固碳反應", rx + boxW / 2, topY + 34);
-        ctx.font = "13px sans-serif";
-        ctx.fillStyle = "#fff9df";
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 18px sans-serif";
+        ctx.fillText("暗反應（固碳！）", rx + boxW / 2, topY + 34);
+        ctx.font = "700 13px sans-serif";
         ctx.fillText("場所：基質（需酵素）", rx + boxW / 2, topY + 56);
 
-        /* 光子撞擊 & 水分解 */
+        /* 光子與分解水 */
         const ph = (t % 4) / 4;
-        ctx.fillStyle = "#ffdc6d";
+        ctx.fillStyle = "#ffd43b";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(pad + 30 + ph * 60, topY + 95 + ph * 35, 10, 0, Math.PI * 2);
+        ctx.arc(pad + 28 + ph * 64, topY + 95 + ph * 34, 11, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "bold 14px sans-serif";
-        ctx.fillText("H₂O 分解", pad + boxW / 2, topY + boxH * 0.52);
-        drawChalkArrow(ctx, pad + boxW / 2, topY + boxH * 0.56, pad + boxW / 2, topY + boxH * 0.82, "#ffdc6d", 3);
-        ctx.fillStyle = "#ffdc6d";
-        ctx.fillText("釋出 O₂", pad + boxW / 2, topY + boxH * 0.9);
+        ctx.stroke();
+        drawSfx(ctx, "劈！", pad + boxW * 0.28, topY + boxH * 0.44, "#ff6b35", -0.18);
 
-        /* 能量箭頭橫跨兩區 */
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 15px sans-serif";
+        ctx.fillText("H₂O 分解", pad + boxW / 2, topY + boxH * 0.54);
+        drawComicArrow(ctx, pad + boxW / 2, topY + boxH * 0.58, pad + boxW / 2, topY + boxH * 0.8, "#ff6b35", 4);
+        ctx.fillStyle = "#d9480f";
+        ctx.fillText("釋出 O₂！", pad + boxW / 2, topY + boxH * 0.9);
+
+        /* 能量箭頭滑送至右格 */
         const pulseX = pad + boxW - 10 + ph * (pad + 20);
-        drawChalkArrow(ctx, pad + boxW - 8, topY + boxH * 0.45, rx + 8, topY + boxH * 0.45, "#ffab8b", 4);
-        ctx.fillStyle = "#ffab8b";
+        drawComicArrow(ctx, pad + boxW - 8, topY + boxH * 0.45, rx + 8, topY + boxH * 0.45, "#ffd43b", 5);
+        ctx.fillStyle = "#ff4d6d";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(pulseX, topY + boxH * 0.45, 7, 0, Math.PI * 2);
+        ctx.arc(pulseX, topY + boxH * 0.45, 8, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillText("能量載體", pad + boxW + pad / 2, topY + boxH * 0.36);
+        ctx.stroke();
 
-        /* CO2 組裝成六角形葡萄糖 */
-        ctx.fillStyle = "#ffab8b";
-        ctx.font = "bold 14px sans-serif";
+        /* CO2 組裝六角形葡萄糖 */
+        ctx.fillStyle = "#d9480f";
+        ctx.font = "900 15px sans-serif";
         ctx.fillText("吸收 CO₂", rx + boxW / 2, topY + boxH * 0.36);
 
         const hexX = rx + boxW / 2;
-        const hexY = topY + boxH * 0.66;
-        const hexR = 26;
+        const hexY = topY + boxH * 0.65;
+        const hexR = 28;
         ctx.save();
         ctx.translate(hexX, hexY);
-        ctx.rotate(t * 0.6);
-        ctx.strokeStyle = "#95ead3";
-        ctx.fillStyle = "rgba(109, 224, 159, 0.25)";
-        ctx.lineWidth = 2.5;
+        ctx.rotate(t * 0.7);
+        ctx.fillStyle = "#27ae60";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3;
@@ -1909,13 +2097,13 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = "#6de09f";
-        ctx.font = "bold 14px sans-serif";
-        ctx.fillText("葡萄糖 → 澱粉", hexX, topY + boxH * 0.9);
+        ctx.fillStyle = "#167c41";
+        ctx.font = "900 14px sans-serif";
+        ctx.fillText("葡萄糖 → 澱粉！", hexX, topY + boxH * 0.9);
       }
 
       /* =================================================================
-         8. 第 04 頁互動實驗：光強度與 CO2 濃度模擬器
+         8. 第 04 話互動實驗：光強度與 CO2 濃度模擬器
          ================================================================= */
       const slLight = document.getElementById("sl-light");
       const slCo2 = document.getElementById("sl-co2");
@@ -1930,7 +2118,7 @@
       const bubbles = Array.from({ length: 24 }, (_, i) => ({
         x: (i % 6) / 5,
         y: Math.random(),
-        r: 3 + (i % 3) * 1.6,
+        r: 4 + (i % 3) * 1.8,
         speed: 0.4 + Math.random() * 0.6
       }));
 
@@ -1944,13 +2132,13 @@
         const T_eff = Math.max(0.05, 1 - Math.abs(temp - 25) / 25);
         const rate = Math.round(Math.min(L_eff, C_eff) * T_eff * 100);
 
-        let factor = "已達光飽和點";
-        if (temp < 15) factor = "低溫抑制酵素";
-        else if (temp > 35) factor = "高溫破壞酵素";
-        else if (L_eff < C_eff && light < 80) factor = "光強度不足";
-        else if (C_eff < L_eff && co2 < 0.08) factor = "CO₂ 濃度不足";
-        else if (light < 80) factor = "光強度不足";
-        else if (co2 < 0.08) factor = "CO₂ 濃度不足";
+        let factor = "已達光飽和點！";
+        if (temp < 15) factor = "低溫抑制酵素！";
+        else if (temp > 35) factor = "高溫破壞酵素！";
+        else if (L_eff < C_eff && light < 80) factor = "光強度不足！";
+        else if (C_eff < L_eff && co2 < 0.08) factor = "CO₂ 濃度不足！";
+        else if (light < 80) factor = "光強度不足！";
+        else if (co2 < 0.08) factor = "CO₂ 濃度不足！";
 
         valLight.textContent = `${light}%`;
         valCo2.textContent = `${co2.toFixed(2)}%`;
@@ -1962,7 +2150,6 @@
 
       [slLight, slCo2, slTemp].forEach((el) => el.addEventListener("input", calcSim));
 
-      /* 太陽上下拖曳互動 */
       let draggingSun = false;
       function updateLightFromPointer(e) {
         const rect = simCanvas.getBoundingClientRect();
@@ -1975,9 +2162,7 @@
       }
       simCanvas.addEventListener("pointerdown", (e) => {
         const rect = simCanvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        if (x < rect.width * 0.45 && y < rect.height * 0.56) {
+        if (e.clientX - rect.left < rect.width * 0.45 && e.clientY - rect.top < rect.height * 0.56) {
           draggingSun = true;
           simCanvas.setPointerCapture(e.pointerId);
           updateLightFromPointer(e);
@@ -1990,24 +2175,23 @@
       simCanvas.addEventListener("pointercancel", () => { draggingSun = false; });
 
       function drawSlide4(ctx, w, h, dt) {
-        ctx.clearRect(0, 0, w, h);
+        drawComicBg(ctx, w, h, "#e7f5ff");
         const sim = calcSim();
 
-        /* 拖曳太陽 */
+        /* 漫畫太陽 */
         const sunX = w * 0.2;
         const sunY = h * 0.48 - (sim.light / 100) * (h * 0.34);
-        const sunR = 18 + (sim.light / 100) * 10;
+        const sunR = 20 + (sim.light / 100) * 10;
         ctx.save();
-        ctx.fillStyle = `rgba(255, 220, 109, ${0.15 + (sim.light / 100) * 0.35})`;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, sunR * 1.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffdc6d";
+        ctx.fillStyle = "#ffd43b";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#172b27";
-        ctx.font = "bold 11px sans-serif";
+        ctx.stroke();
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 11px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("拖曳我", sunX, sunY + 4);
         ctx.restore();
@@ -2017,16 +2201,24 @@
         const bY = h * 0.16;
         const bW = w * 0.36;
         const bH = h * 0.36;
-        ctx.fillStyle = "rgba(149, 234, 211, 0.16)";
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 2.6;
-        roundRectPath(ctx, bX, bY, bW, bH, 10);
+        ctx.fillStyle = "#c5f6fa";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.5;
+        roundRectPath(ctx, bX, bY, bW, bH, 8);
         ctx.fill();
         ctx.stroke();
 
-        /* 水蘊草葉片 */
-        ctx.strokeStyle = "#6de09f";
-        ctx.lineWidth = 4;
+        /* 水蘊草 */
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 8;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(bX + bW / 2 + i * 16, bY + bH - 6);
+          ctx.quadraticCurveTo(bX + bW / 2 + i * 26, bY + bH * 0.55, bX + bW / 2 + i * 10, bY + bH * 0.35);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "#27ae60";
+        ctx.lineWidth = 4.5;
         for (let i = -1; i <= 1; i++) {
           ctx.beginPath();
           ctx.moveTo(bX + bW / 2 + i * 16, bY + bH - 6);
@@ -2034,9 +2226,11 @@
           ctx.stroke();
         }
 
-        /* 氣泡動畫 */
+        /* 漫畫氣泡 */
         const bubbleSpeed = (sim.rate / 100) * 1.6;
-        ctx.fillStyle = "rgba(255, 249, 223, 0.8)";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 1.8;
         bubbles.forEach((b, idx) => {
           if (idx > Math.floor((sim.rate / 100) * bubbles.length)) return;
           if (isPlaying) {
@@ -2048,28 +2242,35 @@
           ctx.beginPath();
           ctx.arc(bx, by, b.r, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
         });
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "bold 12px sans-serif";
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 13px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`O₂ 氣泡速率：${sim.rate}%`, bX + bW / 2, bY - 8);
 
-        /* 下方折線圖：光照強度 vs 光合速率 */
+        /* 下方漫畫折線圖 */
         const gx = w * 0.12;
         const gy = h * 0.62;
         const gw = w * 0.78;
-        const gh = h * 0.28;
+        const gh = h * 0.27;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2.6;
+        roundRectPath(ctx, gx - 10, gy - 10, gw + 20, gh + 40, 8);
+        ctx.fill();
+        ctx.stroke();
 
-        ctx.strokeStyle = "rgba(255, 249, 223, 0.45)";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(gx, gy);
         ctx.lineTo(gx, gy + gh);
         ctx.lineTo(gx + gw, gy + gh);
         ctx.stroke();
 
-        ctx.strokeStyle = "#95ead3";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#22b8cf";
+        ctx.lineWidth = 4;
         ctx.beginPath();
         for (let l = 0; l <= 100; l += 2) {
           const r = Math.min(Math.min(l / 80, 1), sim.C_eff) * sim.T_eff;
@@ -2080,25 +2281,28 @@
         }
         ctx.stroke();
 
-        /* 目前工作點 */
         const curX = gx + (sim.light / 100) * gw;
         const curY = gy + gh - (sim.rate / 100) * gh;
-        ctx.fillStyle = "#ffdc6d";
+        ctx.fillStyle = "#ff6b35";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(curX, curY, 7, 0, Math.PI * 2);
+        ctx.arc(curX, curY, 8, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "12px sans-serif";
+        ctx.stroke();
+
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 12px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("光照強度 (%)", gx + gw / 2, gy + gh + 22);
+        ctx.fillText("光照強度 (%)", gx + gw / 2, gy + gh + 20);
       }
 
       /* =================================================================
-         9. 第 05 頁 Canvas 動畫：澱粉檢驗四步驟（10 秒循環）
+         9. 第 05 話 Canvas 漫畫動畫：澱粉檢驗四步驟（10 秒循環）
          ================================================================= */
       function drawSlide5(ctx, w, h, t) {
-        ctx.clearRect(0, 0, w, h);
-        const step = Math.floor(((t % 10) / 10) * 4); // 0, 1, 2, 3
+        drawComicBg(ctx, w, h, "#fffdf2");
+        const step = Math.floor(((t % 10) / 10) * 4);
         const labels = ["① 沸水煮軟", "② 酒精隔水加熱", "③ 溫水漂洗", "④ 滴加碘液"];
         const cardW = (w - 48) / 4;
         const topY = h * 0.14;
@@ -2106,65 +2310,63 @@
         for (let i = 0; i < 4; i++) {
           const x = 18 + i * (cardW + 4);
           const active = i === step;
-          ctx.fillStyle = active ? "rgba(255, 220, 109, 0.18)" : "rgba(10, 34, 30, 0.6)";
-          ctx.strokeStyle = active ? "#ffdc6d" : "rgba(255, 249, 223, 0.25)";
-          ctx.lineWidth = active ? 2.5 : 1.4;
-          roundRectPath(ctx, x, topY, cardW - 4, 44, 8);
+          ctx.fillStyle = active ? "#ffd43b" : "#ffffff";
+          ctx.strokeStyle = "#141414";
+          ctx.lineWidth = active ? 3.5 : 2.2;
+          roundRectPath(ctx, x, topY, cardW - 4, 46, 6);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = active ? "#ffdc6d" : "#fff9df";
-          ctx.font = "bold 12px sans-serif";
+          ctx.fillStyle = "#141414";
+          ctx.font = "900 12px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(labels[i], x + (cardW - 4) / 2, topY + 27);
+          ctx.fillText(labels[i], x + (cardW - 4) / 2, topY + 28);
         }
 
         /* 半遮光葉片對比結果 */
         const cx = w * 0.5;
-        const cy = h * 0.55;
+        const cy = h * 0.54;
         const lw = w * 0.36;
-        const lh = h * 0.22;
+        const lh = h * 0.21;
 
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(cx, cy, lw, lh, 0, 0, Math.PI * 2);
         ctx.clip();
-
-        /* 左半照光區 */
-        ctx.fillStyle = step === 3 ? "#1e2a4a" : step >= 1 ? "#d9c675" : "#44a073";
+        ctx.fillStyle = step === 3 ? "#1e2a5a" : step >= 1 ? "#ffe066" : "#27ae60";
         ctx.fillRect(cx - lw, cy - lh, lw, lh * 2);
-        /* 右半遮光區 */
-        ctx.fillStyle = step === 3 ? "#b87b35" : step >= 1 ? "#d9c675" : "#44a073";
+        ctx.fillStyle = step === 3 ? "#d97706" : step >= 1 ? "#ffe066" : "#27ae60";
         ctx.fillRect(cx, cy - lh, lw, lh * 2);
         ctx.restore();
 
-        ctx.strokeStyle = "#fff9df";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.ellipse(cx, cy, lw, lh, 0, 0, Math.PI * 2);
         ctx.stroke();
-
         ctx.beginPath();
         ctx.moveTo(cx - lw, cy);
         ctx.lineTo(cx + lw, cy);
         ctx.stroke();
 
-        ctx.fillStyle = "#fff9df";
-        ctx.font = "bold 15px sans-serif";
+        ctx.fillStyle = "#141414";
+        ctx.font = "900 15px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(step === 3 ? "照光區：藍黑色（有澱粉）" : "照光區", cx - lw * 0.45, cy - lh - 12);
-        ctx.fillText(step === 3 ? "遮光區：黃褐色（無澱粉）" : "鋁箔遮光區", cx + lw * 0.45, cy - lh - 12);
+        ctx.fillText(step === 3 ? "照光區：藍黑色！" : "照光區", cx - lw * 0.45, cy - lh - 12);
+        ctx.fillText(step === 3 ? "遮光區：黃褐色！" : "鋁箔遮光區", cx + lw * 0.45, cy - lh - 12);
 
-        /* 安全警示 */
-        ctx.fillStyle = "rgba(255, 138, 128, 0.2)";
-        ctx.strokeStyle = "#ff8a80";
-        ctx.lineWidth = 2;
-        roundRectPath(ctx, w * 0.16, h * 0.83, w * 0.68, 40, 10);
+        if (step === 3) drawSfx(ctx, "叮咚！", cx, cy + 6, "#ffd43b", -0.08);
+
+        /* 漫畫警示貼紙 */
+        ctx.fillStyle = "#ff4d6d";
+        ctx.strokeStyle = "#141414";
+        ctx.lineWidth = 3.2;
+        roundRectPath(ctx, w * 0.14, h * 0.82, w * 0.72, 42, 8);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#ff8a80";
-        ctx.font = "bold 14px sans-serif";
-        ctx.fillText("⚠ 實驗安全：酒精易燃，務必隔水加熱，不可直接對火加熱", cx, h * 0.83 + 25);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 14px sans-serif";
+        ctx.fillText("⚠ 警告：酒精易燃！務必隔水加熱，不可直燒！", cx, h * 0.82 + 26);
       }
 
       /* =================================================================
@@ -2190,7 +2392,6 @@
         requestAnimationFrame(loop);
       }
 
-      /* 初始化 */
       btnPrev.disabled = true;
       updatePlayButton();
       calcSim();
