@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杜甫〈登岳陽樓〉互動教學簡報</title>
+  <style>
+    :root {
+      --bg: #eef7fb;
+      --surface: #ffffff;
+      --surface-alt: #f4fbff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #bae6fd;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow: 0 12px 32px rgba(2, 132, 199, 0.12);
+      --radius: 18px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 45%, #fffbeb 100%);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* 頂部導覽列 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary-dark);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .icon-btn.accent {
+      background: var(--accent-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .icon-btn.accent:hover {
+      background: #fde68a;
+    }
+
+    /* 主投影片舞台 */
+    .stage {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 18px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(186, 230, 253, 0.8);
+      padding: 28px 34px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(60px) scale(0.985);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      z-index: 2;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-60px) scale(0.985);
+    }
+
+    /* 封面頁 */
+    .cover {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: radial-gradient(circle at top right, #fef3c7 0%, #ffffff 38%, #e0f2fe 100%);
+    }
+
+    .cover-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .cover h1 {
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      color: var(--primary-dark);
+      line-height: 1.2;
+      margin-top: 8px;
+    }
+
+    .cover .subtitle {
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.7;
+    }
+
+    .cover-tips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .tip-pill {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* 標題樣式 */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 2px solid var(--primary-soft);
+      padding-bottom: 12px;
+    }
+
+    .slide-kicker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .slide-header h2 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      color: var(--text);
+    }
+
+    /* 網格與卡片 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      line-height: 1.7;
+    }
+
+    .card.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card.amber h3 {
+      color: #b45309;
+    }
+
+    .card p, .card li {
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .card ul {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 詩句區塊 */
+    .poem-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .poem-item {
+      background: linear-gradient(135deg, #f8fcff, #eef7fb);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .poem-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .poem-line {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .poem-trans {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .highlight {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #92400e;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .rhyme-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .rhyme-chip {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    /* 流程步驟 */
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .flow-step {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .flow-step h4 {
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .flow-step p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* 3D 翻卡 */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      flex: 1;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      min-height: 175px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 175px;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 2px solid var(--border);
+      line-height: 1.6;
+    }
+
+    .flip-front {
+      background: linear-gradient(145deg, #ffffff, #e0f2fe);
+      color: var(--text);
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border-color: #0369a1;
+      transform: rotateY(180deg);
+    }
+
+    .flip-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: var(--accent-soft);
+      color: #92400e;
+    }
+
+    .flip-back .flip-tag {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .flip-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* 隨堂測驗 */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quiz-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .quiz-q {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--success-bg);
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .quiz-feedback.err {
+      background: var(--danger-bg);
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    /* 計分面板 */
+    .score-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #fffbeb, #e0f2fe);
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .score-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .stat-box {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      margin-left: 4px;
+    }
+
+    .reset-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      background: #d97706;
+    }
+
+    /* 底部導覽列 */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      min-width: 120px;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 420px;
+      height: 8px;
+      background: var(--primary-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* 頁碼總覽網格彈層 */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 18px;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-box {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .ov-item {
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ov-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .ov-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .ov-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .ov-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    /* 響應式手機版 */
+    @media (max-width: 860px) {
+      .slide {
+        inset: 10px;
+        padding: 18px;
+      }
+      .grid-2, .grid-3, .poem-list, .flip-grid, .flow-row, .quiz-options {
+        grid-template-columns: 1fr;
+      }
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .brand-title {
+        display: none;
+      }
+      .icon-btn {
+        padding: 6px 10px;
+        font-size: 0.82rem;
+      }
+      .nav-btn {
+        padding: 8px 13px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 頂部導覽列 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">高中國文・唐詩</span>
+        <span class="brand-title">杜甫〈登岳陽樓〉互動簡報</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn accent" id="overviewBtn" type="button">頁碼總覽</button>
+        <button class="icon-btn" id="fullscreenBtn" type="button">全螢幕</button>
+      </div>
+    </header>
+
+    <!-- 投影片區域 -->
+    <main class="stage" id="stage">
+      <!-- Slide 1: 封面頁 -->
+      <section class="slide cover active" data-title="封面頁">
+        <span class="cover-tag">高中國文・唐詩選讀</span>
+        <h1>杜甫〈登岳陽樓〉</h1>
+        <p class="subtitle">從洞庭湖的萬頃波濤，看見詩聖的身世蒼涼與家國情懷</p>
+        <div class="cover-tips">
+          <span class="tip-pill">⌨ 鍵盤方向鍵／空白鍵翻頁</span>
+          <span class="tip-pill">📱 手機左右滑動切換</span>
+          <span class="tip-pill">🧩 含 6 張 3D 翻卡＋5 題進階測驗</span>
+        </div>
+      </section>
+
+      <!-- Slide 2: 寫作背景與詩體知識 -->
+      <section class="slide" data-title="寫作背景與詩體">
+        <div class="slide-header">
+          <span class="slide-kicker">第 2 頁・背景脈絡</span>
+          <h2>寫作背景與詩體知識</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>📜 寫作背景</h3>
+            <ul>
+              <li><strong>時間地點</strong>：唐代宗大歷三年（西元 768 年）冬，岳州（今湖南岳陽）。</li>
+              <li><strong>作者處境</strong>：杜甫晚年出三峽漂泊至洞庭，貧病交加、親朋離散。</li>
+              <li><strong>時代局勢</strong>：西北吐蕃侵擾、關中與邊境戰火未平，天下動盪不安。</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>🎵 詩體與格律</h3>
+            <ul>
+              <li><strong>詩體</strong>：五言律詩（共八句，四十宇）。</li>
+              <li><strong>押韻</strong>：首句不入韻，押下平聲「十一尤」韻，一韻到底。</li>
+              <li><strong>對仗</strong>：頷聯與頸聯皆為工整對偶。</li>
+            </ul>
+            <div class="rhyme-row">
+              <span class="rhyme-chip">樓</span>
+              <span class="rhyme-chip">浮</span>
+              <span class="rhyme-chip">舟</span>
+              <span class="rhyme-chip">流</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🌟 文學地位</h3>
+          <p>歷代詩評家推崇本詩為描寫洞庭湖的絕唱。全詩僅四十字，卻能兼顧<strong>「氣象雄渾」</strong>與<strong>「沉鬱頓挫」</strong>，將個人老病孤寂無縫昇華至憂國憂民的宏大胸懷。</p>
+        </div>
+      </section>
+
+      <!-- Slide 3: 全詩原文與白話語譯 -->
+      <section class="slide" data-title="原文與白話語譯">
+        <div class="slide-header">
+          <span class="slide-kicker">第 3 頁・文本總覽</span>
+          <h2>全詩原文與白話語譯</h2>
+        </div>
+        <div class="poem-list">
+          <div class="poem-item">
+            <div class="poem-label">首聯（點題）</div>
+            <div class="poem-line">昔聞洞庭水，今上岳陽樓。</div>
+            <div class="poem-trans">從前就聽聞洞庭湖的壯闊名聲，今天終於登上了岳陽樓。</div>
+          </div>
+          <div class="poem-item">
+            <div class="poem-label">頷聯（寫景）</div>
+            <div class="poem-line">吳楚東南坼，乾坤日夜浮。</div>
+            <div class="poem-trans">湖水在東南邊將吳、楚兩地劃開，天地日月彷彿日夜都在湖面上浮動。</div>
+          </div>
+          <div class="poem-item">
+            <div class="poem-label">頸聯（身世）</div>
+            <div class="poem-line">親朋無一字，老病有孤舟。</div>
+            <div class="poem-trans">親人與朋友連一封信也沒有寄來，年老多病的我只剩下一葉孤舟相伴。</div>
+          </div>
+          <div class="poem-item">
+            <div class="poem-label">尾聯（抒情）</div>
+            <div class="poem-line">戎馬關山北，憑軒涕泗流。</div>
+            <div class="poem-trans">北方關山一帶依舊戰火連綿，我倚靠著窗欄不禁眼淚與鼻涕交流。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: 詩句精讀（一） -->
+      <section class="slide" data-title="精讀：首聯與頷聯">
+        <div class="slide-header">
+          <span class="slide-kicker">第 4 頁・詩句精讀（一）</span>
+          <h2>首聯與頷聯：時間對比與雄渾氣象</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>1️⃣ 首聯：昔聞洞庭水，今上岳陽樓</h3>
+            <ul>
+              <li><span class="highlight">昔聞</span> vs. <span class="highlight">今上</span>：運用時間今昔對比，表現多年嚮往終於實現的期待與喜悅。</li>
+              <li><strong>結構功能</strong>：開篇迅速點題，自然引出登樓遠眺的敘事視角。</li>
+              <li><strong>語氣節奏</strong>：平實自然，為下一聯的壯闊波瀾蓄勢。</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>2️⃣ 頷聯：吳楚東南坼，乾坤日夜浮</h3>
+            <ul>
+              <li>煉字焦點 <span class="highlight">坼（ㄔㄜˋ）</span>：裂開、劃開。寫出洞庭湖廣袤無邊、分割吳楚疆界的磅礴空間感。</li>
+              <li>煉字焦點 <span class="highlight">浮</span>：浮動。將靜態湖面化為能包納日月天地的動態力量，氣勢極致雄渾。</li>
+              <li><strong>寫作手法</strong>：工整對偶＋誇飾＋動態化寫景。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💡 閱讀觀察</h3>
+          <p>杜甫沒有逐一描繪波浪、帆影或花草，而是以宏大視角直接寫「吳楚」與「乾坤」，成就了盛唐以來少見的壯闊湖景。</p>
+        </div>
+      </section>
+
+      <!-- Slide 5: 詩句精讀（二） -->
+      <section class="slide" data-title="精讀：頸聯與尾聯">
+        <div class="slide-header">
+          <span class="slide-kicker">第 5 頁・詩句精讀（二）</span>
+          <h2>頸聯與尾聯：急轉收束與家國昇華</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>3️⃣ 頸聯：親朋無一字，老病有孤舟</h3>
+            <ul>
+              <li><strong>空間急轉</strong>：由浩瀚天地驟然收束到一葉孤舟，形成強烈的「大 vs. 小」反差。</li>
+              <li><span class="highlight">無一字</span>：點出音訊斷絕、世態孤涼的處境。</li>
+              <li><span class="highlight">有孤舟</span>：對仗「無一字」，強化晚年老病、漂泊無依的寂寥。</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>4️⃣ 尾聯：戎馬關山北，憑軒涕泗流</h3>
+            <ul>
+              <li><span class="highlight">戎馬</span>：以軍馬<strong>借代</strong>戰爭與動亂，凝練有力。</li>
+              <li><span class="highlight">憑軒</span>：倚靠窗欄，前後呼應首聯「上岳陽樓」。</li>
+              <li><span class="highlight">涕泗流</span>：由己及國，憂念北方戰火與蒼生苦難，完成主題昇華。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔍 杜甫與一般文人的不同</h3>
+          <p>詩人雖身處「老病孤舟」的絕境，卻沒有停留在個人哀怨，而是把眼淚獻給戰亂中的天下百姓，這正是「詩聖」胸懷的最高體現。</p>
+        </div>
+      </section>
+
+      <!-- Slide 6: 結構脈絡與情感對比 -->
+      <section class="slide" data-title="結構與情感脈絡">
+        <div class="slide-header">
+          <span class="slide-kicker">第 6 頁・鑑賞架構</span>
+          <h2>結構脈絡與情感對比</h2>
+        </div>
+        <div class="flow-row">
+          <div class="flow-step">
+            <div class="step-num">1</div>
+            <h4>首聯・期待實現</h4>
+            <p>視角：登樓起筆<br>情緒：久仰成真</p>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">2</div>
+            <h4>頷聯・壯闊震撼</h4>
+            <p>視角：遠眺天地<br>情緒：雄渾開闊</p>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">3</div>
+            <h4>頸聯・身世悲涼</h4>
+            <p>視角：收束孤舟<br>情緒：貧病孤寂</p>
+          </div>
+          <div class="flow-step">
+            <div class="step-num">4</div>
+            <h4>尾聯・憂國傷時</h4>
+            <p>視角：遠想關山<br>情緒：悲憤流涕</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>空間對比</h3>
+            <p><strong>天地乾坤之大</strong> vs. <strong>一葉孤舟之小</strong>，以廣袤空間反襯詩人渺小無依。</p>
+          </div>
+          <div class="card amber">
+            <h3>動靜與時間</h3>
+            <p><strong>自然日夜永恆</strong> vs. <strong>人生老病短促</strong>，突顯歲月不居與戰亂動盪。</p>
+          </div>
+          <div class="card">
+            <h3>情感推展</h3>
+            <p><strong>個人身世之悲</strong> → <strong>家國天下之憂</strong>，使全詩兼具高度與深度。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 7: 3D 翻卡互動學習 -->
+      <section class="slide" data-title="3D 翻卡互動學習">
+        <div class="slide-header">
+          <span class="slide-kicker">第 7 頁・互動記憶（點擊卡片翻轉）</span>
+          <h2>3D 翻卡：字詞注釋、修辭解析與核心觀念</h2>
+        </div>
+        <div class="flip-grid">
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-tag">字詞注釋</span>
+                <strong>「吳楚東南坼」的「坼」是什麼意思？</strong>
+                <span class="flip-hint">點擊翻看解析 ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="flip-tag">解析</span>
+                <p>讀作 <strong>ㄔㄜˋ</strong>，意為「裂開、劃開」。形容洞庭湖水面浩大，彷彿把古時吳國與楚國的地域在東南方向分開。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-tag">字詞注釋</span>
+                <strong>「憑軒涕泗流」的「憑軒」與「涕泗」是指什麼？</strong>
+                <span class="flip-hint">點擊翻看解析 ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="flip-tag">解析</span>
+                <p>「憑軒」指倚靠著樓閣的窗欄或欄杆；「涕」指眼淚，「泗」指鼻涕，形容悲痛至極。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-tag">修辭解析</span>
+                <strong>「戎馬關山北」運用了什麼修辭法？</strong>
+                <span class="flip-hint">點擊翻看解析 ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="flip-tag">解析</span>
+                <p><strong>借代法</strong>。以軍馬、戰車（「戎馬」）借代「戰爭、戰亂」，精簡凝練地呈現北方邊境動盪不安的局勢。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-tag">修辭解析</span>
+                <strong>「吳楚東南坼，乾坤日夜浮」在寫景上運用了哪些手法？</strong>
+                <span class="flip-hint">點擊翻看解析 ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="flip-tag">解析</span>
+                <p><strong>誇飾與動態化</strong>，加上工整<strong>對偶</strong>。將湖水誇飾為劃開大地的力量，讓天地彷彿日夜浮動水上，塑造雄渾氣象。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-tag">核心觀念</span>
+                <strong>本詩從「頷聯」到「頸聯」的寫作手法有何特色？</strong>
+                <span class="flip-hint">點擊翻看解析 ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="flip-tag">解析</span>
+                <p><strong>以壯景襯哀情／大小對比</strong>。前兩句天地壯闊、氣象萬千，反而更強烈襯托出頸聯「老病孤舟」的渺小與孤寂。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-card" tabindex="0">
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flip-tag">核心觀念</span>
+                <strong>為何尾聯展現了杜甫不同於一般失意文人的胸懷？</strong>
+                <span class="flip-hint">點擊翻看解析 ↻</span>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="flip-tag">解析</span>
+                <p>杜甫雖自身老病孤寂，卻不沉溺於個人哀怨，而是將悲痛延伸至北方戰火與百姓苦難，體現<strong>憂國憂民</strong>的情懷。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 8: 隨堂測驗（一） -->
+      <section class="slide" data-title="隨堂測驗（1–3 題）">
+        <div class="slide-header">
+          <span class="slide-kicker">第 8 頁・進階分析測驗（一）</span>
+          <h2>隨堂小測驗（第 1–3 題）</h2>
+        </div>
+        <div class="quiz-list" id="quizPart1"></div>
+      </section>
+
+      <!-- Slide 9: 隨堂測驗（二） -->
+      <section class="slide" data-title="隨堂測驗（4–5 題）">
+        <div class="slide-header">
+          <span class="slide-kicker">第 9 頁・進階分析測驗（二）</span>
+          <h2>隨堂小測驗（第 4–5 題與計分）</h2>
+        </div>
+        <div class="score-panel">
+          <div class="score-stats">
+            <div class="stat-box">已作答<strong id="answeredCount">0</strong> / 5</div>
+            <div class="stat-box">答對題數<strong id="correctCount">0</strong></div>
+            <div class="stat-box">目前得分<strong id="scorePercent">0%</strong></div>
+          </div>
+          <button class="reset-btn" id="resetQuizBtn" type="button">重新作答全部題目</button>
+        </div>
+        <div class="quiz-list" id="quizPart2"></div>
+      </section>
+
+      <!-- Slide 10: 總結與延伸思考 -->
+      <section class="slide" data-title="總結與延伸思考">
+        <div class="slide-header">
+          <span class="slide-kicker">第 10 頁・課堂總結</span>
+          <h2>核心重點回顧與延伸思考</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>🌊 氣象宏大</h3>
+            <p>頷聯以「坼、浮」二字寫盡洞庭湖的雄渾氣勢與包納天地的張力。</p>
+          </div>
+          <div class="card amber">
+            <h3>⚖ 轉折深刻</h3>
+            <p>視角由浩瀚乾坤急轉至「老病孤舟」，形成強烈的情感反差。</p>
+          </div>
+          <div class="card">
+            <h3>❤ 精神境界</h3>
+            <p>尾聯由己及國，憂念北方戰事，彰顯沉鬱頓挫的詩聖情懷。</p>
+          </div>
+        </div>
+        <div class="card amber">
+          <h3>💬 課堂延伸思考與討論</h3>
+          <ul>
+            <li>如果把頸聯的<strong>「孤舟」</strong>換成<strong>「畫舫」</strong>，全詩的氛圍與情感會產生什麼改變？</li>
+            <li>在當代社會中，我們該如何理解「身處困境，仍關心他人與公共議題」的價值？</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部導覽列 -->
+    <footer class="bottombar">
+      <button class="nav-btn" id="prevBtn" type="button">← 上一頁</button>
+      <div class="progress-wrap">
+        <span class="progress-text" id="progressText">第 1 / 10 頁</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <button class="nav-btn" id="nextBtn" type="button">下一頁 →</button>
+    </footer>
+  </div>
+
+  <!-- 頁碼總覽網格 -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="頁碼總覽">
+    <div class="overview-box">
+      <div class="overview-head">
+        <h3>頁碼總覽（點擊跳轉）</h3>
+        <button class="icon-btn" id="closeOverviewBtn" type="button">關閉 ✕</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let current = 0;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const stage = document.getElementById('stage');
+
+      // 測驗題庫（5 題進階分析）
+      const quizData = [
+        {
+          id: 1,
+          part: 1,
+          q: '1. 下列關於〈登岳陽樓〉頷聯「吳楚東南坼，乾坤日夜浮」的賞析，何者最正確？',
+          options: [
+            'A. 以靜態白描手法刻畫洞庭湖的清幽寧靜',
+            'B. 運用「坼」與「浮」兩字，將湖水寫得氣勢磅礴且具動態感',
+            'C. 藉由吳楚分裂暗諷唐代藩鎮割據、政權分崩離析',
+            'D. 透過日夜更替感嘆自己長年漂泊、歲月虛度'
+          ],
+          answer: 1,
+          explain: '「坼」突出空間分割的宏大力量，「浮」展現湖面承載天地的動態張力；此聯重在寫景氣象，未直接暗諷藩鎮。'
+        },
+        {
+          id: 2,
+          part: 1,
+          q: '2. 關於「親朋無一字，老病有孤舟」一聯的句法與情感分析，下列何者有誤？',
+          options: [
+            'A. 「無一字」與「有孤舟」形成鮮明對照，強化孤寂感',
+            'B. 上句寫人情斷絕，下句寫晚景淒涼，層層疊加悲意',
+            'C. 詩人藉「孤舟」象徵自己歸隱江湖、超然物外的灑脫',
+            'D. 與頷聯相比，視角從浩瀚天地急轉收束至渺小個人'
+          ],
+          answer: 2,
+          explain: '此處「孤舟」代表晚年貧病、無家可歸的漂泊處境，並非歸隱灑脫。'
+        },
+        {
+          id: 3,
+          part: 1,
+          q: '3. 全詩「昔聞」與「今上」的呼應，在結構上有什麼作用？',
+          options: [
+            'A. 暗示岳陽樓實際景致不如傳聞中壯麗',
+            'B. 交代登樓緣由，並帶出後文由景入情的敘事脈絡',
+            'C. 強調杜甫年輕時曾多次造訪此地',
+            'D. 直接預告尾聯即將描寫北方戰亂'
+          ],
+          answer: 1,
+          explain: '「昔聞／今上」以今昔對比點出久仰成真的心境，順勢開啟登樓遠眺的視角。'
+        },
+        {
+          id: 4,
+          part: 2,
+          q: '4. 杜甫寫作〈登岳陽樓〉時，情感層次經歷了「期待 → 震撼 → 悲涼 → 憂憤」。其中將情感推向最高峰、由個人苦難昇華為家國關懷的是哪一聯？',
+          options: [
+            'A. 首聯：昔聞洞庭水，今上岳陽樓',
+            'B. 頷聯：吳楚東南坼，乾坤日夜浮',
+            'C. 頸聯：親朋無一字，老病有孤舟',
+            'D. 尾聯：戎馬關山北，憑軒涕泗流'
+          ],
+          answer: 3,
+          explain: '尾聯跳脫個人老病與孤寂，關心北方戰事與國家安危，完成全詩主題昇華。'
+        },
+        {
+          id: 5,
+          part: 2,
+          q: '5. 比較孟浩然〈臨洞庭湖贈張丞相〉「氣蒸雲夢澤，波撼岳陽城」與杜甫「吳楚東南坼，乾坤日夜浮」，兩者的共同特色為何？',
+          options: [
+            'A. 皆以細膩花鳥小景抒發隱逸情懷',
+            'B. 皆運用豪放誇飾與動態動詞，展現洞庭湖的雄渾氣勢',
+            'C. 皆在詩末表達自己即將赴京任官的喜悅',
+            'D. 皆嚴格避開對仗，呈現散文化古體詩風格'
+          ],
+          answer: 1,
+          explain: '「蒸／撼」與「坼／浮」皆為極具張力的動詞，將洞庭湖描寫得雄奇壯闊；兩者皆為五言律詩，頷聯皆用工整對偶。'
+        }
+      ];
+
+      let quizState = {};
+
+      function updateSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        current = index;
+        slides.forEach((s, i) => {
+          s.classList.remove('active', 'prev');
+          if (i === current) {
+            s.classList.add('active');
+            s.scrollTop = 0;
+          } else if (i < current) {
+            s.classList.add('prev');
+          }
+        });
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === totalSlides - 1;
+        progressText.textContent = `第 ${current + 1} / ${totalSlides} 頁`;
+        progressFill.style.width = `${((current + 1) / totalSlides) * 100}%`;
+        renderOverview();
+      }
+
+      // 頁碼總覽網格
+      function renderOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ov-item' + (i === current ? ' current' : '');
+          btn.innerHTML = `<span class="ov-num">第 ${i + 1} 頁</span><span class="ov-title">${s.dataset.title || ''}</span>`;
+          btn.addEventListener('click', () => {
+            updateSlide(i);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      overviewBtn.addEventListener('click', () => {
+        renderOverview();
+        overviewModal.classList.add('open');
+      });
+      closeOverviewBtn.addEventListener('click', () => overviewModal.classList.remove('open'));
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) overviewModal.classList.remove('open');
+      });
+
+      // 按鈕與鍵盤控制
+      prevBtn.addEventListener('click', () => updateSlide(current - 1));
+      nextBtn.addEventListener('click', () => updateSlide(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (overviewModal.classList.contains('open')) {
+          if (e.key === 'Escape') overviewModal.classList.remove('open');
+          return;
+        }
+        if (['ArrowRight', 'PageDown', ' '].includes(e.key)) {
+          e.preventDefault();
+          updateSlide(current + 1);
+        } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+          e.preventDefault();
+          updateSlide(current - 1);
+        }
+      });
+
+      // 手機觸控左右滑動
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) updateSlide(current + 1);
+          else updateSlide(current - 1);
+        }
+      }, { passive: true });
+
+      // 全螢幕切換
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
+      });
+
+      // 3D 翻卡互動
+      document.querySelectorAll('.flip-card').forEach((card) => {
+        const toggle = () => card.classList.toggle('flipped');
+        card.addEventListener('click', toggle);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle();
+          }
+        });
+      });
+
+      // 渲染測驗
+      function renderQuiz() {
+        const part1 = document.getElementById('quizPart1');
+        const part2 = document.getElementById('quizPart2');
+        part1.innerHTML = '';
+        part2.innerHTML = '';
+
+        quizData.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'quiz-card';
+
+          const qEl = document.createElement('div');
+          qEl.className = 'quiz-q';
+          qEl.textContent = item.q;
+          card.appendChild(qEl);
+
+          const optsWrap = document.createElement('div');
+          optsWrap.className = 'quiz-options';
+
+          const fb = document.createElement('div');
+          fb.className = 'quiz-feedback';
+
+          const picked = quizState[item.id];
+          const isAnswered = picked !== undefined;
+
+          item.options.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = optText;
+            if (isAnswered) {
+              btn.disabled = true;
+              if (idx === item.answer) btn.classList.add('correct');
+              else if (idx === picked && picked !== item.answer) btn.classList.add('wrong');
+            }
+            btn.addEventListener('click', () => {
+              if (quizState[item.id] !== undefined) return;
+              quizState[item.id] = idx;
+              renderQuiz();
+              updateScore();
+            });
+            optsWrap.appendChild(btn);
+          });
+
+          if (isAnswered) {
+            const ok = picked === item.answer;
+            fb.classList.add('show', ok ? 'ok' : 'err');
+            fb.innerHTML = `<strong>${ok ? '✔ 答對了！' : '✘ 答錯了。'}</strong> ${item.explain}`;
+          }
+
+          card.appendChild(optsWrap);
+          card.appendChild(fb);
+          (item.part === 1 ? part1 : part2).appendChild(card);
+        });
+      }
+
+      function updateScore() {
+        const answered = Object.keys(quizState).length;
+        const correct = quizData.filter((q) => quizState[q.id] === q.answer).length;
+        const pct = Math.round((correct / quizData.length) * 100);
+        document.getElementById('answeredCount').textContent = answered;
+        document.getElementById('correctCount').textContent = correct;
+        document.getElementById('scorePercent').textContent = `${pct}%`;
+      }
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizState = {};
+        renderQuiz();
+        updateScore();
+      });
+
+      // 初始化
+      renderQuiz();
+      updateScore();
+      updateSlide(0);
+    })();
+  </script>
+</body>
+</html>
