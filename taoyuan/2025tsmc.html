@@ -3,1943 +3,1599 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2025 年台積電年報分析｜投資人法說會年度經營總結</title>
+<title>台積電 2025 年度年報｜投資人法說會互動簡報 (2330 / NYSE: TSM)</title>
 <style>
-:root {
-  --bg-page: #f5f5f4;
-  --bg-card: #ffffff;
-  --bg-dark: #1c1917;
-  --bg-dark-2: #292524;
-  --ink: #1c1917;
-  --ink-muted: #57534e;
-  --ink-light: #78716c;
-  --border: #e7e5e4;
-  --border-dark: #44403c;
-  --brand-red: #dc2626;
-  --brand-red-dark: #b91c1c;
-  --brand-red-soft: #fef2f2;
-  --status-green: #16a34a;
-  --status-green-bg: #f0fdf4;
-  --status-amber: #d97706;
-  --status-amber-bg: #fffbeb;
-  --status-red: #dc2626;
-  --status-red-bg: #fef2f2;
-  --slate-blue: #334155;
-  --radius: 12px;
-  --shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
-  --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.14);
-  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-}
+  :root {
+    --bg-dark: #1c1917;
+    --bg-dark-2: #292524;
+    --bg-light: #f8fafc;
+    --surface-light: #ffffff;
+    --surface-dark: rgba(255,255,255,0.06);
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-dark: #991b1b;
+    --text-dark: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --text-on-dark: #f8fafc;
+    --text-on-dark-muted: #cbd5e1;
+    --border: #e2e8f0;
+    --border-dark: rgba(255,255,255,0.14);
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --slate: #334155;
+    --radius: 14px;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body {
-  width: 100%; height: 100%;
-  font-family: var(--font);
-  background: var(--bg-dark);
-  color: var(--ink);
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+  }
 
-.deck-shell {
-  display: flex;
-  flex-direction: column;
-  width: 100vw;
-  height: 100vh;
-  background: var(--bg-page);
-  position: relative;
-}
+  /* Deck wrapper */
+  .deck {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+  }
 
-/* Slides viewport */
-.slides-viewport {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-}
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: clamp(18px, 2.6vw, 34px) clamp(20px, 4vw, 56px) 74px;
+    overflow-y: auto;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .slide.active {
+    display: flex;
+    opacity: 1;
+    z-index: 2;
+  }
 
-.slide {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-page);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateX(24px);
-  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
-}
-.slide.active {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(0);
-  z-index: 2;
-}
-.slide.dark-slide {
-  background: linear-gradient(135deg, #1c1917 0%, #292524 65%, #1c1917 100%);
-  color: #fafaf9;
-}
+  /* Dual themes */
+  .slide-dark {
+    background:
+      radial-gradient(circle at 82% 28%, rgba(220,38,38,0.18), transparent 45%),
+      radial-gradient(circle at 12% 88%, rgba(148,163,184,0.10), transparent 40%),
+      linear-gradient(145deg, #111110 0%, #1c1917 55%, #27221f 100%);
+    color: var(--text-on-dark);
+  }
+  .slide-light {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    color: var(--text-dark);
+  }
 
-/* Top corporate header */
-.slide-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 32px 10px;
-  border-bottom: 1px solid var(--border);
-  background: #ffffff;
-  flex-shrink: 0;
-}
-.dark-slide .slide-header {
-  background: rgba(28, 25, 23, 0.85);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-.brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.brand-logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-.brand-logo-text strong {
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-.dark-slide .brand-logo-text strong { color: #fafaf9; }
-.brand-logo-text span {
-  font-size: 11px;
-  color: var(--ink-light);
-  letter-spacing: 0.04em;
-}
-.dark-slide .brand-logo-text span { color: #a8a29e; }
+  /* Top brand header on inner slides */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: clamp(12px, 1.8vw, 20px);
+    flex-shrink: 0;
+  }
+  .brand-lockup {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-name {
+    display: flex; flex-direction: column; line-height: 1.15;
+  }
+  .brand-name strong {
+    font-size: 13px; letter-spacing: 0.04em; color: var(--text-dark);
+  }
+  .slide-dark .brand-name strong { color: #f8fafc; }
+  .brand-name span {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle);
+  }
+  .slide-dark .brand-name span { color: #94a3b8; }
 
-.header-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.badge-public {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--bg-dark);
-  color: #fff;
-  letter-spacing: 0.05em;
-}
-.dark-slide .badge-public {
-  background: var(--brand-red);
-  color: #fff;
-}
-.chapter-tag {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--brand-red);
-  border-left: 2px solid var(--brand-red);
-  padding-left: 8px;
-}
-.dark-slide .chapter-tag {
-  color: #fca5a5;
-  border-left-color: #ef4444;
-}
+  .slide-tools-btn {
+    position: fixed; top: 14px; right: 18px; z-index: 40;
+    background: rgba(28, 25, 23, 0.85);
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: background 0.18s, transform 0.18s;
+  }
+  .slide-tools-btn:hover { background: var(--red); border-color: var(--red); }
 
-/* Main content area */
-.slide-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 32px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+  /* Titles & Kickers */
+  .section-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--red);
+    margin-bottom: 6px;
+  }
+  .section-kicker::before {
+    content: ""; width: 18px; height: 2px; background: var(--red); display: inline-block;
+  }
+  .action-title {
+    font-size: clamp(20px, 2.35vw, 30px);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+    color: var(--text-dark);
+    flex-shrink: 0;
+  }
+  .slide-dark .action-title { color: #ffffff; }
+  .lead-note {
+    font-size: clamp(12.5px, 1.05vw, 14px);
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
 
-.action-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.action-title {
-  font-size: clamp(20px, 2.2vw, 28px);
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-.dark-slide .action-title { color: #ffffff; }
-.action-subtitle {
-  font-size: clamp(13px, 1.15vw, 15px);
-  color: var(--ink-muted);
-  line-height: 1.45;
-}
-.dark-slide .action-subtitle { color: #d6d3d1; }
+  /* Cover layout */
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: clamp(20px, 3vw, 44px);
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+  }
+  .cover-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(220,38,38,0.45);
+    background: rgba(220,38,38,0.12);
+    color: #fca5a5;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+  .cover-year {
+    font-size: clamp(14px, 1.3vw, 18px);
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.16em;
+    margin-bottom: 8px;
+  }
+  .cover-title {
+    font-size: clamp(28px, 3.6vw, 48px);
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+  .cover-title .accent { color: #ef4444; }
+  .cover-bluf {
+    font-size: clamp(14px, 1.2vw, 16px);
+    line-height: 1.65;
+    color: #cbd5e1;
+    border-left: 3px solid var(--red);
+    padding-left: 14px;
+    margin-bottom: 24px;
+    max-width: 600px;
+  }
+  .cover-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .cover-stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 14px 14px;
+  }
+  .cover-stat .label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+  .cover-stat .val { font-size: clamp(20px, 2vw, 26px); font-weight: 800; color: #fff; }
+  .cover-stat .sub { font-size: 11.5px; color: #4ade80; font-weight: 700; margin-top: 2px; }
+  .cover-meta {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    font-size: 12px; color: #94a3b8;
+    padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .canvas-panel {
+    position: relative;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 12px;
+    height: clamp(290px, 44vw, 440px);
+    display: flex; flex-direction: column;
+  }
+  .canvas-panel canvas {
+    width: 100%; height: 100%; display: block; border-radius: 10px;
+  }
+  .canvas-caption {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #94a3b8; margin-top: 8px; padding: 0 4px;
+  }
 
-/* Slide footer */
-.slide-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 32px;
-  font-size: 11px;
-  color: var(--ink-light);
-  background: #ffffff;
-  border-top: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.dark-slide .slide-footer {
-  background: rgba(28, 25, 23, 0.9);
-  color: #a8a29e;
-  border-top: 1px solid rgba(255,255,255,0.1);
-}
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 
-/* Cover slide layout */
-.cover-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  gap: 28px;
-  align-items: center;
-  padding: 12px 0;
-}
-.cover-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #fca5a5;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-}
-.cover-eyebrow::before {
-  content: "";
-  width: 24px; height: 2px;
-  background: var(--brand-red);
-}
-.cover-title {
-  font-size: clamp(28px, 3.8vw, 48px);
-  font-weight: 900;
-  line-height: 1.18;
-  color: #fff;
-  margin-bottom: 14px;
-}
-.cover-title em {
-  color: #ef4444;
-  font-style: normal;
-}
-.cover-bluf {
-  font-size: clamp(14px, 1.35vw, 17px);
-  line-height: 1.65;
-  color: #d6d3d1;
-  border-left: 3px solid var(--brand-red);
-  padding-left: 14px;
-  margin-bottom: 22px;
-}
-.cover-highlights {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.cover-stat {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-}
-.cover-stat .label { font-size: 12px; color: #a8a29e; margin-bottom: 4px; }
-.cover-stat .value { font-size: clamp(20px, 2vw, 26px); font-weight: 800; color: #fff; }
-.cover-stat .delta { font-size: 12px; font-weight: 700; color: #4ade80; margin-top: 2px; }
-.cover-meta-line {
-  margin-top: 20px;
-  font-size: 12px;
-  color: #a8a29e;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.cover-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  .card {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(14px, 1.5vw, 20px);
+    box-shadow: var(--shadow);
+  }
+  .card-dark {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: var(--radius);
+    padding: clamp(16px, 1.6vw, 22px);
+  }
+  .card h3 {
+    font-size: 14.5px; font-weight: 700; margin-bottom: 10px;
+    color: var(--text-dark); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-dark h3 { color: #fff; font-size: 15px; margin-bottom: 10px; }
 
-/* Grids & Cards */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.grid-12-8 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
-.grid-8-12 { display: grid; grid-template-columns: 1fr 1.45fr; gap: 16px; }
+  /* KPI Card */
+  .kpi-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .status-dot::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+  }
+  .status-green { background: var(--green-soft); color: #15803d; }
+  .status-green::before { background: var(--green); }
+  .status-amber { background: var(--amber-soft); color: #b45309; }
+  .status-amber::before { background: var(--amber); }
+  .status-red { background: var(--red-soft); color: #b91c1c; }
+  .status-red::before { background: var(--red); }
 
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.card-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.card-note {
-  font-size: 12px;
-  color: var(--ink-muted);
-  line-height: 1.5;
-}
+  .kpi-val {
+    font-size: clamp(24px, 2.4vw, 33px);
+    font-weight: 900;
+    color: var(--text-dark);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .kpi-delta { font-size: 12.5px; font-weight: 700; color: #15803d; }
+  .kpi-sub { font-size: 11.5px; color: var(--text-subtle); }
+  .progress-track {
+    width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 2px;
+  }
+  .progress-fill { height: 100%; background: var(--red); border-radius: 999px; }
 
-/* KPI Dashboard Cards */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-.kpi-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--brand-red);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.kpi-card.green { border-top-color: var(--status-green); }
-.kpi-card.amber { border-top-color: var(--status-amber); }
-.kpi-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-.status-pill.green { background: var(--status-green-bg); color: var(--status-green); }
-.status-pill.amber { background: var(--status-amber-bg); color: var(--status-amber); }
-.status-pill.red { background: var(--status-red-bg); color: var(--status-red); }
-.status-dot {
-  width: 7px; height: 7px; border-radius: 50%; background: currentColor;
-}
-.kpi-value {
-  font-size: clamp(22px, 2.3vw, 30px);
-  font-weight: 900;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-}
-.kpi-value small {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-light);
-  margin-left: 3px;
-}
-.kpi-delta {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--status-green);
-}
-.kpi-delta.neutral { color: var(--ink-muted); }
-.progress-track {
-  width: 100%; height: 6px;
-  background: #e7e5e4;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--status-green);
-}
-.progress-fill.red { background: var(--brand-red); }
-.progress-fill.amber { background: var(--status-amber); }
-.kpi-foot {
-  font-size: 11px;
-  color: var(--ink-light);
-  display: flex;
-  justify-content: space-between;
-}
+  /* Tabs */
+  .tab-bar {
+    display: inline-flex; flex-wrap: wrap; gap: 6px;
+    background: #e2e8f0; padding: 4px; border-radius: 10px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--slate);
+    padding: 7px 14px; border-radius: 7px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: #ffffff; color: var(--red);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 
-/* Tabs */
-.tab-bar {
-  display: inline-flex;
-  gap: 6px;
-  background: #e7e5e4;
-  padding: 4px;
-  border-radius: 10px;
-  align-self: flex-start;
-  flex-wrap: wrap;
-}
-.tab-btn {
-  border: none;
-  background: transparent;
-  padding: 6px 14px;
-  border-radius: 7px;
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: all 0.18s;
-}
-.tab-btn.active {
-  background: var(--bg-dark);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-}
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
+  /* Tables */
+  .data-table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  .data-table th {
+    text-align: left; padding: 9px 10px;
+    background: #f1f5f9; color: #334155; font-weight: 700;
+    border-bottom: 2px solid #cbd5e1;
+  }
+  .data-table td {
+    padding: 9px 10px; border-bottom: 1px solid #e2e8f0; color: #1e293b;
+    vertical-align: top; line-height: 1.45;
+  }
+  .data-table tr.highlight td { background: #fef2f2; font-weight: 600; }
 
-/* Tables */
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.data-table th {
-  background: var(--bg-dark);
-  color: #fafaf9;
-  font-weight: 700;
-  text-align: left;
-  padding: 9px 12px;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-}
-.data-table th.num, .data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.data-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--ink);
-  vertical-align: middle;
-}
-.data-table tr:nth-child(even) td { background: #fafaf9; }
-.data-table tr.highlight td { background: var(--brand-red-soft); font-weight: 700; }
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+  }
+  .badge-p1 { background: #dc2626; color: #fff; }
+  .badge-p2 { background: #1e293b; color: #fff; }
+  .badge-p3 { background: #64748b; color: #fff; }
 
-/* Callout & Key takeaways */
-.callout {
-  background: var(--brand-red-soft);
-  border-left: 4px solid var(--brand-red);
-  padding: 10px 14px;
-  border-radius: 0 8px 8px 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #450a0a;
-}
-.callout.dark {
-  background: #f5f5f4;
-  border-left-color: var(--bg-dark);
-  color: var(--ink);
-}
-.bullet-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.bullet-list li {
-  position: relative;
-  padding-left: 16px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-muted);
-}
-.bullet-list li::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 7px;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--brand-red);
-}
-.bullet-list li strong { color: var(--ink); }
+  /* Lists */
+  .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; }
+  .clean-list li { padding-left: 14px; position: relative; }
+  .clean-list li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+  }
+  .slide-dark .clean-list li { color: #e2e8f0; }
 
-/* SVG interactive hover */
-.svg-wrap { width: 100%; overflow: visible; }
-.svg-wrap svg { width: 100%; height: auto; display: block; }
-.hoverable { cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
-.hoverable:hover { opacity: 0.85; }
+  /* Roadmap */
+  .roadmap {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+    position: relative; margin-top: 8px;
+  }
+  .roadmap-step {
+    background: #fff; border: 1px solid var(--border);
+    border-top: 4px solid var(--slate);
+    border-radius: 12px; padding: 14px 14px;
+    box-shadow: var(--shadow);
+  }
+  .roadmap-step.current { border-top-color: var(--red); background: #fffafb; }
+  .roadmap-step .rm-date {
+    font-size: 11px; font-weight: 800; color: var(--red);
+    letter-spacing: 0.06em; margin-bottom: 4px;
+  }
+  .roadmap-step .rm-title {
+    font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px;
+  }
+  .roadmap-step p { font-size: 12.2px; color: var(--text-muted); line-height: 1.5; }
 
-/* Bottom control bar */
-.control-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 24px;
-  background: var(--bg-dark);
-  color: #fafaf9;
-  gap: 14px;
-  flex-shrink: 0;
-  z-index: 20;
-}
-.ctrl-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ctrl-btn {
-  background: rgba(255,255,255,0.1);
-  color: #fafaf9;
-  border: 1px solid rgba(255,255,255,0.16);
-  border-radius: 7px;
-  padding: 6px 12px;
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: background 0.15s;
-}
-.ctrl-btn:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
-.ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.ctrl-btn.primary { background: var(--brand-red); border-color: var(--brand-red); }
-.ctrl-btn.primary:hover:not(:disabled) { background: var(--brand-red-dark); }
-.ctrl-btn.active-toggle { background: #dc2626; border-color: #ef4444; }
+  /* Footer inside each slide */
+  .slide-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: 11px;
+    color: var(--text-subtle);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .slide-dark .slide-footer { color: #94a3b8; }
 
-.progress-center {
-  flex: 1;
-  max-width: 420px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.deck-progress {
-  flex: 1;
-  height: 5px;
-  background: rgba(255,255,255,0.16);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.deck-progress-bar {
-  height: 100%;
-  background: var(--brand-red);
-  transition: width 0.25s ease;
-}
-.slide-counter {
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  min-width: 52px;
-  text-align: center;
-  color: #e7e5e4;
-}
+  /* Bottom navigation bar */
+  .nav-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px;
+    background: rgba(28, 25, 23, 0.90);
+    color: #f8fafc;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    z-index: 30;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .nav-bar.on-light {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    border-top-color: #e2e8f0;
+  }
+  .nav-progress {
+    position: fixed; left: 0; bottom: 54px; height: 3px; width: 0%;
+    background: var(--red); z-index: 35; transition: width 0.25s ease;
+  }
+  .nav-group { display: flex; align-items: center; gap: 8px; }
+  .nav-btn {
+    border: 1px solid currentColor;
+    background: transparent; color: inherit; opacity: 0.85;
+    border-radius: 7px; padding: 5px 12px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: #fff; opacity: 1; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .page-indicator { font-size: 12.5px; font-weight: 700; min-width: 68px; text-align: center; }
 
-/* Speaker notes drawer */
-.notes-drawer {
-  position: fixed;
-  left: 0; right: 0; bottom: 52px;
-  max-height: 36vh;
-  background: #1c1917;
-  color: #f5f5f4;
-  border-top: 3px solid var(--brand-red);
-  box-shadow: 0 -10px 28px rgba(0,0,0,0.35);
-  padding: 16px 32px;
-  overflow-y: auto;
-  transform: translateY(110%);
-  transition: transform 0.24s ease;
-  z-index: 30;
-}
-.notes-drawer.open { transform: translateY(0); }
-.notes-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.notes-head strong {
-  color: #fca5a5;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-}
-.notes-content {
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: #e7e5e4;
-}
+  /* Tooltip */
+  .svg-tooltip {
+    position: fixed; pointer-events: none; z-index: 100;
+    background: #0f172a; color: #f8fafc;
+    padding: 7px 11px; border-radius: 8px;
+    font-size: 12px; line-height: 1.4;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+    display: none; max-width: 240px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
 
-/* Overview modal */
-.overview-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(28, 25, 23, 0.94);
-  z-index: 50;
-  display: none;
-  flex-direction: column;
-  padding: 24px 32px;
-  overflow-y: auto;
-}
-.overview-modal.open { display: flex; }
-.overview-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #fff;
-  margin-bottom: 18px;
-}
-.overview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 14px;
-}
-.overview-item {
-  background: #292524;
-  border: 1px solid #44403c;
-  border-radius: 10px;
-  padding: 12px 14px;
-  color: #f5f5f4;
-  cursor: pointer;
-  transition: all 0.16s;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.overview-item:hover { border-color: #ef4444; transform: translateY(-2px); }
-.overview-item.current { border-color: var(--brand-red); background: #3b1d1d; }
-.overview-item .num { font-size: 11px; color: #fca5a5; font-weight: 700; }
-.overview-item .ttl { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  /* Speaker notes drawer */
+  .notes-drawer {
+    position: fixed; left: 20px; right: 20px; bottom: 64px; z-index: 45;
+    background: #1c1917; color: #f8fafc;
+    border: 1px solid rgba(220,38,38,0.55);
+    border-radius: 12px; padding: 14px 18px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h4 { font-size: 12px; color: #fca5a5; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .notes-drawer p { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
 
-/* Tooltip */
-#tooltip {
-  position: fixed;
-  pointer-events: none;
-  background: rgba(28, 25, 23, 0.95);
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border-left: 3px solid var(--brand-red);
-  font-size: 12px;
-  line-height: 1.45;
-  box-shadow: var(--shadow-lg);
-  z-index: 100;
-  opacity: 0;
-  transition: opacity 0.12s;
-  max-width: 260px;
-}
-#tooltip.visible { opacity: 1; }
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #ffffff; color: #0f172a;
+    border-radius: 16px; width: min(920px, 100%); max-height: 82vh;
+    overflow-y: auto; padding: 22px 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 16px;
+  }
+  .modal-close {
+    border: none; background: #f1f5f9; color: #0f172a;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 800;
+  }
+  .overview-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;
+  }
+  .ov-item {
+    border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px;
+    cursor: pointer; background: #f8fafc; transition: all 0.15s;
+    text-align: left; font-family: inherit;
+  }
+  .ov-item:hover, .ov-item.current { border-color: var(--red); background: #fef2f2; }
+  .ov-item .ov-num { font-size: 11px; font-weight: 800; color: var(--red); margin-bottom: 4px; }
+  .ov-item .ov-title { font-size: 12.2px; font-weight: 700; color: #0f172a; line-height: 1.35; }
 
-/* Responsive */
-@media (max-width: 960px) {
-  .slide-header, .slide-footer { padding-left: 16px; padding-right: 16px; }
-  .slide-body { padding: 14px 16px; }
-  .cover-grid, .grid-2, .grid-12-8, .grid-8-12 { grid-template-columns: 1fr; }
-  .kpi-grid, .grid-3 { grid-template-columns: repeat(2, 1fr); }
-  .cover-visual { display: none; }
-  .control-bar { padding: 8px 12px; flex-wrap: wrap; }
-  .progress-center { order: -1; max-width: 100%; width: 100%; }
-}
-@media (max-width: 580px) {
-  .kpi-grid, .grid-3, .cover-highlights { grid-template-columns: 1fr; }
-  .ctrl-btn span.lbl { display: none; }
-}
+  .shortcut-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px;
+  }
+  .shortcut-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;
+  }
+  kbd {
+    background: #1e293b; color: #fff; border-radius: 5px;
+    padding: 2px 7px; font-size: 11.5px; font-weight: 700;
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .cover-grid, .grid-2, .grid-3, .kpi-grid, .roadmap, .grid-4, .shortcut-grid {
+      grid-template-columns: 1fr;
+    }
+    .cover-metrics { grid-template-columns: repeat(3, 1fr); }
+    .canvas-panel { height: 260px; }
+  }
+
+  /* Print to PDF */
+  @media print {
+    html, body { overflow: visible !important; height: auto !important; background: #fff !important; }
+    .deck { height: auto !important; overflow: visible !important; }
+    .slide {
+      display: flex !important;
+      opacity: 1 !important;
+      position: relative !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 92vh;
+      overflow: visible !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .nav-bar, .nav-progress, .slide-tools-btn, .notes-drawer, .modal-backdrop, .svg-tooltip {
+      display: none !important;
+    }
+    .tab-panel { display: block !important; margin-bottom: 10px; }
+  }
 </style>
 </head>
 <body>
-<div class="deck-shell" id="deckShell">
 
-  <!-- Reusable inline SVG Logo template injected via JS into .logo-slot -->
-  <div class="slides-viewport" id="slidesViewport">
+<button class="slide-tools-btn" id="toolsBtn" title="放映工具與快捷鍵 (?)">放映工具 · ?</button>
 
-    <!-- ==================== SLIDE 1: 封面與執行摘要 ==================== -->
-    <section class="slide dark-slide active" data-title="AI 結構性需求驅動，2025 年營收與獲利雙創歷史新高" data-notes="開場定調：2025 年（民國 114 年）台積電迎來強勁成長。消費端大型語言模型詞元（token）爆炸式成長、企業 AI 與主權 AI 興起，推升結構性半導體需求；非 AI 終端市場亦觸底溫和復甦。以美元計價，全年營收年增 35.9%、稅後淨利年增 51.2%。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">投資人法說會｜年度經營總結</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="cover-grid">
-          <div>
-            <div class="cover-eyebrow">FY2025 ANNUAL REPORT BRIEFING</div>
-            <h1 class="cover-title">AI 結構性需求驅動<br>2025 年<em>營收與獲利雙創歷史新高</em></h1>
-            <p class="cover-bluf">
-              受惠於生成式 AI、高效能運算（HPC）強勁動能與非 AI 市場溫和復甦，台積公司 2025 年全年合併營收突破 <strong>新台幣 3.81 兆元</strong>，每股盈餘達 <strong>66.25 元</strong>，毛利率攀升至 <strong>59.9%</strong>；2 奈米製程亦於第四季成功以優異良率量產。
-            </p>
-            <div class="cover-highlights">
-              <div class="cover-stat">
-                <div class="label">合併營收（新台幣）</div>
-                <div class="value">3.81 兆</div>
-                <div class="delta">▲ +31.6% YoY（美元 +35.9%）</div>
-              </div>
-              <div class="cover-stat">
-                <div class="label">每股盈餘 EPS</div>
-                <div class="value">66.25 元</div>
-                <div class="delta">▲ +46.4% YoY（淨利 1.72 兆）</div>
-              </div>
-              <div class="cover-stat">
-                <div class="label">全年毛利率</div>
-                <div class="value">59.9%</div>
-                <div class="delta">▲ +3.8 pp（營益率 50.8%）</div>
-              </div>
-            </div>
-            <div class="cover-meta-line">
-              <span>股票代號：2330 (TWSE) / TSM (NYSE)</span>
-              <span>刊印時間：民國 115 年 3 月 12 日</span>
-              <span>操作提示：方向鍵翻頁 / S 鍵講者備註</span>
-            </div>
-          </div>
-          <div class="cover-visual">
-            <svg viewBox="0 0 360 360" width="320" height="320" aria-label="晶圓與全球佈局意象圖">
-              <defs>
-                <radialGradient id="waferGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#dc2626" stop-opacity="0.35"/>
-                  <stop offset="70%" stop-color="#dc2626" stop-opacity="0.06"/>
-                  <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <circle cx="180" cy="180" r="165" fill="url(#waferGlow)"/>
-              <circle cx="180" cy="180" r="136" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="5 5"/>
-              <circle cx="180" cy="180" r="108" fill="#292524" stroke="#dc2626" stroke-width="2.5"/>
-              <!-- Wafer die grid -->
-              <g stroke="rgba(255,255,255,0.16)" stroke-width="1" fill="rgba(220,38,38,0.12)">
-                <rect x="115" y="115" width="30" height="30" rx="2"/>
-                <rect x="148" y="115" width="30" height="30" rx="2" fill="rgba(220,38,38,0.38)"/>
-                <rect x="181" y="115" width="30" height="30" rx="2"/>
-                <rect x="214" y="115" width="30" height="30" rx="2"/>
-                <rect x="115" y="148" width="30" height="30" rx="2"/>
-                <rect x="148" y="148" width="30" height="30" rx="2" fill="rgba(220,38,38,0.55)"/>
-                <rect x="181" y="148" width="30" height="30" rx="2" fill="rgba(220,38,38,0.45)"/>
-                <rect x="214" y="148" width="30" height="30" rx="2"/>
-                <rect x="115" y="181" width="30" height="30" rx="2"/>
-                <rect x="148" y="181" width="30" height="30" rx="2" fill="rgba(220,38,38,0.42)"/>
-                <rect x="181" y="181" width="30" height="30" rx="2" fill="rgba(220,38,38,0.72)"/>
-                <rect x="214" y="181" width="30" height="30" rx="2"/>
-                <rect x="115" y="214" width="30" height="30" rx="2"/>
-                <rect x="148" y="214" width="30" height="30" rx="2"/>
-                <rect x="181" y="214" width="30" height="30" rx="2" fill="rgba(220,38,38,0.32)"/>
-                <rect x="214" y="214" width="30" height="30" rx="2"/>
-              </g>
-              <!-- Global hub nodes -->
-              <circle cx="180" cy="44" r="6" fill="#ef4444"/>
-              <text x="180" y="30" text-anchor="middle" fill="#e7e5e4" font-size="11" font-weight="700">N2 / A16 / A14</text>
-              <circle cx="316" cy="180" r="5" fill="#fafaf9"/>
-              <text x="316" y="198" text-anchor="middle" fill="#a8a29e" font-size="10">USA</text>
-              <circle cx="44" cy="180" r="5" fill="#fafaf9"/>
-              <text x="44" y="198" text-anchor="middle" fill="#a8a29e" font-size="10">EU</text>
-              <circle cx="180" cy="316" r="5" fill="#fafaf9"/>
-              <text x="180" y="334" text-anchor="middle" fill="#a8a29e" font-size="10">JAPAN</text>
-            </svg>
-          </div>
+<div class="deck" id="deck">
+
+  <!-- SLIDE 01: COVER -->
+  <section class="slide slide-dark active" data-theme="dark" data-title="AI 結構性需求驅動，2025 年營收與獲利雙創歷史新高" data-note="魏哲家董事長致股東報告開場主軸：2025 年 AI Token 處理量爆發、企業 AI 與主權 AI 三重動能同步推進，非 AI 終端市場觸底溫和復甦，推動全年營收與每股盈餘雙創歷史新高。">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="brand-lockup">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+          <path d="M9 14h18M9 22h18M14 9v18M22 9v18" stroke="#f8fafc" stroke-width="1.3" opacity="0.75"/>
+          <rect x="14" y="14" width="8" height="8" fill="#dc2626" rx="1"/>
+        </svg>
+        <div class="brand-name">
+          <strong>台灣積體電路製造股份有限公司</strong>
+          <span>TSMC · TWSE: 2330 / NYSE: TSM</span>
         </div>
       </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度（2025 年）年報</span>
-        <span>01 / 15</span>
-      </footer>
-    </section>
+      <div style="font-size:11px;letter-spacing:0.12em;color:#94a3b8;text-transform:uppercase;">INVESTOR BRIEFING · PUBLIC</div>
+    </div>
 
-    <!-- ==================== SLIDE 2: KPI 經營儀表板 ==================== -->
-    <section class="slide" data-title="關鍵財務與營運 KPI 全面超越前期，獲利能力顯著躍升" data-notes="補充重點：2025 年美元計價全年合併營收達 1,224.2 億美元（年增 35.9%），稅後淨利達 552.1 億美元（年增 51.2%）。全年以 305 種不同製程技術，為 534 個客戶生產 12,682 種產品，展現強大平台規模與獲利槓桿。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 1｜營運與財務總覽</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">關鍵財務與營運 KPI 全面超越前期，獲利能力顯著躍升</h2>
-          <p class="action-subtitle">民國 114 年（2025 年）六大核心指標皆達標（綠燈），先進製程與產能利用率推升三率走高。</p>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>合併營收（新台幣）</span><span class="status-pill green"><i class="status-dot"></i>創高</span></div>
-            <div class="kpi-value">38,091<small>億元</small></div>
-            <div class="kpi-delta">▲ +31.6% YoY（113 年：28,943 億元）</div>
-            <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
-            <div class="kpi-foot"><span>美元計價：1,224.2 億美元</span><span>+35.9% YoY</span></div>
+    <div class="cover-grid">
+      <div>
+        <div class="cover-tag">2025 ANNUAL REPORT · 民國一百一十四年度年報</div>
+        <div class="cover-year">FY2025（2025.01 – 2025.12）</div>
+        <h1 class="cover-title">AI 結構性需求驅動<br><span class="accent">營收與獲利雙創歷史新高</span></h1>
+        <p class="cover-bluf">
+          憑藉先進製程技術領先與廣泛客戶基礎，2025 年全球晶圓製造 2.0 產業年增 16%，台積電以美元計營收年增 35.9%，2 奈米於 Q4 成功以優異良率進入量產。
+        </p>
+        <div class="cover-metrics">
+          <div class="cover-stat">
+            <div class="label">合併營收（新台幣）</div>
+            <div class="val">3.81 兆</div>
+            <div class="sub">▲ YoY +31.6%</div>
           </div>
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>稅後淨利（母公司業主）</span><span class="status-pill green"><i class="status-dot"></i>創高</span></div>
-            <div class="kpi-value">17,179<small>億元</small></div>
-            <div class="kpi-delta">▲ +46.4% YoY（EPS 66.25 元）</div>
-            <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
-            <div class="kpi-foot"><span>美元計價：552.1 億美元</span><span>+51.2% YoY</span></div>
+          <div class="cover-stat">
+            <div class="label">每股盈餘（EPS）</div>
+            <div class="val">66.25 元</div>
+            <div class="sub">▲ YoY +46.4%</div>
           </div>
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>毛利率</span><span class="status-pill green"><i class="status-dot"></i>優異</span></div>
-            <div class="kpi-value">59.9<small>%</small></div>
-            <div class="kpi-delta">▲ +3.8 個百分點（113 年：56.1%）</div>
-            <div class="progress-track"><div class="progress-fill red" style="width:59.9%"></div></div>
-            <div class="kpi-foot"><span>ASP 提升與成本改善</span><span>目標達標</span></div>
-          </div>
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>營業利益率 / 稅後純益率</span><span class="status-pill green"><i class="status-dot"></i>擴張</span></div>
-            <div class="kpi-value">50.8<small>% / 45.1%</small></div>
-            <div class="kpi-delta">▲ 營益率 +5.1 pp｜純益率 +4.6 pp</div>
-            <div class="progress-track"><div class="progress-fill red" style="width:50.8%"></div></div>
-            <div class="kpi-foot"><span>113 年營益率：45.7%</span><span>113 年純益率：40.5%</span></div>
-          </div>
-          <div class="kpi-card amber">
-            <div class="kpi-head"><span>晶圓出貨量（12 吋約當）</span><span class="status-pill amber"><i class="status-dot"></i>成長</span></div>
-            <div class="kpi-value">1,500<small>萬片</small></div>
-            <div class="kpi-delta">▲ +16.3% YoY（113 年：1,290 萬片）</div>
-            <div class="progress-track"><div class="progress-fill amber" style="width:88%"></div></div>
-            <div class="kpi-foot"><span>年產能：逾 1,700 萬片</span><span>305 種製程</span></div>
-          </div>
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>年度現金股利配發總額</span><span class="status-pill green"><i class="status-dot"></i>遞增</span></div>
-            <div class="kpi-value">18.0<small>元／股</small></div>
-            <div class="kpi-delta">▲ +28.6% YoY（113 年：14.0 元）</div>
-            <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
-            <div class="kpi-foot"><span>534 家客戶</span><span>12,682 種產品</span></div>
+          <div class="cover-stat">
+            <div class="label">全年毛利率</div>
+            <div class="val">59.9%</div>
+            <div class="sub">▲ +3.8 ppts</div>
           </div>
         </div>
-        <div class="callout dark">
-          <strong>管理層重點摘要：</strong>2025 年台積電晶圓銷售金額有 <strong>74%</strong> 來自 7 奈米及以下先進製程（高於 2024 年的 69%），研發費用提高至 <strong>79.2 億美元</strong>，持續深化技術護城河。
+        <div class="cover-meta">
+          <span>匯報對象：投資人法說會</span>
+          <span>刊印日期：2026-03-12（民國 115 年 3 月 12 日）</span>
+          <span>機密等級：公開（Public）</span>
         </div>
       </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.010–012）</span>
-        <span>02 / 15</span>
-      </footer>
-    </section>
 
-    <!-- ==================== SLIDE 3: 損益表現與三率分析 ==================== -->
-    <section class="slide" data-title="毛利率與營業利益率同步擴張，展現強勁定價權與規模效益" data-notes="投資人 Q&A 焦點：新台幣計價營收增幅 31.6% 低於美元計價 35.9%，主因匯率變動部分抵銷成長；但產能利用率上升、平均售價（ASP）提升與成本控管，仍推升合併毛利率跳升至 59.9%、營業淨利年增 46%。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 6｜財務績效分析</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">毛利率與營業利益率同步擴張，展現強勁定價權與規模效益</h2>
-          <p class="action-subtitle">切換下方頁籤可檢視新台幣與美元雙幣別 113 vs. 114 年度損益成長對比。</p>
-        </div>
-        <div class="tab-bar" data-tab-group="fin">
-          <button class="tab-btn active" data-target="fin-twd">新台幣（億元）</button>
-          <button class="tab-btn" data-target="fin-usd">美元（億美元）</button>
-        </div>
-        <div class="grid-12-8">
-          <div class="card">
-            <div class="tab-panel active" id="fin-twd">
-              <div class="card-title"><span>合併損益關鍵項目比較（113 vs. 114 年，新台幣億元）</span></div>
-              <div class="svg-wrap">
-                <svg viewBox="0 0 560 265" aria-label="新台幣損益比較長條圖">
-                  <!-- Grid lines -->
-                  <g stroke="#e7e5e4" stroke-width="1">
-                    <line x1="55" y1="30" x2="540" y2="30"/>
-                    <line x1="55" y1="75" x2="540" y2="75"/>
-                    <line x1="55" y1="120" x2="540" y2="120"/>
-                    <line x1="55" y1="165" x2="540" y2="165"/>
-                    <line x1="55" y1="210" x2="540" y2="210" stroke="#a8a29e"/>
-                  </g>
-                  <g font-size="10" fill="#78716c" text-anchor="end">
-                    <text x="48" y="34">40,000</text>
-                    <text x="48" y="79">30,000</text>
-                    <text x="48" y="124">20,000</text>
-                    <text x="48" y="169">10,000</text>
-                    <text x="48" y="214">0</text>
-                  </g>
-                  <!-- Revenue -->
-                  <rect class="hoverable" x="80" y="79.8" width="38" height="130.2" rx="4" fill="#a8a29e" data-tip="113 年合併營收：28,943 億元"/>
-                  <rect class="hoverable" x="122" y="38.6" width="38" height="171.4" rx="4" fill="#dc2626" data-tip="114 年合併營收：38,091 億元（+31.6%）"/>
-                  <text x="99" y="74" font-size="9" fill="#57534e" text-anchor="middle">28,943</text>
-                  <text x="141" y="32" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">38,091</text>
-                  <text x="120" y="229" font-size="11" font-weight="700" fill="#1c1917" text-anchor="middle">營業收入淨額</text>
-                  <!-- Gross Profit -->
-                  <rect class="hoverable" x="200" y="136.9" width="38" height="73.1" rx="4" fill="#a8a29e" data-tip="113 年營業毛利：16,244 億元"/>
-                  <rect class="hoverable" x="242" y="107.3" width="38" height="102.7" rx="4" fill="#dc2626" data-tip="114 年營業毛利：22,813 億元（+40.4%）"/>
-                  <text x="219" y="131" font-size="9" fill="#57534e" text-anchor="middle">16,244</text>
-                  <text x="261" y="101" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">22,813</text>
-                  <text x="240" y="229" font-size="11" font-weight="700" fill="#1c1917" text-anchor="middle">營業毛利</text>
-                  <!-- Operating Income -->
-                  <rect class="hoverable" x="320" y="150.5" width="38" height="59.5" rx="4" fill="#a8a29e" data-tip="113 年營業淨利：13,221 億元"/>
-                  <rect class="hoverable" x="362" y="122.9" width="38" height="87.1" rx="4" fill="#dc2626" data-tip="114 年營業淨利：19,361 億元（+46.4%）"/>
-                  <text x="339" y="145" font-size="9" fill="#57534e" text-anchor="middle">13,221</text>
-                  <text x="381" y="117" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">19,361</text>
-                  <text x="360" y="229" font-size="11" font-weight="700" fill="#1c1917" text-anchor="middle">營業淨利</text>
-                  <!-- Net Income -->
-                  <rect class="hoverable" x="440" y="157.2" width="38" height="52.8" rx="4" fill="#a8a29e" data-tip="113 年歸屬母公司淨利：11,733 億元"/>
-                  <rect class="hoverable" x="482" y="132.7" width="38" height="77.3" rx="4" fill="#1c1917" data-tip="114 年歸屬母公司淨利：17,179 億元（+46.4%）"/>
-                  <text x="459" y="152" font-size="9" fill="#57534e" text-anchor="middle">11,733</text>
-                  <text x="501" y="126" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">17,179</text>
-                  <text x="480" y="229" font-size="11" font-weight="700" fill="#1c1917" text-anchor="middle">稅後淨利</text>
-                  <!-- Legend -->
-                  <g font-size="10" fill="#57534e">
-                    <rect x="190" y="247" width="12" height="10" rx="2" fill="#a8a29e"/>
-                    <text x="207" y="256">113 年（2024）</text>
-                    <rect x="295" y="247" width="12" height="10" rx="2" fill="#dc2626"/>
-                    <text x="312" y="256">114 年（2025）</text>
-                    <rect x="400" y="247" width="12" height="10" rx="2" fill="#1c1917"/>
-                    <text x="417" y="256">114 年淨利</text>
-                  </g>
-                </svg>
-              </div>
-            </div>
-            <div class="tab-panel" id="fin-usd">
-              <div class="card-title"><span>合併營收與稅後淨利比較（美元，億美元）</span></div>
-              <div class="svg-wrap">
-                <svg viewBox="0 0 560 265" aria-label="美元損益比較長條圖">
-                  <g stroke="#e7e5e4" stroke-width="1">
-                    <line x1="55" y1="30" x2="540" y2="30"/>
-                    <line x1="55" y1="75" x2="540" y2="75"/>
-                    <line x1="55" y1="120" x2="540" y2="120"/>
-                    <line x1="55" y1="165" x2="540" y2="165"/>
-                    <line x1="55" y1="210" x2="540" y2="210" stroke="#a8a29e"/>
-                  </g>
-                  <g font-size="10" fill="#78716c" text-anchor="end">
-                    <text x="48" y="34">1,400</text>
-                    <text x="48" y="79">1,050</text>
-                    <text x="48" y="124">700</text>
-                    <text x="48" y="169">350</text>
-                    <text x="48" y="214">0</text>
-                  </g>
-                  <!-- USD Revenue -->
-                  <rect class="hoverable" x="125" y="94.2" width="56" height="115.8" rx="4" fill="#a8a29e" data-tip="113 年美元合併營收：900.8 億美元"/>
-                  <rect class="hoverable" x="191" y="52.6" width="56" height="157.4" rx="4" fill="#dc2626" data-tip="114 年美元合併營收：1,224.2 億美元（+35.9%）"/>
-                  <text x="153" y="88" font-size="10" fill="#57534e" text-anchor="middle">900.8</text>
-                  <text x="219" y="46" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">1,224.2 (+35.9%)</text>
-                  <text x="186" y="230" font-size="12" font-weight="700" fill="#1c1917" text-anchor="middle">合併營收（億美元）</text>
-                  <!-- USD Net Income -->
-                  <rect class="hoverable" x="335" y="163.0" width="56" height="47.0" rx="4" fill="#a8a29e" data-tip="113 年美元稅後淨利：365.2 億美元"/>
-                  <rect class="hoverable" x="401" y="139.0" width="56" height="71.0" rx="4" fill="#1c1917" data-tip="114 年美元稅後淨利：552.1 億美元（+51.2%）"/>
-                  <text x="363" y="157" font-size="10" fill="#57534e" text-anchor="middle">365.2</text>
-                  <text x="429" y="132" font-size="11" font-weight="700" fill="#1c1917" text-anchor="middle">552.1 (+51.2%)</text>
-                  <text x="396" y="230" font-size="12" font-weight="700" fill="#1c1917" text-anchor="middle">稅後淨利（億美元）</text>
-                  <g font-size="10" fill="#57534e">
-                    <rect x="200" y="247" width="12" height="10" rx="2" fill="#a8a29e"/>
-                    <text x="217" y="256">113 年（2024）</text>
-                    <rect x="315" y="247" width="12" height="10" rx="2" fill="#dc2626"/>
-                    <text x="332" y="256">114 年（2025）</text>
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>獲利三率躍升軌跡（%）</span></div>
-            <div style="display:flex; flex-direction:column; gap:14px; margin-top:4px;">
-              <div>
-                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;"><strong>毛利率</strong><span>56.1% → <strong style="color:#dc2626">59.9%</strong> (+3.8 pp)</span></div>
-                <div class="progress-track" style="height:10px;"><div class="progress-fill red" style="width:59.9%"></div></div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;"><strong>營業利益率</strong><span>45.7% → <strong style="color:#dc2626">50.8%</strong> (+5.1 pp)</span></div>
-                <div class="progress-track" style="height:10px;"><div class="progress-fill" style="width:50.8%; background:#1c1917;"></div></div>
-              </div>
-              <div>
-                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;"><strong>稅後純益率</strong><span>40.5% → <strong style="color:#16a34a">45.1%</strong> (+4.6 pp)</span></div>
-                <div class="progress-track" style="height:10px;"><div class="progress-fill" style="width:45.1%;"></div></div>
-              </div>
-            </div>
-            <ul class="bullet-list" style="margin-top:8px;">
-              <li><strong>營收驅動：</strong>平均銷售單價提高及晶圓出貨量增加，部分受匯率波動抵銷。</li>
-              <li><strong>營業費用：</strong>3,456.5 億元（+15%），增幅遠低於營收，展現強大營運槓桿。</li>
-              <li><strong>業外收益：</strong>1,055.7 億元（+26%），主因利息收入增加。</li>
-            </ul>
-          </div>
+      <div class="canvas-panel">
+        <canvas id="globeCanvas"></canvas>
+        <div class="canvas-caption">
+          <span>全球製造版圖 3D 連線：新竹總部 → 美・日・德（可拖曳旋轉）</span>
+          <span>Canvas 3D Interactive Globe</span>
         </div>
       </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.010, p.126–127）</span>
-        <span>03 / 15</span>
-      </footer>
-    </section>
+    </div>
 
-    <!-- ==================== SLIDE 4: 資產負債與現金流瀑布圖 ==================== -->
-    <section class="slide" data-title="資產規模年增 19%，充沛營業現金流足以支應逾兆元資本支出" data-notes="財務結構解析：2025 年合併現金及約當現金餘額達 2.77 兆元，全年營業現金流入 2.275 兆元，遠高於投資活動流出 1.144 兆元（主要為資本支出）及籌資活動流出 4,403 億元（主要為發放現金股利）。流動性充沛，無資金缺口。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 6｜資產與現金流</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">資產規模年增 19%，充沛營業現金流足以支應逾兆元資本支出</h2>
-          <p class="action-subtitle">全年自由現金流表現強勁，期末現金及約當現金增至新台幣 2 兆 7,679 億元。</p>
-        </div>
-        <div class="grid-12-8">
-          <div class="card">
-            <div class="card-title"><span>114 年度合併現金流量瀑布圖（新台幣億元）</span></div>
-            <div class="svg-wrap">
-              <svg viewBox="0 0 580 265" aria-label="現金流量瀑布圖">
-                <g stroke="#e7e5e4" stroke-width="1">
-                  <line x1="50" y1="30" x2="560" y2="30"/>
-                  <line x1="50" y1="75" x2="560" y2="75"/>
-                  <line x1="50" y1="120" x2="560" y2="120"/>
-                  <line x1="50" y1="165" x2="560" y2="165"/>
-                  <line x1="50" y1="210" x2="560" y2="210" stroke="#a8a29e"/>
-                </g>
-                <g font-size="10" fill="#78716c" text-anchor="end">
-                  <text x="44" y="34">50,000</text>
-                  <text x="44" y="79">37,500</text>
-                  <text x="44" y="124">25,000</text>
-                  <text x="44" y="169">12,500</text>
-                  <text x="44" y="214">0</text>
-                </g>
-                <!-- Scale: 50000 = 180px (y=30 to 210), 1px = 277.78 億元 -->
-                <!-- Beginning: 21276 -> h=76.6, y=133.4 -->
-                <rect class="hoverable" x="62" y="133.4" width="60" height="76.6" rx="3" fill="#44403c" data-tip="期初現金（113/12/31）：21,276 億元"/>
-                <text x="92" y="127" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">21,276</text>
-                <text x="92" y="228" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">期初現金</text>
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report（民國 114 年度年報）</span>
+      <span>按 → 或空白鍵開始瀏覽 ｜ S 鍵講者備註 ｜ ? 鍵快捷鍵</span>
+    </div>
+  </section>
 
-                <!-- Operating: +22750 -> h=81.9, y=51.5 -->
-                <line x1="122" y1="133.4" x2="146" y2="133.4" stroke="#a8a29e" stroke-dasharray="3 2"/>
-                <rect class="hoverable" x="146" y="51.5" width="60" height="81.9" rx="3" fill="#16a34a" data-tip="營業活動淨流入：+22,750 億元（稅後淨利及折舊攤銷）"/>
-                <text x="176" y="45" font-size="10" font-weight="700" fill="#16a34a" text-anchor="middle">+22,750</text>
-                <text x="176" y="228" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">營業活動</text>
+  <!-- SLIDE 02: KPI DASHBOARD -->
+  <section class="slide slide-light" data-theme="light" data-title="關鍵財務 KPI 全面達標，獲利能力較 2024 年顯著擴張" data-note="提醒投資人留意匯率影響：以新台幣計全年營收年增 31.6%、稅後淨利年增 46.4%；若以美元計營收年增 35.9%、稅後淨利年增 51.2%。現金股利配發總額由 14.0 元提高至 18.0 元。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">FY2025 核心財務指標</div>
+    </div>
 
-                <!-- Investing: -11444 -> top=51.5, h=41.2, end=92.7 -->
-                <line x1="206" y1="51.5" x2="230" y2="51.5" stroke="#a8a29e" stroke-dasharray="3 2"/>
-                <rect class="hoverable" x="230" y="51.5" width="60" height="41.2" rx="3" fill="#dc2626" data-tip="投資活動淨流出：-11,444 億元（主要用於資本支出）"/>
-                <text x="260" y="106" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">-11,444</text>
-                <text x="260" y="228" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">投資活動</text>
+    <div class="section-kicker">01 · 財務績效總覽</div>
+    <h2 class="action-title">關鍵財務 KPI 全面達標，獲利能力較 2024 年顯著擴張</h2>
 
-                <!-- Financing: -4403 -> top=92.7, h=15.9, end=108.6 -->
-                <line x1="290" y1="92.7" x2="314" y2="92.7" stroke="#a8a29e" stroke-dasharray="3 2"/>
-                <rect class="hoverable" x="314" y="92.7" width="60" height="15.9" rx="3" fill="#d97706" data-tip="籌資活動淨流出：-4,403 億元（主要發放現金股利）"/>
-                <text x="344" y="122" font-size="10" font-weight="700" fill="#d97706" text-anchor="middle">-4,403</text>
-                <text x="344" y="228" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">籌資活動</text>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">美元合併營收</span><span class="status-dot status-green">創歷史新高</span></div>
+        <div class="kpi-val">$122.42B</div>
+        <div class="kpi-delta">▲ +35.9% YoY（2024：$90.08B）</div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="kpi-sub">受惠 AI 與先進製程需求強勁</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">新台幣合併營收</span><span class="status-dot status-green">創歷史新高</span></div>
+        <div class="kpi-val">NT$3,809.1B</div>
+        <div class="kpi-delta">▲ +31.6% YoY（2024：NT$2,894.3B）</div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="kpi-sub">晶圓銷售單價與出貨量同步提升</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">歸屬母公司稅後淨利</span><span class="status-dot status-green">大幅成長</span></div>
+        <div class="kpi-val">NT$1,717.9B</div>
+        <div class="kpi-delta">▲ +46.4% YoY（美元 $55.21B，+51.2%）</div>
+        <div class="progress-track"><div class="progress-fill" style="width:96%"></div></div>
+        <div class="kpi-sub">2024 年：NT$1,173.3B / $36.52B</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">營業利益率</span><span class="status-dot status-green">顯著擴張</span></div>
+        <div class="kpi-val">50.8%</div>
+        <div class="kpi-delta">▲ +5.1 ppts（2024：45.7%）</div>
+        <div class="progress-track"><div class="progress-fill" style="width:85%"></div></div>
+        <div class="kpi-sub">營業淨利達 NT$1,936.1B（+46%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">稅後純益率</span><span class="status-dot status-green">高於前一年</span></div>
+        <div class="kpi-val">45.1%</div>
+        <div class="kpi-delta">▲ +4.6 ppts（2024：40.5%）</div>
+        <div class="progress-track"><div class="progress-fill" style="width:80%"></div></div>
+        <div class="kpi-sub">毛利率同步升至 59.9%（2024：56.1%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">全年現金股利配發總額</span><span class="status-dot status-green">穩定遞增</span></div>
+        <div class="kpi-val">NT$18.0 / 股</div>
+        <div class="kpi-delta">▲ +28.6%（2024：NT$14.0 / 股）</div>
+        <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
+        <div class="kpi-sub">註：114 Q3/Q4 單季核准均已達 6.0 元</div>
+      </div>
+    </div>
 
-                <!-- FX: -500 -> top=108.6, h=2.5, end=110.4 -->
-                <line x1="374" y1="108.6" x2="398" y2="108.6" stroke="#a8a29e" stroke-dasharray="3 2"/>
-                <rect class="hoverable" x="398" y="108.6" width="60" height="3.2" rx="1" fill="#78716c" data-tip="匯率變動影響：-500 億元"/>
-                <text x="428" y="125" font-size="9.5" font-weight="700" fill="#57534e" text-anchor="middle">-500</text>
-                <text x="428" y="228" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">匯率影響</text>
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.10–11、p.126</span>
+      <span>單位：新台幣十億元（B）／美元十億元（B）</span>
+    </div>
+  </section>
 
-                <!-- Ending: 27679 -> h=99.6, y=110.4 -->
-                <line x1="458" y1="110.4" x2="482" y2="110.4" stroke="#a8a29e" stroke-dasharray="3 2"/>
-                <rect class="hoverable" x="482" y="110.4" width="60" height="99.6" rx="3" fill="#1c1917" data-tip="期末現金（114/12/31）：27,679 億元"/>
-                <text x="512" y="104" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">27,679</text>
-                <text x="512" y="228" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">期末現金</text>
+  <!-- SLIDE 03: SVG CHARTS (MARGINS & CASHFLOW) -->
+  <section class="slide slide-light" data-theme="light" data-title="三率同步攀升，資產負債表與現金流維持強勁護城河" data-note="資產總額達 NT$7.93 兆（+19%），權益總額 NT$5.46 兆（+26%），負債總額僅微增 4% 至 NT$2.47 兆，整體流動性充沛且無資金缺口。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">獲利結構與現金流量</div>
+    </div>
 
-                <text x="305" y="254" font-size="10" fill="#78716c" text-anchor="middle">註：無現金流動性不足之情形，114 年度實際資本支出為 12,724 億元（113 年為 9,560 億元）</text>
-              </svg>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>合併資產負債表摘要（新台幣億元）</span></div>
-            <table class="data-table">
-              <thead>
-                <tr><th>項目</th><th class="num">114 年</th><th class="num">113 年</th><th class="num">YoY</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>流動資產</td><td class="num">38,171</td><td class="num">30,884</td><td class="num">+24%</td></tr>
-                <tr><td>不動產、廠房及設備</td><td class="num">36,918</td><td class="num">32,350</td><td class="num">+14%</td></tr>
-                <tr class="highlight"><td>資產總額</td><td class="num">79,330</td><td class="num">66,919</td><td class="num">+19%</td></tr>
-                <tr><td>流動負債</td><td class="num">14,580</td><td class="num">12,645</td><td class="num">+15%</td></tr>
-                <tr><td>非流動負債</td><td class="num">10,142</td><td class="num">11,038</td><td class="num">-8%</td></tr>
-                <tr><td>負債總額</td><td class="num">24,722</td><td class="num">23,684</td><td class="num">+4%</td></tr>
-                <tr><td>保留盈餘</td><td class="num">51,035</td><td class="num">39,173</td><td class="num">+30%</td></tr>
-                <tr class="highlight"><td>權益總額</td><td class="num">54,608</td><td class="num">43,236</td><td class="num">+26%</td></tr>
-              </tbody>
-            </table>
-            <p class="card-note">負債比率由 35.4% 降至 <strong>31.2%</strong>，財務結構極為穩健；114 年透過資本支出約新增 50 萬片約當 12 吋晶圓產能。</p>
-          </div>
+    <div class="section-kicker">02 · 獲利品質與現金流</div>
+    <h2 class="action-title">三率同步攀升，資產負債表與現金流維持強勁護城河</h2>
+
+    <div class="grid-2" style="flex:1;align-items:stretch;">
+      <div class="card">
+        <h3>2024 vs 2025 獲利三率比較（%）<span style="font-size:11px;color:#64748b;font-weight:600;">滑鼠移至長條檢視數值</span></h3>
+        <svg viewBox="0 0 420 250" width="100%" height="230" id="marginChart">
+          <line x1="48" y1="200" x2="395" y2="200" stroke="#94a3b8" stroke-width="1"/>
+          <line x1="48" y1="150" x2="395" y2="150" stroke="#e2e8f0" stroke-dasharray="4"/>
+          <line x1="48" y1="100" x2="395" y2="100" stroke="#e2e8f0" stroke-dasharray="4"/>
+          <line x1="48" y1="50" x2="395" y2="50" stroke="#e2e8f0" stroke-dasharray="4"/>
+          <text x="40" y="204" font-size="11" fill="#64748b" text-anchor="end">0%</text>
+          <text x="40" y="154" font-size="11" fill="#64748b" text-anchor="end">20%</text>
+          <text x="40" y="104" font-size="11" fill="#64748b" text-anchor="end">40%</text>
+          <text x="40" y="54" font-size="11" fill="#64748b" text-anchor="end">60%</text>
+
+          <!-- 毛利率 -->
+          <rect class="tip-el" data-tip="2024 毛利率：56.1%" x="75" y="59.75" width="38" height="140.25" fill="#94a3b8" rx="4"/>
+          <rect class="tip-el" data-tip="2025 毛利率：59.9% (+3.8 ppts)" x="119" y="50.25" width="38" height="149.75" fill="#dc2626" rx="4"/>
+          <text x="94" y="54" font-size="11" fill="#475569" text-anchor="middle" font-weight="700">56.1</text>
+          <text x="138" y="44" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="800">59.9</text>
+          <text x="116" y="220" font-size="12" fill="#1e293b" text-anchor="middle" font-weight="700">毛利率</text>
+
+          <!-- 營業利益率 -->
+          <rect class="tip-el" data-tip="2024 營業利益率：45.7%" x="190" y="85.75" width="38" height="114.25" fill="#94a3b8" rx="4"/>
+          <rect class="tip-el" data-tip="2025 營業利益率：50.8% (+5.1 ppts)" x="234" y="73" width="38" height="127" fill="#dc2626" rx="4"/>
+          <text x="209" y="80" font-size="11" fill="#475569" text-anchor="middle" font-weight="700">45.7</text>
+          <text x="253" y="67" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="800">50.8</text>
+          <text x="231" y="220" font-size="12" fill="#1e293b" text-anchor="middle" font-weight="700">營業利益率</text>
+
+          <!-- 稅後純益率 -->
+          <rect class="tip-el" data-tip="2024 稅後純益率：40.5%" x="305" y="98.75" width="38" height="101.25" fill="#94a3b8" rx="4"/>
+          <rect class="tip-el" data-tip="2025 稅後純益率：45.1% (+4.6 ppts)" x="349" y="87.25" width="38" height="112.75" fill="#dc2626" rx="4"/>
+          <text x="324" y="93" font-size="11" fill="#475569" text-anchor="middle" font-weight="700">40.5</text>
+          <text x="368" y="81" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="800">45.1</text>
+          <text x="346" y="220" font-size="12" fill="#1e293b" text-anchor="middle" font-weight="700">稅後純益率</text>
+
+          <!-- Legend -->
+          <rect x="260" y="10" width="12" height="12" fill="#94a3b8" rx="2"/><text x="276" y="20" font-size="11" fill="#475569">2024 年</text>
+          <rect x="330" y="10" width="12" height="12" fill="#dc2626" rx="2"/><text x="346" y="20" font-size="11" fill="#0f172a" font-weight="700">2025 年</text>
+        </svg>
+        <p style="font-size:12px;color:#475569;margin-top:6px;">產能利用率上升與成本改善抵銷部分匯率不利影響，帶動三率同步創高。</p>
+      </div>
+
+      <div class="card">
+        <h3>2025 合併現金流量變化（新台幣十億元）</h3>
+        <svg viewBox="0 0 420 250" width="100%" height="230">
+          <line x1="42" y1="205" x2="400" y2="205" stroke="#94a3b8" stroke-width="1"/>
+          <text x="36" y="208" font-size="10.5" fill="#64748b" text-anchor="end">0</text>
+          <text x="36" y="138" font-size="10.5" fill="#64748b" text-anchor="end">2,000</text>
+          <text x="36" y="68" font-size="10.5" fill="#64748b" text-anchor="end">4,000</text>
+          <line x1="42" y1="135" x2="400" y2="135" stroke="#e2e8f0" stroke-dasharray="4"/>
+          <line x1="42" y1="65" x2="400" y2="65" stroke="#e2e8f0" stroke-dasharray="4"/>
+
+          <!-- 期初 2127.6 -->
+          <rect class="tip-el" data-tip="期初現金 (2024/12/31)：NT$2,127.6B" x="55" y="130.5" width="46" height="74.5" fill="#334155" rx="3"/>
+          <text x="78" y="124" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="700">2,128</text>
+          <text x="78" y="222" font-size="10.5" fill="#1e293b" text-anchor="middle">期初現金</text>
+
+          <!-- 營業流入 +2275.0 -->
+          <rect class="tip-el" data-tip="營業活動淨現金流入：+NT$2,275.0B" x="122" y="50.9" width="46" height="79.6" fill="#16a34a" rx="3"/>
+          <text x="145" y="45" font-size="10.5" fill="#15803d" text-anchor="middle" font-weight="700">+2,275</text>
+          <text x="145" y="222" font-size="10.5" fill="#1e293b" text-anchor="middle">營業流入</text>
+
+          <!-- 投資流出 -1144.4 -->
+          <rect class="tip-el" data-tip="投資活動淨現金流出（主要為資本支出）：-NT$1,144.4B" x="189" y="50.9" width="46" height="40.1" fill="#dc2626" rx="3"/>
+          <text x="212" y="106" font-size="10.5" fill="#dc2626" text-anchor="middle" font-weight="700">-1,144</text>
+          <text x="212" y="222" font-size="10.5" fill="#1e293b" text-anchor="middle">投資流出</text>
+
+          <!-- 籌資流出 -440.3 -->
+          <rect class="tip-el" data-tip="籌資活動淨現金流出（發放現金股利等）：-NT$440.3B" x="256" y="91.0" width="46" height="15.4" fill="#d97706" rx="3"/>
+          <text x="279" y="121" font-size="10.5" fill="#b45309" text-anchor="middle" font-weight="700">-440</text>
+          <text x="279" y="222" font-size="10.5" fill="#1e293b" text-anchor="middle">籌資流出</text>
+
+          <!-- 期末 2767.9 (含匯率 -50.0) -->
+          <rect class="tip-el" data-tip="期末現金 (2025/12/31，含匯率影響 -50.0B)：NT$2,767.9B" x="328" y="108.1" width="46" height="96.9" fill="#0f172a" rx="3"/>
+          <text x="351" y="101" font-size="10.5" fill="#0f172a" text-anchor="middle" font-weight="800">2,768</text>
+          <text x="351" y="222" font-size="10.5" fill="#1e293b" text-anchor="middle">期末現金</text>
+        </svg>
+        <div style="display:flex;gap:12px;font-size:11.5px;color:#334155;background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-top:4px;">
+          <span>總資產：<strong>NT$7.93 兆</strong>（+19%）</span>
+          <span>權益總額：<strong>NT$5.46 兆</strong>（+26%）</span>
+          <span>匯率影響：<strong>-NT$50.0B</strong></span>
         </div>
       </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.124–128）</span>
-        <span>04 / 15</span>
-      </footer>
-    </section>
+    </div>
 
-    <!-- ==================== SLIDE 5: 晶圓製造 2.0 市占率 ==================== -->
-    <section class="slide" data-title="晶圓製造 2.0 市占率躍升至 40%，遠優於整體產業 16% 成長" data-notes="台積電將原定義擴展為「積體電路製造 2.0」，除傳統晶圓代工外亦納入封裝、測試、光罩製造及所有 IDM（不含記憶體），更能真實反映台積電可擴展的市場機會。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 2｜市場概況與定位</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">晶圓製造 2.0 市占率躍升至 40%，遠優於整體產業 16% 成長</h2>
-          <p class="action-subtitle">台積電憑藉先進製程與 3DFabric 封裝整合優勢，市占率較 2024 年大幅提升 6 個百分點。</p>
-        </div>
-        <div class="grid-8-12">
-          <div class="card" style="align-items:center; justify-content:center;">
-            <div class="card-title" style="width:100%;"><span>2025 年「晶圓製造 2.0」市場份額</span></div>
-            <svg viewBox="0 0 260 220" width="240" height="200" aria-label="市占率環圈圖">
-              <circle cx="130" cy="110" r="76" fill="none" stroke="#e7e5e4" stroke-width="28"/>
-              <!-- 40% arc: circumference = 2*pi*76 = 477.52, 40% = 191.0 -->
-              <circle class="hoverable" cx="130" cy="110" r="76" fill="none" stroke="#dc2626" stroke-width="28" stroke-dasharray="191.0 477.5" transform="rotate(-90 130 110)" data-tip="台積電：占晶圓製造 2.0 市場產值 40%（113 年為 34%）"/>
-              <text x="130" y="106" text-anchor="middle" font-size="30" font-weight="900" fill="#1c1917">40%</text>
-              <text x="130" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">台積電市占 (+6 pp)</text>
-              <text x="130" y="208" text-anchor="middle" font-size="11" fill="#57534e">全球產值規模：3,053 億美元（+16% YoY）</text>
-            </svg>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>產業規模與成長比較（民國 114 年估計）</span></div>
-            <div class="grid-2" style="gap:12px;">
-              <div style="background:#f5f5f4; padding:14px; border-radius:10px; border-left:3px solid #1c1917;">
-                <div style="font-size:12px; color:#57534e;">全球半導體（不含記憶體）</div>
-                <div style="font-size:24px; font-weight:900; color:#1c1917; margin:4px 0;">6,105 億<small style="font-size:12px;">美元</small></div>
-                <div style="font-size:12px; font-weight:700; color:#16a34a;">▲ +19% YoY</div>
-              </div>
-              <div style="background:#fef2f2; padding:14px; border-radius:10px; border-left:3px solid #dc2626;">
-                <div style="font-size:12px; color:#57534e;">晶圓製造 2.0 產業</div>
-                <div style="font-size:24px; font-weight:900; color:#dc2626; margin:4px 0;">3,053 億<small style="font-size:12px;">美元</small></div>
-                <div style="font-size:12px; font-weight:700; color:#16a34a;">▲ +16% YoY</div>
-              </div>
-            </div>
-            <ul class="bullet-list" style="margin-top:6px;">
-              <li><strong>定義擴展：</strong>「積體電路製造 2.0」納入封裝、測試、光罩製造及所有整合元件製造商（IDM，不含記憶體），精準對齊台積電全棧服務範圍。</li>
-              <li><strong>成長領先：</strong>台積電美元營收年增 <strong>35.9%</strong>，大幅跑贏整體產業（+16%）超過 19 個百分點。</li>
-              <li><strong>長期展望：</strong>受 AI、5G/6G、數位轉型及半導體含量提升推動，預估至 2030 年（民國 119 年）全球半導體（不含記憶體）年複合成長率約 <strong>10%</strong>。</li>
-            </ul>
-          </div>
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.124–128</span>
+      <span>合併財務報表口徑</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: TABS (PLATFORM / REGION / PROCESS) -->
+  <section class="slide slide-light" data-theme="light" data-title="先進製程占晶圓營收達 74%，晶圓 2.0 市占擴至 40%" data-note="台積電將產業定義擴展為「晶圓製造 2.0」（納入封裝、測試、光罩製造與非記憶體 IDM），更能反映 AI 時代整體可擴展市場機會。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">營收組合與市場地位</div>
+    </div>
+
+    <div class="section-kicker">03 · 營收結構多維分析</div>
+    <h2 class="action-title">先進製程占晶圓營收達 74%，晶圓 2.0 市占擴至 40%</h2>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="s4-platform">平台結構（HPC 58%）</button>
+      <button class="tab-btn" data-tab="s4-region">地區分布（北美 75%）</button>
+      <button class="tab-btn" data-tab="s4-node">製程占比與晶圓 2.0 市占</button>
+    </div>
+
+    <div class="tab-panel active" id="s4-platform">
+      <div class="grid-2">
+        <div class="card" style="display:flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 260 220" width="260" height="210">
+            <!-- Donut chart r=70, C=439.82 -->
+            <circle cx="130" cy="110" r="70" fill="none" stroke="#e2e8f0" stroke-width="28"/>
+            <!-- HPC 58% = 255.1 -->
+            <circle class="tip-el" data-tip="高效能運算 (HPC)：58%" cx="130" cy="110" r="70" fill="none" stroke="#dc2626" stroke-width="28" stroke-dasharray="255.1 439.82" transform="rotate(-90 130 110)"/>
+            <!-- Smartphone 29% = 127.5 -->
+            <circle class="tip-el" data-tip="智慧型手機：29%" cx="130" cy="110" r="70" fill="none" stroke="#1e293b" stroke-width="28" stroke-dasharray="127.5 439.82" stroke-dashoffset="-255.1" transform="rotate(-90 130 110)"/>
+            <!-- IoT 5% = 22 -->
+            <circle class="tip-el" data-tip="物聯網 (IoT)：5%" cx="130" cy="110" r="70" fill="none" stroke="#2563eb" stroke-width="28" stroke-dasharray="22 439.82" stroke-dashoffset="-382.6" transform="rotate(-90 130 110)"/>
+            <!-- Auto 5% = 22 -->
+            <circle class="tip-el" data-tip="車用電子：5%" cx="130" cy="110" r="70" fill="none" stroke="#16a34a" stroke-width="28" stroke-dasharray="22 439.82" stroke-dashoffset="-404.6" transform="rotate(-90 130 110)"/>
+            <!-- DCE + Other 3% = 13.2 -->
+            <circle class="tip-el" data-tip="消費性電子 1% / 其他 2%" cx="130" cy="110" r="70" fill="none" stroke="#94a3b8" stroke-width="28" stroke-dasharray="13.2 439.82" stroke-dashoffset="-426.6" transform="rotate(-90 130 110)"/>
+            <text x="130" y="106" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">58%</text>
+            <text x="130" y="124" text-anchor="middle" font-size="11" fill="#475569" font-weight="700">HPC 占比</text>
+          </svg>
         </div>
         <div class="card">
-          <div class="card-title"><span>三大差異化護城河（Trifecta of Competitive Advantage）</span></div>
-          <div class="grid-3">
-            <div><strong style="color:#dc2626;">01. 技術領先</strong><p class="card-note">首家量產最新世代製程，前段製程結合後段 3DFabric 封裝與開放創新平台（OIP），提供最佳 PPA。</p></div>
-            <div><strong style="color:#dc2626;">02. 卓越製造</strong><p class="card-note">四座 12 吋 GIGAFAB 總產能破 1,300 萬片，導入 AI 智慧派工與生成式 AI 良率分析。</p></div>
-            <div><strong style="color:#dc2626;">03. 客戶信任</strong><p class="card-note">自 1987 年成立堅守「絕不與客戶競爭」承諾，不設計或銷售自有品牌晶片，與全球 534 位客戶共生。</p></div>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.016–019）</span>
-        <span>05 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 6: 先進製程占比與出貨計畫 ==================== -->
-    <section class="slide" data-title="7 奈米及以下先進製程占比達 74%，3 奈米貢獻 24% 晶圓營收" data-notes="補充重點：3 奈米已邁入量產第三個完整年度，2025 年單一節點貢獻整體晶圓銷售金額達 24%。2 奈米於 2025 Q4 以優異良率成功量產，預計 2026 年產能快速攀升；2026 年全年晶圓銷售量預期為 1,600–1,700 萬片約當 12 吋晶圓。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 1｜製程結構與產能計畫</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">7 奈米及以下先進製程占比達 74%，3 奈米貢獻 24% 晶圓營收</h2>
-          <p class="action-subtitle">AI 與旗艦手機持續推動先進節點升級，預估 2026 年（民國 115 年）先進製程占比可達 70–80%。</p>
-        </div>
-        <div class="grid-12-8">
-          <div class="card">
-            <div class="card-title"><span>晶圓銷售金額技術節點結構（≤7 奈米 vs. &gt;7 奈米）</span></div>
-            <div class="svg-wrap">
-              <svg viewBox="0 0 540 245" aria-label="製程節點占比堆疊橫條圖">
-                <!-- 113 -->
-                <text x="80" y="65" font-size="13" font-weight="700" fill="#1c1917" text-anchor="end">113 年</text>
-                <text x="80" y="81" font-size="10" fill="#78716c" text-anchor="end">(2024)</text>
-                <rect class="hoverable" x="95" y="45" width="289.8" height="44" rx="4" fill="#dc2626" data-tip="113 年 ≤7nm 先進製程：69%"/>
-                <rect class="hoverable" x="387" y="45" width="128" height="44" rx="4" fill="#d6d3d1" data-tip="113 年 >7nm 成熟與特殊製程：31%"/>
-                <text x="240" y="72" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">69%</text>
-                <text x="451" y="72" font-size="13" font-weight="700" fill="#44403c" text-anchor="middle">31%</text>
-
-                <!-- 114 -->
-                <text x="80" y="128" font-size="13" font-weight="700" fill="#1c1917" text-anchor="end">114 年</text>
-                <text x="80" y="144" font-size="10" fill="#78716c" text-anchor="end">(2025)</text>
-                <rect class="hoverable" x="95" y="108" width="310.8" height="44" rx="4" fill="#1c1917" data-tip="114 年 ≤7nm 先進製程：74%（其中 N3 占 24%）"/>
-                <rect class="hoverable" x="408" y="108" width="107" height="44" rx="4" fill="#d6d3d1" data-tip="114 年 >7nm 成熟與特殊製程：26%"/>
-                <text x="250" y="135" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">74%（N3 單一節點占 24%）</text>
-                <text x="461" y="135" font-size="13" font-weight="700" fill="#44403c" text-anchor="middle">26%</text>
-
-                <!-- 115E -->
-                <text x="80" y="191" font-size="13" font-weight="700" fill="#dc2626" text-anchor="end">115 年(E)</text>
-                <text x="80" y="207" font-size="10" fill="#78716c" text-anchor="end">(2026 預估)</text>
-                <rect class="hoverable" x="95" y="171" width="315" height="44" rx="4" fill="#b91c1c" opacity="0.9" data-tip="115 年預估 ≤7nm 先進製程：70%–80%"/>
-                <rect class="hoverable" x="412" y="171" width="103" height="44" rx="4" fill="#e7e5e4" stroke="#a8a29e" stroke-dasharray="4 3" data-tip="115 年預估 >7nm：20%–30%"/>
-                <text x="252" y="198" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">70–80%</text>
-                <text x="463" y="198" font-size="12" font-weight="700" fill="#57534e" text-anchor="middle">20–30%</text>
-
-                <g font-size="11" fill="#57534e">
-                  <rect x="135" y="228" width="14" height="10" rx="2" fill="#dc2626"/>
-                  <text x="155" y="237">≤ 7 奈米（先進製程）</text>
-                  <rect x="305" y="228" width="14" height="10" rx="2" fill="#d6d3d1"/>
-                  <text x="325" y="237">&gt; 7 奈米（成熟／特殊製程）</text>
-                </g>
-              </svg>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>關鍵產能與銷售計畫摘要</span></div>
-            <div style="display:grid; gap:10px;">
-              <div style="background:#f5f5f4; padding:12px 14px; border-radius:8px;">
-                <div style="font-size:11px; color:#78716c;">115 年（2026）晶圓銷售量預期</div>
-                <div style="font-size:22px; font-weight:900; color:#1c1917;">1,600–1,700 <small style="font-size:12px;">萬片</small></div>
-                <div style="font-size:11px; color:#57534e;">約當 12 吋晶圓（較 114 年 1,500 萬片續增）</div>
-              </div>
-              <div style="background:#fef2f2; padding:12px 14px; border-radius:8px;">
-                <div style="font-size:11px; color:#78716c;">2 奈米（N2）最新里程碑</div>
-                <div style="font-size:16px; font-weight:800; color:#dc2626;">114 Q4 成功量產</div>
-                <div style="font-size:11px; color:#57534e;">展現優異良率，預期 115 年產能快速攀升</div>
-              </div>
-            </div>
-            <ul class="bullet-list" style="margin-top:4px;">
-              <li><strong>成熟／特殊製程策略：</strong>與策略客戶深度合作，發展差異化 BCD、RF、CIS 與車用高可靠性方案。</li>
-              <li><strong>年度產能規模：</strong>台積電及子公司擁有與管理之年產能超過 <strong>1,700 萬片</strong>約當 12 吋晶圓。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.009–010, p.016）</span>
-        <span>06 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 7: 產品平台與區域營收分布 ==================== -->
-    <section class="slide" data-title="高效能運算（HPC）占比逼近六成，北美客戶貢獻四分之三營收" data-notes="補充五大平台 2026 年市場展望：AI 軍備競賽推升伺服器出貨量低雙位數成長；但 PC 與智慧型手機預期因記憶體短缺及價格上漲呈現衰退；物聯網估高個位數成長；車用與消費性電子則估持平或略減。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 2｜營收結構拆解</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">高效能運算（HPC）占比逼近六成，北美客戶貢獻四分之三營收</h2>
-          <p class="action-subtitle">切換頁籤檢視 2025 年營收的「產品平台分布」與「客戶區域分布」及各領域展望。</p>
-        </div>
-        <div class="tab-bar" data-tab-group="mix">
-          <button class="tab-btn active" data-target="mix-platform">依產品平台</button>
-          <button class="tab-btn" data-target="mix-region">依客戶區域</button>
-        </div>
-
-        <div class="tab-panel active" id="mix-platform">
-          <div class="grid-8-12">
-            <div class="card" style="align-items:center; justify-content:center;">
-              <svg viewBox="0 0 260 220" width="240" height="205" aria-label="產品平台營收占比環圈圖">
-                <circle cx="130" cy="110" r="70" fill="none" stroke="#e7e5e4" stroke-width="30"/>
-                <!-- C = 439.82 -->
-                <!-- HPC 58% = 255.1 -->
-                <circle class="hoverable" cx="130" cy="110" r="70" fill="none" stroke="#dc2626" stroke-width="30" stroke-dasharray="255.1 439.82" stroke-dashoffset="0" transform="rotate(-90 130 110)" data-tip="高效能運算 (HPC)：58%"/>
-                <!-- Smartphone 29% = 127.5 -->
-                <circle class="hoverable" cx="130" cy="110" r="70" fill="none" stroke="#1c1917" stroke-width="30" stroke-dasharray="127.5 439.82" stroke-dashoffset="-255.1" transform="rotate(-90 130 110)" data-tip="智慧型手機：29%"/>
-                <!-- IoT 5% = 22.0 -->
-                <circle class="hoverable" cx="130" cy="110" r="70" fill="none" stroke="#78716c" stroke-width="30" stroke-dasharray="22.0 439.82" stroke-dashoffset="-382.6" transform="rotate(-90 130 110)" data-tip="物聯網 (IoT)：5%"/>
-                <!-- Auto 5% = 22.0 -->
-                <circle class="hoverable" cx="130" cy="110" r="70" fill="none" stroke="#d97706" stroke-width="30" stroke-dasharray="22.0 439.82" stroke-dashoffset="-404.6" transform="rotate(-90 130 110)" data-tip="車用電子：5%"/>
-                <!-- DCE+Others 3% = 13.2 -->
-                <circle class="hoverable" cx="130" cy="110" r="70" fill="none" stroke="#a8a29e" stroke-width="30" stroke-dasharray="13.2 439.82" stroke-dashoffset="-426.6" transform="rotate(-90 130 110)" data-tip="消費性電子 1% / 其他 2%"/>
-                <text x="130" y="105" text-anchor="middle" font-size="26" font-weight="900" fill="#dc2626">58%</text>
-                <text x="130" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917">HPC 佔比第一</text>
-              </svg>
-            </div>
-            <div class="card">
-              <div class="card-title"><span>五大產品平台 2025 實績與 2026 年市場展望</span></div>
-              <table class="data-table">
-                <thead>
-                  <tr><th>技術平台</th><th class="num">2025 占比</th><th>2025 市況</th><th>2026 展望預估</th></tr>
-                </thead>
-                <tbody>
-                  <tr class="highlight"><td>高效能運算 (HPC)</td><td class="num">58%</td><td>出貨 +9%</td><td>AI 伺服器雙位數成長；PC 估衰退</td></tr>
-                  <tr><td>智慧型手機</td><td class="num">29%</td><td>成長 ~3%</td><td>受記憶體短缺漲價影響估衰退</td></tr>
-                  <tr><td>物聯網 (IoT)</td><td class="num">5%</td><td>反彈 +11%</td><td>維持高個位數穩健成長</td></tr>
-                  <tr><td>車用電子</td><td class="num">5%</td><td>產量 +3%</td><td>持平或略有下降</td></tr>
-                  <tr><td>消費性電子 (DCE)</td><td class="num">1%</td><td>輕微萎縮</td><td>持平或略有下滑（世足/冬奧帶動有限）</td></tr>
-                  <tr><td>其他產品</td><td class="num">2%</td><td>—</td><td>—</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="mix-region">
-          <div class="card">
-            <div class="card-title"><span>營業收入淨額依客戶總部區域分布（114 年）</span></div>
-            <div class="svg-wrap">
-              <svg viewBox="0 0 640 230" aria-label="區域營收橫條圖">
-                <!-- NA 75% -->
-                <text x="135" y="42" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end">北美市場</text>
-                <rect class="hoverable" x="150" y="25" width="375" height="26" rx="4" fill="#dc2626" data-tip="北美市場：75%（主要為美國 AI、HPC 與旗艦晶片客戶）"/>
-                <text x="535" y="43" font-size="13" font-weight="800" fill="#dc2626">75%</text>
-                <!-- APAC 9% -->
-                <text x="135" y="84" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end">亞太（不含中/日）</text>
-                <rect class="hoverable" x="150" y="67" width="45" height="26" rx="4" fill="#1c1917" data-tip="亞太市場（不含中國大陸與日本）：9%"/>
-                <text x="205" y="85" font-size="12" font-weight="700" fill="#1c1917">9%</text>
-                <!-- China 9% -->
-                <text x="135" y="126" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end">中國大陸</text>
-                <rect class="hoverable" x="150" y="109" width="45" height="26" rx="4" fill="#57534e" data-tip="中國大陸市場：9%"/>
-                <text x="205" y="127" font-size="12" font-weight="700" fill="#1c1917">9%</text>
-                <!-- Japan 4% -->
-                <text x="135" y="168" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end">日本</text>
-                <rect class="hoverable" x="150" y="151" width="22" height="26" rx="4" fill="#a8a29e" data-tip="日本市場：4%"/>
-                <text x="182" y="169" font-size="12" font-weight="700" fill="#1c1917">4%</text>
-                <!-- EMEA 3% -->
-                <text x="135" y="210" font-size="12" font-weight="700" fill="#1c1917" text-anchor="end">歐洲、中東及非洲</text>
-                <rect class="hoverable" x="150" y="193" width="16" height="26" rx="4" fill="#d6d3d1" data-tip="歐洲、中東及非洲 (EMEA)：3%"/>
-                <text x="176" y="211" font-size="12" font-weight="700" fill="#1c1917">3%</text>
-              </svg>
-            </div>
-            <p class="card-note">區域分布主要依據客戶營運總部所在地計算；北美占比持續受全球雲端與 AI 晶片領導廠商驅動。</p>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.017–019）</span>
-        <span>07 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 8: 技術藍圖與 3DFabric ==================== -->
-    <section class="slide" data-title="技術藍圖穩健延伸至 A16 與 A14，3DFabric 構築系統級護城河" data-notes="重點說明：N2 採用第一代奈米片（Nanosheet）電晶體；A16 導入業界最佳的超級電軌（Super Power Rail, SPR）技術，極適合複雜訊號佈線與密集供電網路的 HPC 產品；A14 採第二代奈米片結構，預計 2028 年量產。矽光子 COUPE 預計 2026 年進入量產。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 5｜技術領導地位</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">技術藍圖穩健延伸至 A16 與 A14，3DFabric 構築系統級護城河</h2>
-          <p class="action-subtitle">前段埃米級邏輯製程與後段 CoWoS、SoIC 及矽光子 COUPE 協同微縮，延續長期領先優勢。</p>
-        </div>
-        <div class="card">
-          <div class="card-title"><span>先進邏輯製程演進路線圖（Roadmap）</span></div>
-          <div class="svg-wrap">
-            <svg viewBox="0 0 760 155" aria-label="製程技術演進路線圖">
-              <line x1="60" y1="68" x2="700" y2="68" stroke="#d6d3d1" stroke-width="4" stroke-linecap="round"/>
-              <line x1="60" y1="68" x2="290" y2="68" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-              <!-- N3 -->
-              <circle cx="95" cy="68" r="11" fill="#1c1917"/>
-              <text x="95" y="42" text-anchor="middle" font-size="14" font-weight="900" fill="#1c1917">N3 / N3P</text>
-              <text x="95" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">量產中</text>
-              <text x="95" y="114" text-anchor="middle" font-size="10" fill="#57534e">占 114 年營收 24%</text>
-              <text x="95" y="128" text-anchor="middle" font-size="10" fill="#78716c">FinFET 成熟放量</text>
-              <!-- N2 -->
-              <circle cx="285" cy="68" r="13" fill="#dc2626"/>
-              <circle cx="285" cy="68" r="19" fill="none" stroke="#dc2626" stroke-width="2" opacity="0.4"/>
-              <text x="285" y="40" text-anchor="middle" font-size="15" font-weight="900" fill="#dc2626">N2（2 奈米）</text>
-              <text x="285" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">114Q4 已量產</text>
-              <text x="285" y="114" text-anchor="middle" font-size="10" fill="#57534e">第一代奈米片電晶體</text>
-              <text x="285" y="128" text-anchor="middle" font-size="10" fill="#78716c">115 年產能快速攀升</text>
-              <!-- N2P / A16 -->
-              <circle cx="480" cy="68" r="11" fill="#44403c"/>
-              <text x="480" y="42" text-anchor="middle" font-size="14" font-weight="900" fill="#1c1917">N2P &amp; A16</text>
-              <text x="480" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">預計 115H2 量產</text>
-              <text x="480" y="114" text-anchor="middle" font-size="10" fill="#57534e">A16 採背面電軌 (SPR)</text>
-              <text x="480" y="128" text-anchor="middle" font-size="10" fill="#78716c">專為高密度 HPC 打造</text>
-              <!-- A14 -->
-              <circle cx="665" cy="68" r="11" fill="#a8a29e"/>
-              <text x="665" y="42" text-anchor="middle" font-size="14" font-weight="900" fill="#1c1917">A14（14 埃）</text>
-              <text x="665" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#57534e">預計 117 年量產</text>
-              <text x="665" y="114" text-anchor="middle" font-size="10" fill="#57534e">第二代奈米片結構</text>
-              <text x="665" y="128" text-anchor="middle" font-size="10" fill="#78716c">完整世代效能/功耗升級</text>
-            </svg>
-          </div>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <div class="card-title"><span>CoWoS® 先進封裝</span><span class="status-pill green"><i class="status-dot"></i>放量</span></div>
-            <ul class="bullet-list">
-              <li><strong>CoWoS-L 3.5x 光罩：</strong>已投入量產。</li>
-              <li><strong>5.5x 光罩尺寸：</strong>114 年完成認證，預計 115 年導入量產。</li>
-              <li><strong>9.5x 光罩尺寸：</strong>演進開發進展順利，支援 AI 超大封裝。</li>
-            </ul>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>TSMC-SoIC® ＆ SoW™</span><span class="status-pill green"><i class="status-dot"></i>領先</span></div>
-            <ul class="bullet-list">
-              <li><strong>SoIC 3D 堆疊：</strong>3 奈米晶片堆疊於 114 年成功邁入量產。</li>
-              <li><strong>SoW 系統級晶圓：</strong>第一代（純邏輯）邁入第二年量產；第二代整合邏輯與 HBM 開發中。</li>
-            </ul>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>TSMC-COUPE™ 矽光子</span><span class="status-pill amber"><i class="status-dot"></i>115 量產</span></div>
-            <ul class="bullet-list">
-              <li><strong>200 Gbps：</strong>114 年已與多家客戶實現每秒 200 吉位元傳輸。</li>
-              <li><strong>CPO 共封裝光學：</strong>預計 115 年進入量產，大幅降低資料中心傳輸能耗。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.008, p.098–103）</span>
-        <span>08 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 9: 研發投資與智財堡壘 ==================== -->
-    <section class="slide" data-title="研發費用達 79.2 億美元，專利與營業秘密雙軌鞏固領先優勢" data-notes="2025 年研發支出達新台幣 2,464 億元（占營收 6.5%），2026 年總研發預算預估約占全年營收 7%，其中 89% 投入 N2、A16、A14 及以下、3DIC、下一世代微影及長期前瞻研究。美國專利獲准率近 100%。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 5｜研發與智財管理</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">研發費用達 79.2 億美元，專利與營業秘密雙軌鞏固領先優勢</h2>
-          <p class="action-subtitle">持續強化研發投入，2026 年研發預算預估將提高至全年營收約 7%。</p>
-        </div>
-        <div class="grid-8-12">
-          <div class="card">
-            <div class="card-title"><span>年度研發支出（新台幣億元）</span></div>
-            <div class="svg-wrap">
-              <svg viewBox="0 0 340 215" aria-label="研發支出長條圖">
-                <line x1="45" y1="175" x2="310" y2="175" stroke="#a8a29e"/>
-                <rect class="hoverable" x="80" y="68" width="65" height="107" rx="5" fill="#a8a29e" data-tip="113 年研發支出：2,041.8 億元"/>
-                <text x="112" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#57534e">2,042</text>
-                <text x="112" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">113 年 (2024)</text>
-
-                <rect class="hoverable" x="190" y="46" width="65" height="129" rx="5" fill="#dc2626" data-tip="114 年研發支出：2,464.3 億元（79.2 億美元，占營收 6.5%）"/>
-                <text x="222" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">2,464 (+20.7%)</text>
-                <text x="222" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">114 年 (2025)</text>
-              </svg>
-            </div>
-            <div class="callout dark">115 年前 2 月研發支出已達 <strong>429.0 億元</strong>；全年研發預算約占營收 <strong>7%</strong>，其中 89% 聚焦前瞻製程與 3DIC。</div>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>全方位智權保護體系（截至 114 年底）</span></div>
-            <div class="grid-2" style="gap:12px;">
-              <div style="background:#f5f5f4; padding:12px 14px; border-radius:8px; border-top:3px solid #1c1917;">
-                <div style="font-size:11px; color:#78716c;">全球專利申請累計</div>
-                <div style="font-size:22px; font-weight:900; color:#1c1917;">&gt;114,000<small style="font-size:11px;">件</small></div>
-                <div style="font-size:11px; color:#57534e;">114 年逾 9,600 件｜美第 2、台第 1</div>
-              </div>
-              <div style="background:#fef2f2; padding:12px 14px; border-radius:8px; border-top:3px solid #dc2626;">
-                <div style="font-size:11px; color:#78716c;">全球專利獲准累計</div>
-                <div style="font-size:22px; font-weight:900; color:#dc2626;">~79,000<small style="font-size:11px;">件</small></div>
-                <div style="font-size:11px; color:#57534e;">114 年逾 7,700 件｜美獲准率近 100%</div>
-              </div>
-              <div style="background:#f5f5f4; padding:12px 14px; border-radius:8px;">
-                <div style="font-size:11px; color:#78716c;">營業秘密註冊累計</div>
-                <div style="font-size:22px; font-weight:900; color:#1c1917;">656,387<small style="font-size:11px;">件</small></div>
-                <div style="font-size:11px; color:#57534e;">綠色營業秘密累計 2,416 件</div>
-              </div>
-              <div style="background:#f0fdf4; padding:12px 14px; border-radius:8px;">
-                <div style="font-size:11px; color:#78716c;">智慧財產管理驗證</div>
-                <div style="font-size:22px; font-weight:900; color:#16a34a;">TIPS AAA</div>
-                <div style="font-size:11px; color:#57534e;">效期 114/01/01–116/12/31</div>
-              </div>
-            </div>
-            <ul class="bullet-list" style="margin-top:6px;">
-              <li><strong>開放創新平台（OIP）生態系：</strong>連結 13 家 EDA、7 家雲端、37 家 IP、29 家 DCA、8 家 VCA 及 23 家 3DFabric 聯盟夥伴。</li>
-              <li><strong>產學培育：</strong>攜手台灣 19 所大學開辦半導體學程，累計逾 19,000 位學生參與；並與逾 30 所國外頂尖大學進行策略研究。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.009, p.100–106）</span>
-        <span>09 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 10: 全球製造佈局 ==================== -->
-    <section class="slide" data-title="深化台灣先進製造基地，並加速美、日、歐全球產能彈性佈局" data-notes="補充重點：擴展全球製造版圖的核心原則是「滿足客戶對地緣彈性的需求」與「搭配一定程度的政府支持」，以最大化股東價值。美國亞利桑那州除原計畫外，2025 年 3 月宣布額外擴大投資（新增三座晶圓廠、二座先進封裝廠及一間研發中心），並購得第二塊大面積土地。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 2 &amp; 5｜全球製造版圖</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">深化台灣先進製造基地，並加速美、日、歐全球產能彈性佈局</h2>
-          <p class="action-subtitle">切換各區域頁籤，檢視建廠進度、製程定位與當地政府補助條件。</p>
-        </div>
-        <div class="tab-bar" data-tab-group="geo">
-          <button class="tab-btn active" data-target="geo-tw">台灣（核心基地）</button>
-          <button class="tab-btn" data-target="geo-us">美國亞利桑那州</button>
-          <button class="tab-btn" data-target="geo-jp">日本熊本 (JASM)</button>
-          <button class="tab-btn" data-target="geo-eu">德國德勒斯登 (ESMC)</button>
-        </div>
-
-        <div class="tab-panel active" id="geo-tw">
-          <div class="card">
-            <div class="card-title"><span>台灣：全球最先進製程與研發中樞</span><span class="status-pill green"><i class="status-dot"></i>深耕擴產</span></div>
-            <div class="grid-3">
-              <div style="background:#f5f5f4; padding:14px; border-radius:8px;">
-                <strong>新竹／高雄科學園區</strong>
-                <p class="card-note" style="margin-top:4px;">籌備與建置多期 <strong>2 奈米晶圓廠</strong>（晶圓二十廠、二十二廠），持續鞏固最先進製程根基。</p>
-              </div>
-              <div style="background:#f5f5f4; padding:14px; border-radius:8px;">
-                <strong>中部科學園區（台中）</strong>
-                <p class="card-note" style="margin-top:4px;">積極展開 <strong>1.4 奈米（A14）</strong>廠房建置規劃，並具備晶圓十五A/B 廠成熟量產能量。</p>
-              </div>
-              <div style="background:#f5f5f4; padding:14px; border-radius:8px;">
-                <strong>嘉義／台南先進封裝</strong>
-                <p class="card-note" style="margin-top:4px;">同步擴大先進封測七廠（嘉義）、八廠（台南）產能，滿足 AI 與 HPC 暴增之 CoWoS 需求。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="geo-us">
-          <div class="card">
-            <div class="card-title"><span>美國：TSMC Arizona 獨立超大晶圓廠聚落（GIGAFAB Cluster）</span><span class="status-pill green"><i class="status-dot"></i>加速擴充</span></div>
-            <table class="data-table">
-              <thead><tr><th>廠區／設施</th><th>製程定位</th><th>最新進度與時程</th></tr></thead>
-              <tbody>
-                <tr><td>第一座晶圓廠 (Fab 1)</td><td>4 奈米</td><td>已於 <strong>113Q4</strong> 以優異良率順利進入量產</td></tr>
-                <tr><td>第二座晶圓廠 (Fab 2)</td><td>3 奈米或更先進</td><td>廠房完工、廠務安裝中，預計 <strong>116H2</strong> 加速量產</td></tr>
-                <tr><td>第三座晶圓廠 (Fab 3)</td><td>先進製程</td><td>已於 <strong>114 年</strong> 動工興建</td></tr>
-                <tr class="highlight"><td>114 年 3 月擴大投資</td><td>3 座新廠＋2 座先進封裝＋1 研發中心</td><td>已購得鄰近第二塊大面積土地以保留擴張彈性</td></tr>
-              </tbody>
-            </table>
-            <div class="callout dark">政府支持：依據美國《晶片與科學法案》，TSMC Arizona 可獲最高達 <strong>66 億美元直接補助</strong>及最高 <strong>50 億美元貸款</strong>。</div>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="geo-jp">
-          <div class="card">
-            <div class="card-title"><span>日本：JASM 熊本晶圓廠（台積電持股 72.65%）</span><span class="status-pill green"><i class="status-dot"></i>穩健推進</span></div>
-            <div class="grid-2">
-              <div style="background:#f5f5f4; padding:14px; border-radius:8px;">
-                <strong>熊本第一座晶圓廠</strong>
-                <p class="card-note" style="margin-top:6px;">特殊製程技術晶圓廠已於 <strong>113 年底</strong> 以非常好的良率開始量產。</p>
-              </div>
-              <div style="background:#fef2f2; padding:14px; border-radius:8px; border-left:3px solid #dc2626;">
-                <strong>熊本第二座晶圓廠</strong>
-                <p class="card-note" style="margin-top:6px;">已於 <strong>114 年開始興建</strong>，目前正規劃導入 <strong>3 奈米製程</strong>，支援 AI 帶動之強勁需求；兩廠將涵蓋 40/28/22/16/12/7/6/3 奈米。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="geo-eu">
-          <div class="card">
-            <div class="card-title"><span>歐洲：德國德勒斯登 ESMC（台積電持股 70.00%）</span><span class="status-pill green"><i class="status-dot"></i>進展順利</span></div>
-            <div class="grid-2">
-              <div style="background:#f5f5f4; padding:14px; border-radius:8px;">
-                <strong>應用領域與製程</strong>
-                <p class="card-note" style="margin-top:6px;">專注於 <strong>汽車與工業應用</strong>，規劃生產 28/22 奈米平面 CMOS 及 16/12 奈米 FinFET 特殊製程技術。</p>
-              </div>
-              <div style="background:#f0fdf4; padding:14px; border-radius:8px; border-left:3px solid #16a34a;">
-                <strong>歐盟與德國政府補助</strong>
-                <p class="card-note" style="margin-top:6px;">依據《歐洲晶片法》，ESMC 於 113 年 12 月與德國政府達成協定，獲最高達 <strong>50 億歐元</strong>國家補助。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.008–009, p.016, p.073, p.136）</span>
-        <span>10 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 11: 股利政策與股東回報 ==================== -->
-    <section class="slide" data-title="季度現金股利穩定遞增，114 年度每股配發總額提高至 18.0 元" data-notes="口徑提醒：年報「財務表現」所稱之 114 年現金股利配發總額為每股 18.0 元（係指 114 年內實際發放之 113Q3 4.5元 + 113Q4 4.5元 + 114Q1 5.0元 + 114Q2 5.0元? 依年報記載實際總額 18.0 元）。而「114 年各季度盈餘分派案」核准之 Q1–Q4 合計為 22.0 元，將在 114Q4–115Q3 陸續發放。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 4｜資本與股東回報</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">季度現金股利穩定遞增，114 年度每股配發總額提高至 18.0 元</h2>
-          <p class="action-subtitle">台積公司承諾維持每年及每季穩定且持續成長的現金股利，114 年第 3、4 季盈餘分派已上調至每股 6.0 元。</p>
-        </div>
-        <div class="grid-8-12">
-          <div class="card">
-            <div class="card-title"><span>114 年各季度核准每股現金股利（新台幣元）</span></div>
-            <div class="svg-wrap">
-              <svg viewBox="0 0 360 215" aria-label="季度股利階梯圖">
-                <line x1="45" y1="175" x2="335" y2="175" stroke="#a8a29e"/>
-                <!-- 114Q1: 5.0 -->
-                <rect class="hoverable" x="60" y="95" width="48" height="80" rx="4" fill="#44403c" data-tip="114Q1：每股 5.0 元（114/10/09 配發）"/>
-                <text x="84" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#1c1917">5.0</text>
-                <text x="84" y="195" text-anchor="middle" font-size="11" font-weight="700" fill="#57534e">114 Q1</text>
-                <!-- 114Q2: 5.0 -->
-                <rect class="hoverable" x="128" y="95" width="48" height="80" rx="4" fill="#44403c" data-tip="114Q2：每股 5.0 元（115/01/08 配發）"/>
-                <text x="152" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#1c1917">5.0</text>
-                <text x="152" y="195" text-anchor="middle" font-size="11" font-weight="700" fill="#57534e">114 Q2</text>
-                <!-- 114Q3: 6.0 -->
-                <rect class="hoverable" x="196" y="79" width="48" height="96" rx="4" fill="#dc2626" data-tip="114Q3：每股 6.0 元（115/04/09 配發）"/>
-                <text x="220" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">6.0</text>
-                <text x="220" y="195" text-anchor="middle" font-size="11" font-weight="700" fill="#57534e">114 Q3</text>
-                <!-- 114Q4: 6.0 -->
-                <rect class="hoverable" x="264" y="79" width="48" height="96" rx="4" fill="#dc2626" data-tip="114Q4：每股 6.0 元（115/07/09 配發）"/>
-                <text x="288" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">6.0</text>
-                <text x="288" y="195" text-anchor="middle" font-size="11" font-weight="700" fill="#57534e">114 Q4</text>
-              </svg>
-            </div>
-            <div class="callout">年度配發比較：113 年度每股 <strong>14.0 元</strong> → 114 年度提高至每股 <strong>18.0 元</strong>（+28.6%）。</div>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>民國 114 年各季度盈餘分派時程明細</span></div>
-            <table class="data-table">
-              <thead><tr><th>期間</th><th>核准日期</th><th>配發日期</th><th class="num">每股股利</th><th class="num">分派總金額 (億元)</th></tr></thead>
-              <tbody>
-                <tr><td>114 Q1</td><td>114/05/13</td><td>114/10/09</td><td class="num">5.00 元</td><td class="num">1,296.6</td></tr>
-                <tr><td>114 Q2</td><td>114/08/12</td><td>115/01/08</td><td class="num">5.00 元</td><td class="num">1,296.6</td></tr>
-                <tr class="highlight"><td>114 Q3</td><td>114/11/11</td><td>115/04/09</td><td class="num">6.00 元</td><td class="num">1,556.0</td></tr>
-                <tr class="highlight"><td>114 Q4</td><td>115/02/10</td><td>115/07/09</td><td class="num">6.00 元</td><td class="num">1,556.0</td></tr>
-              </tbody>
-            </table>
-            <ul class="bullet-list" style="margin-top:8px;">
-              <li><strong>員工酬勞與分紅：</strong>114 年度核准員工現金酬勞（分紅）約 <strong>1,030.7 億元</strong>，另有每季業績獎金 <strong>1,030.7 億元</strong>，連結員工與股東利益。</li>
-              <li><strong>股本結構：</strong>已發行普通股約 259.33 億股，其中花旗託管 ADR 專戶占 <strong>20.49%</strong>、國發基金占 <strong>6.38%</strong>。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.010, p.071, p.074–075）</span>
-        <span>11 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 12: 公司治理與資通安全 ==================== -->
-    <section class="slide" data-title="獨立董事占比達 70% 且出席率 100%，公司治理評鑑穩居前 5%" data-notes="重點：董事會由董事長魏哲家兼任總裁以提升決策效率，同時配置 7 席獨立董事（占比 70%）制衡監督；114 年全體董事會及三大委員會出席率均達 100%。資安方面 114 年投資逾新台幣 10 億元，無重大資安損失。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 3 &amp; 5｜公司治理與資安</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">獨立董事占比達 70% 且出席率 100%，公司治理評鑑穩居前 5%</h2>
-          <p class="action-subtitle">嚴謹董事會監督架構搭配逾 10 億元資安投資，確保營運透明與客戶機密保護。</p>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>獨立董事席次占比</span><span class="status-pill green"><i class="status-dot"></i>獨立</span></div>
-            <div class="kpi-value">70<small>% (7/10 席)</small></div>
-            <div class="kpi-foot"><span>女性董事：2 席</span><span>平均出席率：100%</span></div>
-          </div>
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>董事會績效自評</span><span class="status-pill green"><i class="status-dot"></i>優異</span></div>
-            <div class="kpi-value">4.72<small>/ 5.0 分</small></div>
-            <div class="kpi-foot"><span>審計暨風險：4.77</span><span>個別董事：4.75</span></div>
-          </div>
-          <div class="kpi-card green">
-            <div class="kpi-head"><span>資訊安全年度投資</span><span class="status-pill green"><i class="status-dot"></i>零損失</span></div>
-            <div class="kpi-value">&gt;10<small>億元</small></div>
-            <div class="kpi-foot"><span>資安專責：&gt;1,000 人</span><span>無重大資安事件</span></div>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title"><span>治理與誠信遵循亮點</span></div>
-            <ul class="bullet-list">
-              <li><strong>三大功能委員會：</strong>審計暨風險委員會（7 席獨董）、薪酬暨人才發展委員會（4 席獨董）、提名及公司治理暨永續委員會（董事長＋3 席獨董），<strong>出席率皆為 100%</strong>。</li>
-              <li><strong>從業道德訓練：</strong>114 年必修課程完訓並通過測驗達 <strong>85,124 人次</strong>，無重大（逾 100 萬元）違法情事。</li>
-              <li><strong>出口管控：</strong>取得 ICP 認證，落實「No ECCN, No Shipment」嚴格管控。</li>
-            </ul>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>客戶集中度與資訊保護</span></div>
-            <table class="data-table">
-              <thead><tr><th>客戶別</th><th class="num">114 年金額 (億元)</th><th class="num">占比</th><th class="num">113 年占比</th></tr></thead>
-              <tbody>
-                <tr><td>甲客戶</td><td class="num">7,269.7</td><td class="num">19%</td><td class="num">12%</td></tr>
-                <tr><td>乙客戶</td><td class="num">6,451.8</td><td class="num">17%</td><td class="num">22%</td></tr>
-                <tr><td>其他客戶</td><td class="num">24,369.0</td><td class="num">64%</td><td class="num">66%</td></tr>
-              </tbody>
-            </table>
-            <p class="card-note">通過 ISO 27001 認證，並與 127 家關鍵供應商協同推動「SEMI E187」設備資安認驗證制度。</p>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.047–064, p.111–113）</span>
-        <span>12 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 13: ESG 永續與人才資本 ==================== -->
-    <section class="slide" data-title="承諾 2040 年 RE100 與 2050 年淨零，人才留任與共融指標創高" data-notes="補充重點：2025 年 4 月宣布依循科學基礎減量目標倡議（SBTi）；「台積公司全球員工意見調查」共 76,279 人參與（填答率 88%），永續敬業度創歷史紀錄並首次顯著優於全球高績效企業常模。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 1 &amp; 5｜ESG 永續與人才</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">承諾 2040 年 RE100 與 2050 年淨零，人才留任與共融指標創高</h2>
-          <p class="action-subtitle">雙軌推進低碳製造與員工體驗，離職率降至 2.9%，穩居健康留任水準。</p>
-        </div>
-        <div class="grid-2">
-          <div class="card" style="border-top:4px solid #16a34a;">
-            <div class="card-title"><span>環境永續（ESG）關鍵成果</span><span class="status-pill green"><i class="status-dot"></i>SBTi</span></div>
-            <div class="grid-2" style="gap:10px;">
-              <div style="background:#f0fdf4; padding:12px; border-radius:8px;">
-                <div style="font-size:11px; color:#57534e;">淨零目標路徑</div>
-                <div style="font-size:18px; font-weight:900; color:#16a34a;">2040 RE100</div>
-                <div style="font-size:11px; color:#57534e;">2050 實現淨零排放</div>
-              </div>
-              <div style="background:#f0fdf4; padding:12px; border-radius:8px;">
-                <div style="font-size:11px; color:#57534e;">生產據點再生能源</div>
-                <div style="font-size:18px; font-weight:900; color:#16a34a;">&gt; 20%</div>
-                <div style="font-size:11px; color:#57534e;">連續 24 年入選道瓊領先指數</div>
-              </div>
-            </div>
-            <ul class="bullet-list" style="margin-top:6px;">
-              <li><strong>供應鏈減碳補助：</strong>補助總額擴大至新台幣 <strong>1.6 億元</strong>，創造 <strong>8 萬公噸</strong>減碳效益。</li>
-              <li><strong>綠色融資：</strong>114 年多期國內無擔保公司債皆為綠色債券，支應綠建築、再生能源與環保支出。</li>
-              <li><strong>註記：</strong>截至 2026 年 3 月，道瓊領先指數尚未公告 2025 年最新成分股。</li>
-            </ul>
-          </div>
-          <div class="card" style="border-top:4px solid #dc2626;">
-            <div class="card-title"><span>人才資本與共融職場</span><span class="status-pill green"><i class="status-dot"></i>敬業度創高</span></div>
-            <div class="grid-2" style="gap:10px;">
-              <div style="background:#f5f5f4; padding:12px; border-radius:8px;">
-                <div style="font-size:11px; color:#57534e;">全球員工總數（114 底）</div>
-                <div style="font-size:18px; font-weight:900; color:#1c1917;">90,557 人</div>
-                <div style="font-size:11px; color:#57534e;">115/02 達 91,353 人</div>
-              </div>
-              <div style="background:#fef2f2; padding:12px; border-radius:8px;">
-                <div style="font-size:11px; color:#57534e;">年度離職率</div>
-                <div style="font-size:18px; font-weight:900; color:#dc2626;">2.9%</div>
-                <div style="font-size:11px; color:#57534e;">低於 113 年 3.5%（健康水位）</div>
-              </div>
-            </div>
-            <ul class="bullet-list" style="margin-top:6px;">
-              <li><strong>學習發展投資：</strong>總訓練時數逾 <strong>818 萬小時</strong>（人均 90.4 小時），訓練費用達 <strong>13.81 億元</strong>（+23.1% YoY）。</li>
-              <li><strong>全球招募與結構：</strong>114 年新聘逾 9,200 人；碩博士占比達 <strong>53.4%</strong>，女性員工占 33.0%。</li>
-              <li><strong>福利升級：</strong>推出 tFlex 全球彈性福利計畫與「台積寶寶茁壯計劃 3.0」。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.010–012, p.115–121）</span>
-        <span>13 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 14: 風險管理矩陣 ==================== -->
-    <section class="slide" data-title="主動控管地緣政治、資安與淨零三大新興風險，強化營運韌性" data-notes="台積電依循 ISO 31000:2018 與 COSO ERM 架構，採取「三道防線」模式。遇重大事件啟動由董事長暨總裁領導之中央危機指揮中心（C4）。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 6｜企業風險管理</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">主動控管地緣政治、資安與淨零三大新興風險，強化營運韌性</h2>
-          <p class="action-subtitle">滑鼠移過風險矩陣節點，檢視潛在衝擊與對應緩解機制。</p>
-        </div>
-        <div class="grid-8-12">
-          <div class="card">
-            <div class="card-title"><span>關鍵風險矩陣（發生機率 vs. 衝擊程度）</span></div>
-            <svg viewBox="0 0 340 245" aria-label="企業風險矩陣圖">
-              <!-- Zones -->
-              <rect x="45" y="15" width="90" height="65" fill="#fef3c7"/>
-              <rect x="135" y="15" width="90" height="65" fill="#fee2e2"/>
-              <rect x="225" y="15" width="90" height="65" fill="#fecaca"/>
-              <rect x="45" y="80" width="90" height="65" fill="#f0fdf4"/>
-              <rect x="135" y="80" width="90" height="65" fill="#fef3c7"/>
-              <rect x="225" y="80" width="90" height="65" fill="#fee2e2"/>
-              <rect x="45" y="145" width="90" height="65" fill="#f0fdf4"/>
-              <rect x="135" y="145" width="90" height="65" fill="#f0fdf4"/>
-              <rect x="225" y="145" width="90" height="65" fill="#fef3c7"/>
-              <!-- Grid border -->
-              <g stroke="#d6d3d1" stroke-width="1">
-                <line x1="135" y1="15" x2="135" y2="210"/>
-                <line x1="225" y1="15" x2="225" y2="210"/>
-                <line x1="45" y1="80" x2="315" y2="80"/>
-                <line x1="45" y1="145" x2="315" y2="145"/>
-              </g>
-              <rect x="45" y="15" width="270" height="195" fill="none" stroke="#57534e" stroke-width="1.2"/>
-              <!-- Axes labels -->
-              <text x="180" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917">發生機率（低 → 高）</text>
-              <text x="16" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#1c1917" transform="rotate(-90 16 112)">衝擊程度（低 → 高）</text>
-              <!-- Nodes -->
-              <g class="hoverable" data-tip="R1 去全球化與關稅碎片化：推升成本與合規難度。緩解：美/日/歐在地化建廠＋爭取政府補助。">
-                <circle cx="272" cy="48" r="15" fill="#dc2626"/>
-                <text x="272" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R1</text>
-              </g>
-              <g class="hoverable" data-tip="R2 複雜網路安全威脅：AI 強化攻擊手法。緩解：多層防禦、零信任架構、SEMI E187 設備資安認證。">
-                <circle cx="190" cy="45" r="15" fill="#b91c1c"/>
-                <text x="190" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R2</text>
-              </g>
-              <g class="hoverable" data-tip="R3 2050 淨零與綠電限制：台灣再生能源有限。緩解：再生能源小組、綠色債券、低碳供應鏈與碳捕獲。">
-                <circle cx="255" cy="108" r="14" fill="#d97706"/>
-                <text x="255" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R3</text>
-              </g>
-              <g class="hoverable" data-tip="R4 產業景氣循環與需求波動：影響稼動率。緩解：HPC/手機/IoT/車用多元平台平衡需求。">
-                <circle cx="180" cy="115" r="14" fill="#d97706"/>
-                <text x="180" y="119" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R4</text>
-              </g>
-              <g class="hoverable" data-tip="R5 海外補貼條款合規風險：須滿足特定擴產限制與條件。緩解：法務與風控單位定期追蹤審查。">
-                <circle cx="115" cy="52" r="14" fill="#44403c"/>
-                <text x="115" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R5</text>
-              </g>
-            </svg>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>主要風險項目與緩解對策清單</span></div>
-            <table class="data-table">
-              <thead><tr><th>代號</th><th>風險主題</th><th>核心緩解方案</th></tr></thead>
-              <tbody>
-                <tr><td><strong>R1</strong></td><td>去全球化與關稅碎片化</td><td>建構在地供應鏈、多元據點配置、法規追蹤與爭取補助</td></tr>
-                <tr><td><strong>R2</strong></td><td>複雜網路安全威脅</td><td>零信任系統、模擬演練、SEMI E187 與 127 家供應商協作</td></tr>
-                <tr><td><strong>R3</strong></td><td>2050 淨零轉型挑戰</td><td>再生能源採購、綠色債券、低碳供應鏈補助與技術創新</td></tr>
-                <tr><td><strong>R4</strong></td><td>景氣循環與需求波動</td><td>五大平台分散風險，嚴控資本支出與產能紀律</td></tr>
-                <tr><td><strong>R5</strong></td><td>海外擴產與補貼合規</td><td>專屬法務與政策團隊審查條款，避免違規收回風險</td></tr>
-              </tbody>
-            </table>
-            <div class="callout dark"><strong>治理框架：</strong>董事會暨審計與風險委員會督導「三道防線」，並常設中央危機指揮中心（C4）強化災後復原。</div>
-          </div>
-        </div>
-      </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.129–136）</span>
-        <span>14 / 15</span>
-      </footer>
-    </section>
-
-    <!-- ==================== SLIDE 15: 2026 年展望與策略行動清單 ==================== -->
-    <section class="slide" data-title="2026 年展望與策略行動清單：聚焦技術領先與資本支出紀律" data-notes="總結結語：儘管總體經濟不確定性猶存，但 AI 模型在消費端、企業端與主權 AI 的採用率持續攀升，台積公司有信心在 2026 年表現持續優於整體產業成長，並維持穩健股東回報。">
-      <header class="slide-header">
-        <div class="brand-logo logo-slot"></div>
-        <div class="header-meta">
-          <span class="chapter-tag">Chapter 1 &amp; 5｜2026 展望與行動方案</span>
-          <span class="badge-public">公開資訊 Public</span>
-        </div>
-      </header>
-      <div class="slide-body">
-        <div class="action-title-wrap">
-          <h2 class="action-title">2026 年展望與策略行動清單：聚焦技術領先與資本支出紀律</h2>
-          <p class="action-subtitle">115 年度關鍵里程碑追蹤與投資人關注焦點，持續兌現長期穩健成長承諾。</p>
-        </div>
-        <div class="card">
-          <div class="card-title"><span>民國 115 年（2026 年）重點執行項目與里程碑追蹤表</span></div>
+          <h3>依產品平台區分（2025 年度）</h3>
           <table class="data-table">
-            <thead>
-              <tr><th>策略主軸</th><th>關鍵執行項目</th><th>主責組織</th><th>目標時程</th><th>目前狀態</th></tr>
-            </thead>
+            <thead><tr><th>產品平台</th><th>占比</th><th>關鍵驅動因素</th></tr></thead>
             <tbody>
-              <tr>
-                <td><strong>先進製程</strong></td>
-                <td>2 奈米（N2）新竹／高雄廠區產能快速攀升</td>
-                <td>營運／晶圓廠組織</td>
-                <td>115 全年</td>
-                <td><span class="status-pill green"><i class="status-dot"></i>推進中</span></td>
-              </tr>
-              <tr>
-                <td><strong>次世代節點</strong></td>
-                <td>N2P 與 A16（背面電軌 SPR）進入量產</td>
-                <td>研發／營運組織</td>
-                <td>115 H2</td>
-                <td><span class="status-pill green"><i class="status-dot"></i>如期進行</span></td>
-              </tr>
-              <tr>
-                <td><strong>先進封裝與矽光子</strong></td>
-                <td>CoWoS-L 5.5x 光罩尺寸及 TSMC-COUPE 矽光子量產</td>
-                <td>先進封裝技術暨服務</td>
-                <td>115 全年</td>
-                <td><span class="status-pill amber"><i class="status-dot"></i>驗證衝刺</span></td>
-              </tr>
-              <tr>
-                <td><strong>美國擴廠</strong></td>
-                <td>亞利桑那州 Fab 2 廠務系統安裝與 Fab 3 興建</td>
-                <td>TSMC Arizona</td>
-                <td>115–116H2</td>
-                <td><span class="status-pill green"><i class="status-dot"></i>加速推進</span></td>
-              </tr>
-              <tr>
-                <td><strong>歐日佈局</strong></td>
-                <td>日本 JASM 二廠（規劃 3nm）興建、德國 ESMC 工程</td>
-                <td>海外營運辦公室</td>
-                <td>115 全年</td>
-                <td><span class="status-pill green"><i class="status-dot"></i>進展順利</span></td>
-              </tr>
-              <tr>
-                <td><strong>資本支出與研發</strong></td>
-                <td>115 年 2 月董事會核准資本預算約 449.6 億美元；研發占營收約 7%</td>
-                <td>財務／研發組織</td>
-                <td>115 全年</td>
-                <td><span class="status-pill green"><i class="status-dot"></i>紀律執行</span></td>
-              </tr>
+              <tr class="highlight"><td>高效能運算（HPC）</td><td>58%</td><td>AI 加速器、資料中心與伺服器強勁成長</td></tr>
+              <tr><td>智慧型手機</td><td>29%</td><td>5G 旗艦換機與邊緣 AI 晶片升級</td></tr>
+              <tr><td>物聯網（IoT）</td><td>5%</td><td>出貨量反彈 +11%，AIoT 低功耗需求</td></tr>
+              <tr><td>車用電子</td><td>5%</td><td>全球汽車產量 +3%，ADAS 與智慧座艙滲透</td></tr>
+              <tr><td>消費性電子（DCE）</td><td>1%</td><td>結構性逆風致市場輕微萎縮</td></tr>
+              <tr><td>其他</td><td>2%</td><td>工業及其他應用</td></tr>
             </tbody>
           </table>
         </div>
-        <div class="grid-3">
-          <div class="card" style="background:#1c1917; color:#fff; border:none;">
-            <div style="font-size:12px; color:#fca5a5; font-weight:700;">115 年銷售量預估</div>
-            <div style="font-size:24px; font-weight:900; margin:4px 0;">1,600–1,700 萬片</div>
-            <div style="font-size:11.5px; color:#d6d3d1;">約當 12 吋晶圓（先進製程占 70–80%）</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s4-region">
+      <div class="card">
+        <h3>依客戶總部所在地之營業收入分布（2025 年度）</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>北美市場（North America）</span><span style="color:#dc2626;">75%</span></div>
+            <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:75%;background:#dc2626;"></div></div>
           </div>
-          <div class="card" style="background:#dc2626; color:#fff; border:none;">
-            <div style="font-size:12px; color:#fee2e2; font-weight:700;">長期成長核心</div>
-            <div style="font-size:20px; font-weight:900; margin:4px 0;">AI 無所不在</div>
-            <div style="font-size:11.5px; color:#fef2f2;">資料中心擴展至 PC、手機、汽車與 IoT</div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>亞太市場（不含中國大陸與日本）</span><span>9%</span></div>
+            <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:9%;background:#1e293b;"></div></div>
           </div>
-          <div class="card" style="background:#f5f5f4; border-left:4px solid #1c1917;">
-            <div style="font-size:12px; color:#57534e; font-weight:700;">投資人關係聯絡窗口</div>
-            <div style="font-size:13px; font-weight:800; color:#1c1917; margin:4px 0;">發言人：黃仁昭（資深副總暨財務長）</div>
-            <div style="font-size:11.5px; color:#57534e;">investor.tsmc.com｜press@tsmc.com</div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>中國大陸市場</span><span>9%</span></div>
+            <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:9%;background:#475569;"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>日本市場</span><span>4%</span></div>
+            <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:4%;background:#2563eb;"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>歐洲、中東及非洲（EMEA）</span><span>3%</span></div>
+            <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:3%;background:#16a34a;"></div></div>
           </div>
         </div>
       </div>
-      <footer class="slide-footer">
-        <span>資料來源：台灣積體電路製造股份有限公司 民國 114 年度年報（p.002, p.008–011, p.057, p.100, p.107）</span>
-        <span>15 / 15</span>
-      </footer>
-    </section>
+    </div>
 
-  </div>
+    <div class="tab-panel" id="s4-node">
+      <div class="grid-2">
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">先進製程營收占比（≤7 奈米）</span><span class="status-dot status-green">持續擴張</span></div>
+          <div class="kpi-val">74%</div>
+          <div class="kpi-delta">高於 2024 年的 69%（+5 ppts）</div>
+          <p style="font-size:12.5px;color:#475569;line-height:1.5;">其中 <strong>3 奈米製程</strong>進入量產第三個完整年度，占 2025 年整體晶圓銷售金額的 <strong>24%</strong>。</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">晶圓製造 2.0 市場占有率</span><span class="status-dot status-green">全球領先</span></div>
+          <div class="kpi-val">40%</div>
+          <div class="kpi-delta">高於 2024 年的 34%（+6 ppts）</div>
+          <p style="font-size:12.5px;color:#475569;line-height:1.5;">2025 年全球晶圓製造 2.0 產業產值約 <strong>3,053 億美元</strong>（+16% YoY）；不含記憶體之全球半導體產值達 <strong>6,105 億美元</strong>（+19% YoY）。</p>
+        </div>
+      </div>
+    </div>
 
-  <!-- Speaker Notes Drawer -->
-  <aside class="notes-drawer" id="notesDrawer" aria-label="講者備註">
-    <div class="notes-head">
-      <strong>講者備註（Q&amp;A 補充與口頭重點）— 按 S 鍵可收合</strong>
-      <button class="ctrl-btn" id="closeNotesBtn" type="button">收合</button>
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.8、p.17–19</span>
+      <span>點擊上方分頁切換不同分析維度</span>
     </div>
-    <div class="notes-content" id="notesContent"></div>
-  </aside>
+  </section>
 
-  <!-- Control Bar -->
-  <nav class="control-bar" aria-label="簡報導覽列">
-    <div class="ctrl-group">
-      <button class="ctrl-btn" id="prevBtn" type="button">◀ <span class="lbl">上一頁</span></button>
-      <button class="ctrl-btn primary" id="nextBtn" type="button"><span class="lbl">下一頁</span> ▶</button>
+  <!-- SLIDE 05: OPERATIONS & R&D -->
+  <section class="slide slide-light" data-theme="light" data-title="1,500 萬片晶圓出貨創高，研發投入 NT$2,464 億鞏固領先" data-note="資本支出實際運用約 NT$1,272.4B，帶動年產能增加約 50 萬片 12 吋約當晶圓。前兩大客戶占營收 19%（甲）與 17%（乙），合計 36%。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">營運規模與研發動能</div>
     </div>
-    <div class="progress-center">
-      <div class="deck-progress"><div class="deck-progress-bar" id="progressBar"></div></div>
-      <span class="slide-counter" id="slideCounter">1 / 15</span>
+
+    <div class="section-kicker">04 · 卓越製造與研發投資</div>
+    <h2 class="action-title">1,500 萬片晶圓出貨創高，研發投入 NT$2,464 億鞏固領先</h2>
+
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="kpi-card">
+        <span class="kpi-label">12 吋約當晶圓出貨量</span>
+        <div class="kpi-val" style="font-size:26px;">1,500 萬片</div>
+        <div class="kpi-delta">vs 2024：1,290 萬片</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">年管理總產能</span>
+        <div class="kpi-val" style="font-size:26px;">>1,700 萬片</div>
+        <div class="kpi-sub">四大 GIGAFAB 逾 1,300 萬片</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">製程／客戶／產品</span>
+        <div class="kpi-val" style="font-size:22px;">305 / 534</div>
+        <div class="kpi-sub">生產 12,682 種不同產品</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">研發總支出</span>
+        <div class="kpi-val" style="font-size:24px;">NT$2,464 億</div>
+        <div class="kpi-sub">USD 7.92B（占營收 6.5%）</div>
+      </div>
     </div>
-    <div class="ctrl-group">
-      <button class="ctrl-btn" id="overviewBtn" type="button">▦ <span class="lbl">總覽</span></button>
-      <button class="ctrl-btn" id="notesBtn" type="button">✎ <span class="lbl">備註 (S)</span></button>
-      <button class="ctrl-btn" id="fsBtn" type="button">⛶ <span class="lbl">全螢幕</span></button>
+
+    <div class="grid-2" style="flex:1;">
+      <div class="card">
+        <h3>研發支出成長（新台幣十億元）</h3>
+        <svg viewBox="0 0 380 180" width="100%" height="170">
+          <line x1="40" y1="150" x2="355" y2="150" stroke="#94a3b8"/>
+          <rect class="tip-el" data-tip="2024 研發支出：NT$204.2B" x="78" y="64" width="60" height="86" fill="#64748b" rx="4"/>
+          <text x="108" y="57" font-size="12" fill="#475569" text-anchor="middle" font-weight="700">204.2</text>
+          <text x="108" y="168" font-size="12" fill="#1e293b" text-anchor="middle">2024 年</text>
+
+          <rect class="tip-el" data-tip="2025 研發支出：NT$246.4B (+20.7%)" x="195" y="46" width="60" height="104" fill="#dc2626" rx="4"/>
+          <text x="225" y="39" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="800">246.4</text>
+          <text x="225" y="168" font-size="12" fill="#1e293b" text-anchor="middle">2025 年</text>
+
+          <rect class="tip-el" data-tip="2026/1-2 研發支出：NT$42.9B" x="296" y="132" width="44" height="18" fill="#1e293b" rx="4"/>
+          <text x="318" y="125" font-size="11" fill="#1e293b" text-anchor="middle" font-weight="700">42.9</text>
+          <text x="318" y="168" font-size="10.5" fill="#1e293b" text-anchor="middle">2026 1-2月</text>
+        </svg>
+        <p style="font-size:12px;color:#475569;">預估 2026 年總研發預算約占全年營收 <strong>7%</strong>，其中 89% 投入 N2、A16、A14、3DIC 與下世代微影。</p>
+      </div>
+
+      <div class="card">
+        <h3>資本支出與重大客戶集中度</h3>
+        <ul class="clean-list" style="margin-bottom:12px;">
+          <li><strong>2025 實際資本支出</strong>：合計 <strong>NT$1,272.4B</strong>（2024 年為 NT$956.0B），其中生產、研發及廠務設備占 NT$1,256.7B，帶動年產能增加約 50 萬片 12 吋約當晶圓。</li>
+          <li><strong>前二大客戶占營收</strong>：甲客戶 <strong>19%</strong>（NT$727.0B）、乙客戶 <strong>17%</strong>（NT$645.2B），合計 <strong>36%</strong>；其餘客戶占 64%。</li>
+          <li><strong>智權雙軌保護</strong>：全球專利申請累計逾 <strong>11.4 萬件</strong>、獲准近 <strong>7.9 萬件</strong>（台灣第一、美國第二），營業秘密註冊累計 <strong>656,387 件</strong>。</li>
+        </ul>
+      </div>
     </div>
-  </nav>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.10、p.101、p.105–107、p.111、p.128</span>
+      <span>研發金額依年報第 101 頁圖表揭露</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 06: TECHNOLOGY ROADMAP -->
+  <section class="slide slide-light" data-theme="light" data-title="2 奈米 Q4 順利量產，A16 與 A14 接棒延續電晶體領先" data-note="A16 採用業界最佳的超級電軌（Super Power Rail, SPR）背面供電技術，特別適合具有複雜訊號佈線與密集供電網路的高效能運算（HPC）產品。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">先進邏輯製程藍圖</div>
+    </div>
+
+    <div class="section-kicker">05 · 技術領導路線圖</div>
+    <h2 class="action-title">2 奈米 Q4 順利量產，A16 與 A14 接棒延續電晶體領先</h2>
+
+    <div class="roadmap" style="margin-bottom:18px;">
+      <div class="roadmap-step">
+        <div class="rm-date">量產第 3–4 年</div>
+        <div class="rm-title">N3 家族（3nm FinFET）</div>
+        <p>占 2025 年晶圓營收 <strong>24%</strong>。N3E/N3P/N3X 持續放量，N3C 預計 2026 年量產；車用 <strong>N3A</strong> 1.0 PDK 已於 2025 年提供客戶。</p>
+      </div>
+      <div class="roadmap-step current">
+        <div class="rm-date">● 2025 Q4 已量產</div>
+        <div class="rm-title">N2（第一代奈米片）</div>
+        <p>2025 Q4 成功以優異良率進入量產，提供全節點效能與功耗優勢。預計 <strong>2026 年產能快速攀升</strong>。</p>
+      </div>
+      <div class="roadmap-step">
+        <div class="rm-date">預計 2026 H2 量產</div>
+        <div class="rm-title">N2P 與 A16</div>
+        <p>N2P 進一步優化效能與功耗；<strong>A16</strong> 導入創新的超級電軌（Super Power Rail, SPR）背面供電架構，鎖定高階 HPC 產品。</p>
+      </div>
+      <div class="roadmap-step">
+        <div class="rm-date">預計 2028 年量產</div>
+        <div class="rm-title">A14（第二代奈米片）</div>
+        <p>較 N2 完整跨世代升級之尖端節點，在速度、功耗、密度與成本全面突破，目前研發進展順利，同步探索 A14 以下技術。</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>微影與光罩突破</h3>
+        <p style="font-size:12.5px;color:#475569;line-height:1.55;">持續精進 EUV 曝光效率與多重電子束光罩技術，並已啟動高數值孔徑（High-NA）EUV 微影研發，支援 A14 及未來世代。</p>
+      </div>
+      <div class="card">
+        <h3>特殊製程差異化</h3>
+        <p style="font-size:12.5px;color:#475569;line-height:1.55;">16nm 第二代 MRAM 與 22nm RRAM 通過車規驗證；N5A 車用製程量產；0.18μm BCD Gen-2 支援 AI 伺服器 48V 供電。</p>
+      </div>
+      <div class="card">
+        <h3>開放創新平台生態</h3>
+        <p style="font-size:12.5px;color:#475569;line-height:1.55;">涵蓋 13 家 EDA、7 家雲端、37 家 IP、29 家 DCA、8 家 VCA 與 23 家 3DFabric 聯盟夥伴，提供逾 9.3 萬個 IP 與元件庫（+12%）。</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.8、p.98–104、p.112</span>
+      <span>「●」標示為 2025 年最新完成之量產里程碑</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 07: 3DFABRIC & SILICON PHOTONICS -->
+  <section class="slide slide-light" data-theme="light" data-title="3DFabric 先進封裝與矽光子布局，突破 AI 算力互連瓶頸" data-note="AI 晶片不僅需要最先進邏輯製程，也需要 CoWoS、SoIC 與未來的矽光子 CPO 解決方案來實現高頻寬、低功耗的大規模異質整合。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">先進封裝與異質整合</div>
+    </div>
+
+    <div class="section-kicker">06 · TSMC 3DFabric 生態矩陣</div>
+    <h2 class="action-title">3DFabric 先進封裝與矽光子布局，突破 AI 算力互連瓶頸</h2>
+
+    <div class="card" style="flex:1;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:88px;">策略梯隊</th>
+            <th style="width:170px;">技術平台</th>
+            <th>架構優勢與規格進展</th>
+            <th style="width:160px;">量產進度</th>
+            <th style="width:150px;">核心應用領域</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td><span class="badge badge-p1">P1 核心</span></td>
+            <td><strong>CoWoS-L / S / R</strong></td>
+            <td>整合多顆 SoC 與 HBM，CoWoS-L 結合 RDL、LSI 與 eDTC；3.5x 光罩尺寸已量產，<strong>5.5x 完成認證</strong>，9.5x 開發順利。</td>
+            <td>3.5x 量產中<br>5.5x 預計 2026 量產</td>
+            <td>AI 加速器、GPU、高階網路交換器</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p1">P1 核心</span></td>
+            <td><strong>TSMC-SoIC®</strong></td>
+            <td>晶圓級前段 3D 垂直整合（Chip-on-Wafer），提供極高鍵合密度與互連頻寬，支援小晶片架構。</td>
+            <td>3nm 晶片堆疊於 2025 年成功量產</td>
+            <td>次世代 HPC、AI 與行動運算晶片</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p2">P2 成長</span></td>
+            <td><strong>TSMC-SoW™</strong></td>
+            <td>系統級晶圓異質整合，大幅提升資料中心運算密度與能源效率。第一代整合邏輯晶片，第二代整合邏輯與 HBM。</td>
+            <td>Gen-1 邁入第 2 年量產；Gen-2 開發中</td>
+            <td>資料中心超大尺寸運算系統</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p2">P2 成長</span></td>
+            <td><strong>InFO-PoP</strong></td>
+            <td>整合型扇出層疊封裝，整合 SoC 與 DRAM；採用背面 RDL 產品於 2025 年量產。</td>
+            <td>N3P 世代持續量產領先業界</td>
+            <td>旗艦智慧型手機與邊緣 AI 裝置</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-p3">P3 佈局</span></td>
+            <td><strong>TSMC-COUPE™（矽光子）</strong></td>
+            <td>利用 SoIC 整合矽光子與電路控制晶片，已與客戶實現 <strong>200Gbps</strong> 傳輸；同步開發共構封裝光學引擎（CPO）。</td>
+            <td>預計 2026 年進入量產</td>
+            <td>降低資料中心高速資料交換能耗</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;font-size:12px;color:#475569;display:flex;gap:14px;flex-wrap:wrap;">
+        <span><span class="badge badge-p1">P1 核心</span> 當前營收與 AI 產能擴充主力</span>
+        <span><span class="badge badge-p2">P2 成長</span> 中期系統級整合與高階行動動能</span>
+        <span><span class="badge badge-p3">P3 佈局</span> 下一世代光電整合長期護城河</span>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.8、p.100、p.102、p.110</span>
+      <span>支援 IEEE P3537 開放標準之 3DIC 設計流程</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 08: GLOBAL MANUFACTURING FOOTPRINT -->
+  <section class="slide slide-light" data-theme="light" data-title="全球製造版圖加速落地，台灣深耕與海外彈性雙軌並進" data-note="強調海外擴廠是基於客戶對地緣彈性的需求以及一定程度的政府支持，並持續深耕台灣作為先進製程與研發中心。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">全球晶圓廠布局</div>
+    </div>
+
+    <div class="section-kicker">07 · 全球製造策略</div>
+    <h2 class="action-title">全球製造版圖加速落地，台灣深耕與海外彈性雙軌並進</h2>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="s8-tw">台灣（全球研發與先進重心）</button>
+      <button class="tab-btn" data-tab="s8-us">美國亞利桑那（GIGAFAB 聚落）</button>
+      <button class="tab-btn" data-tab="s8-jp">日本熊本（JASM）</button>
+      <button class="tab-btn" data-tab="s8-eu">德國德勒斯登（ESMC）</button>
+    </div>
+
+    <div class="tab-panel active" id="s8-tw">
+      <div class="grid-2">
+        <div class="card">
+          <h3>先進製程基地（新竹／高雄／台中）</h3>
+          <ul class="clean-list">
+            <li><strong>新竹科學園區</strong>：全球研發中心、Fab 12A/B 及籌備多期 2 奈米廠（Fab 20）。</li>
+            <li><strong>高雄楠梓園區</strong>：Fab 22 多期 2 奈米先進製程晶圓廠建置推進。</li>
+            <li><strong>中部科學園區</strong>：積極展開 <strong>1.4 奈米（A14）</strong>廠區建置。</li>
+            <li><strong>南部科學園區</strong>：Fab 14、Fab 18 為 5nm / 3nm 核心量產重鎮。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>先進封裝擴充（嘉義／台南／竹南／龍潭）</h3>
+          <ul class="clean-list">
+            <li>同步擴大位於<strong>嘉義（先進封測七廠）</strong>與<strong>台南（先進封測八廠）</strong>之先進封裝產能。</li>
+            <li>串聯既有新竹（AP1）、南科（AP2）、龍潭（AP3）、中科（AP5）與竹南（AP6）形成完整聚落。</li>
+            <li>台灣四大 GIGAFAB（12、14、15、18 廠）2025 年總產能已突破 <strong>1,300 萬片</strong> 12 吋晶圓。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s8-us">
+      <div class="card">
+        <h3>TSMC Arizona（美國亞利桑那州鳳凰城）</h3>
+        <div class="grid-3" style="margin-top:8px;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+            <div style="font-size:11px;font-weight:800;color:#16a34a;">● 已量產</div>
+            <div style="font-size:15px;font-weight:800;margin:4px 0;">Fab 1（第一座廠）</div>
+            <p style="font-size:12.5px;color:#475569;">2024 Q4 以優異良率順利量產 <strong>4 奈米</strong>製程技術。</p>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+            <div style="font-size:11px;font-weight:800;color:#d97706;">● 加速推進</div>
+            <div style="font-size:15px;font-weight:800;margin:4px 0;">Fab 2（第二座廠）</div>
+            <p style="font-size:12.5px;color:#475569;">廠房完工、廠務安裝中，預計 <strong>2027 H2</strong> 量產 3nm 或更先進製程。</p>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+            <div style="font-size:11px;font-weight:800;color:#dc2626;">● 2025 動工</div>
+            <div style="font-size:15px;font-weight:800;margin:4px 0;">Fab 3 與擴大投資</div>
+            <p style="font-size:12.5px;color:#475569;">已購得鄰近第二塊大面積土地，並宣布擴大投資（三座新晶圓廠、二座先進封裝、一座研發中心）。</p>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#475569;margin-top:12px;">※ 註：2024 年 11 月已與美國商務部達成協議，依據美國《晶片法案》最高可獲 <strong>66 億美元直接融資</strong>與 <strong>50 億美元貸款</strong>。</p>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s8-jp">
+      <div class="card">
+        <h3>JASM（日本熊本菊陽町）— 持股 72.65%</h3>
+        <div class="grid-2" style="margin-top:8px;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
+            <div style="font-size:11px;font-weight:800;color:#16a34a;">● 已量產</div>
+            <div style="font-size:15px;font-weight:800;margin:4px 0;">熊本 Fab 1</div>
+            <p style="font-size:12.5px;color:#475569;">已於 2024 年底以良好良率量產特殊製程技術（40nm、22/28nm、12/16nm）。</p>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
+            <div style="font-size:11px;font-weight:800;color:#dc2626;">● 興建中</div>
+            <div style="font-size:15px;font-weight:800;margin:4px 0;">熊本 Fab 2</div>
+            <p style="font-size:12.5px;color:#475569;">2025 年開始興建，正規劃採用 <strong>3 奈米</strong>製程技術生產，以滿足 AI 強勁需求（涵蓋 6/7nm 與 3nm）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s8-eu">
+      <div class="card">
+        <h3>ESMC（德國德勒斯登）— 持股 70.00%</h3>
+        <p style="font-size:13.5px;color:#334155;line-height:1.65;margin-top:6px;">
+          2024 年動工之特殊製程晶圓廠目前<strong>進展順利</strong>，專注服務歐洲<strong>汽車與工業</strong>應用市場，預計導入 <strong>28/22 奈米平面 CMOS</strong> 與 <strong>16/12 奈米 FinFET</strong> 製程技術，強化全球車用供應鏈韌性。
+        </p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.2、p.9、p.16、p.73、p.107、p.136</span>
+      <span>其他既有海外廠區：中國上海、南京、美國華盛頓州</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 09: DIVIDEND & CAPITAL ALLOCATION -->
+  <section class="slide slide-light" data-theme="light" data-title="股利政策邁向穩定成長，2025 年全年配發總額升至 18 元" data-note="強調季度現金股利「穩定且持續成長」原則，Q3 與 Q4 單季核准均已上調至每股 6.0 元。同步發行國內綠色債券支應綠建築與再生能源資本支出。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">股利政策與資本配置</div>
+    </div>
+
+    <div class="section-kicker">08 · 股東回報與綠色融資</div>
+    <h2 class="action-title">股利政策邁向穩定成長，2025 年全年配發總額升至 18 元</h2>
+
+    <div class="grid-2" style="flex:1;align-items:stretch;">
+      <div class="card">
+        <h3>民國 114 年（2025）各季核准現金股利</h3>
+        <svg viewBox="0 0 380 180" width="100%" height="165">
+          <line x1="36" y1="145" x2="360" y2="145" stroke="#94a3b8"/>
+          <rect class="tip-el" data-tip="114 Q1：每股 NT$5.0（總額 NT$129.7B）" x="58" y="62" width="46" height="83" fill="#475569" rx="4"/>
+          <text x="81" y="55" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">5.0</text>
+          <text x="81" y="164" font-size="11.5" fill="#1e293b" text-anchor="middle">Q1</text>
+
+          <rect class="tip-el" data-tip="114 Q2：每股 NT$5.0（總額 NT$129.7B）" x="132" y="62" width="46" height="83" fill="#475569" rx="4"/>
+          <text x="155" y="55" font-size="12" fill="#334155" text-anchor="middle" font-weight="700">5.0</text>
+          <text x="155" y="164" font-size="11.5" fill="#1e293b" text-anchor="middle">Q2</text>
+
+          <rect class="tip-el" data-tip="114 Q3：每股 NT$6.0（總額 NT$155.6B）" x="206" y="45" width="46" height="100" fill="#dc2626" rx="4"/>
+          <text x="229" y="38" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="800">6.0</text>
+          <text x="229" y="164" font-size="11.5" fill="#1e293b" text-anchor="middle">Q3</text>
+
+          <rect class="tip-el" data-tip="114 Q4：每股 NT$6.0（總額 NT$155.6B）" x="280" y="45" width="46" height="100" fill="#dc2626" rx="4"/>
+          <text x="303" y="38" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="800">6.0</text>
+          <text x="303" y="164" font-size="11.5" fill="#1e293b" text-anchor="middle">Q4</text>
+        </svg>
+        <p style="font-size:12px;color:#475569;margin-top:6px;">
+          註：實際發放基礎下，2025 年現金股利總額由前一年 <strong>NT$14.0</strong> 提升至 <strong>NT$18.0</strong>；董事會核准之 114 Q1–Q4 盈餘分派合計 <strong>NT$22.0 / 股</strong>（Q4 訂於 115/07/09 發放）。
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>民國 114 年各季盈餘分派與綠色債券</h3>
+        <table class="data-table" style="margin-bottom:12px;">
+          <thead><tr><th>季度</th><th>董事會核准</th><th>發放日期</th><th>每股（元）</th></tr></thead>
+          <tbody>
+            <tr><td>114 Q1</td><td>114/05/13</td><td>114/10/09</td><td>5.0</td></tr>
+            <tr><td>114 Q2</td><td>114/08/12</td><td>115/01/08</td><td>5.0</td></tr>
+            <tr class="highlight"><td>114 Q3</td><td>114/11/11</td><td>115/04/09</td><td>6.0</td></tr>
+            <tr class="highlight"><td>114 Q4</td><td>115/02/10</td><td>115/07/09</td><td>6.0</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:12.2px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;line-height:1.5;">
+          <strong>綠色債券資金運用</strong>：114 年度發行第 2–5 期國內無擔保普通公司債（含綠色債券），募集資金支應綠建築、再生能源及環保設備；其中第 2 期廠房執行進度達 <strong>88.80%</strong>、第 4 期達 <strong>88.21%</strong>。
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.10、p.74–75、p.94</span>
+      <span>公司債信用評等（境外美元債）：Moody's Aa3 / S&P AA-</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: GOVERNANCE & CYBERSECURITY -->
+  <section class="slide slide-light" data-theme="light" data-title="獨立董事占 70% 且出席率 100%，連續 24 年入選道瓊領先指數" data-note="強調公司治理評鑑歷年均為前 5%；資安方面 2025 年投資逾 NT$10 億，無任何重大資安事件導致財務損失或營運中斷。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">公司治理與資通安全</div>
+    </div>
+
+    <div class="section-kicker">09 · 治理標準與資安防護</div>
+    <h2 class="action-title">獨立董事占 70% 且出席率 100%，連續 24 年入選道瓊領先指數</h2>
+
+    <div class="kpi-grid" style="margin-bottom:16px;">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">獨立董事席次占比</span><span class="status-dot status-green">高度獨立</span></div>
+        <div class="kpi-val">70%（7 / 10）</div>
+        <div class="kpi-sub">含 2 位女性董事；無二親等親屬關係</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">董事與委員會平均出席率</span><span class="status-dot status-green">滿分落實</span></div>
+        <div class="kpi-val">100%</div>
+        <div class="kpi-sub">董事會自評 4.72 / 5｜個別董事 4.75 / 5</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">2025 資安投資金額</span><span class="status-dot status-green">零重大損失</span></div>
+        <div class="kpi-val">>NT$10 億</div>
+        <div class="kpi-sub">逾千名資安專責人力＋1,800+ 警勤人員</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>公司治理與誠信經營亮點</h3>
+        <ul class="clean-list">
+          <li><strong>三大功能性委員會</strong>：審計暨風險委員會（全體獨董，自評 4.77）、薪酬暨人才發展委員會（4 席獨董，4.72）、提名及公司治理暨永續委員會（4.53）。</li>
+          <li><strong>國際肯定</strong>：全球唯一連續 <strong>24 年</strong>入選道瓊領先世界指數（原 DJSI）的半導體公司；台灣公司治理評鑑歷年皆為<strong>前 5%</strong>。</li>
+          <li><strong>從業道德遵循</strong>：2025 年 85,124 人次通過年度法遵線上必修課程；無重大（罰款逾百萬元）違法情事，無反托拉斯或客戶個資洩露案件。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>資通安全與供應鏈韌性</h3>
+        <ul class="clean-list">
+          <li><strong>治理架構</strong>：由資深副總經理暨副共同營運長侯永清兼任資安長（CISO），每半年向審計暨風險委員會彙報。</li>
+          <li><strong>供應鏈標準</strong>：攜手數發部與 SEMI 推動並正式發布「<strong>SEMI E187</strong> 半導體設備資安認驗證制度」，並與 <strong>127 家</strong>關鍵供應商深化資安風險評級輔導。</li>
+          <li><strong>榮譽驗證</strong>：連續五年獲 TCSA 資訊安全領袖獎；智權管理連獲台灣 TIPS 最高等級 <strong>AAA 級</strong>驗證。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.12、p.46–55、p.58–60、p.113、p.135</span>
+      <span>2025 年無重大資安事件導致財務損失或營運影響</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: TALENT & ESG -->
+  <section class="slide slide-light" data-theme="light" data-title="人才留任率與敬業度創高，加速邁向 2050 淨零排放目標" data-note="2025 年全球員工意見調查填答率 88%，「永續敬業度」首次顯著優於全球高績效企業常模。ESG 方面已宣布依循 SBTi 承諾 2040 RE100 與 2050 淨零排放。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">人才資本與企業永續</div>
+    </div>
+
+    <div class="section-kicker">10 · 人才與 ESG 永續</div>
+    <h2 class="action-title">人才留任率與敬業度創高，加速邁向 2050 淨零排放目標</h2>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="s11-talent">人才資本（90,557 人）</button>
+      <button class="tab-btn" data-tab="s11-esg">ESG 永續與淨零路徑</button>
+    </div>
+
+    <div class="tab-panel active" id="s11-talent">
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="kpi-card">
+          <span class="kpi-label">全球員工總數（2025 年底）</span>
+          <div class="kpi-val">90,557</div>
+          <div class="kpi-delta">全年新聘逾 9,200 人（2024：83,825）</div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">員工離職率</span>
+          <div class="kpi-val">2.9%</div>
+          <div class="kpi-delta">低於 2024 年 3.5%（健康區間 &lt;10%）</div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">平均每人訓練時數</span>
+          <div class="kpi-val">90.4 小時</div>
+          <div class="kpi-sub">總訓練費用 NT$13.81 億（+23.1%）</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>共融職場與家庭友善升級</h3>
+        <ul class="clean-list">
+          <li><strong>永續敬業度創紀錄</strong>：76,279 名員工參與全球意見調查（填答率 <strong>88%</strong>），永續敬業度首度顯著優於全球高績效企業常模。</li>
+          <li><strong>台積寶寶茁壯計劃 3.0</strong>：於 2025 年推出，涵蓋孕前至 12 歲全階段支持；台灣設置 4 所幼兒園並延長二/三胎產假至 16/20 週。</li>
+          <li><strong>多元員工結構</strong>：男性 67.0%、女性 33.0%；碩士以上占比 <strong>53.4%</strong>（博士 3.6%、碩士 49.8%）；平均年齡 36.3 歲、平均年資 8.9 年。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s11-esg">
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="kpi-card">
+          <span class="kpi-label">再生能源使用比例</span>
+          <div class="kpi-val">&gt;20%</div>
+          <div class="kpi-sub">全公司生產營運據點總用電量</div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">供應鏈減碳補助總額</span>
+          <div class="kpi-val">NT$1.6 億</div>
+          <div class="kpi-delta">創造約 8 萬公噸減碳效益</div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">SBTi 淨零關鍵里程碑</span>
+          <div class="kpi-val">2040 / 2050</div>
+          <div class="kpi-sub">2040 RE100 ｜ 2050 淨零排放</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>永續行動與低碳供應鏈</h3>
+        <ul class="clean-list">
+          <li><strong>科學基礎減量目標（SBTi）</strong>：2025 年 4 月宣布依循 SBTi，強化範疇一至三之減碳路徑與揭露透明度。</li>
+          <li><strong>綠色營業秘密</strong>：累計註冊達 <strong>2,416 件</strong>（2025 年新增 528 件），推動製程節能減廢創新。</li>
+          <li><strong>大學人才培育</strong>：與台灣 19 所大學合作半導體學程，累計逾 19,000 位學生參與；攜手逾 30 所國外頂尖大學進行策略研究。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.10、p.12、p.106、p.115–121</span>
+      <span>截至 2026 年 2 月底員工數已達 91,353 人</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: RISK MATRIX -->
+  <section class="slide slide-light" data-theme="light" data-title="面對地緣碎片化與資安風險，三道防線確保營運韌性" data-note="風險治理遵循 ISO 31000:2018 與 COSO ERM 框架，採三道防線模式，重大事件由董事長暨總裁親領中央危機指揮中心（C4）應變。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">企業風險管理（ERM）</div>
+    </div>
+
+    <div class="section-kicker">11 · 新興風險與韌性控管</div>
+    <h2 class="action-title">面對地緣碎片化與資安風險，三道防線確保營運韌性</h2>
+
+    <div class="grid-2" style="flex:1;align-items:stretch;">
+      <div class="card">
+        <h3>關鍵風險矩陣（發生機率 vs 衝擊程度）</h3>
+        <svg viewBox="0 0 360 250" width="100%" height="230">
+          <!-- 3x3 Matrix -->
+          <rect x="60" y="20" width="90" height="65" fill="#fef3c7" stroke="#fff" stroke-width="2"/>
+          <rect x="150" y="20" width="90" height="65" fill="#fee2e2" stroke="#fff" stroke-width="2"/>
+          <rect x="240" y="20" width="90" height="65" fill="#fecaca" stroke="#fff" stroke-width="2"/>
+          <rect x="60" y="85" width="90" height="65" fill="#f0fdf4" stroke="#fff" stroke-width="2"/>
+          <rect x="150" y="85" width="90" height="65" fill="#fef3c7" stroke="#fff" stroke-width="2"/>
+          <rect x="240" y="85" width="90" height="65" fill="#fee2e2" stroke="#fff" stroke-width="2"/>
+          <rect x="60" y="150" width="90" height="65" fill="#f0fdf4" stroke="#fff" stroke-width="2"/>
+          <rect x="150" y="150" width="90" height="65" fill="#f0fdf4" stroke="#fff" stroke-width="2"/>
+          <rect x="240" y="150" width="90" height="65" fill="#fef3c7" stroke="#fff" stroke-width="2"/>
+
+          <!-- Axis labels -->
+          <text x="195" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">發生機率（低 → 高）</text>
+          <text x="20" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" transform="rotate(-90 20 120)">衝擊程度（低 → 高）</text>
+
+          <!-- Risk bubbles -->
+          <g class="tip-el" data-tip="R1 地緣碎片化與關稅：高機率／高衝擊 — 透過海外多地擴廠與在地供應鏈分散">
+            <circle cx="285" cy="52" r="17" fill="#dc2626"/>
+            <text x="285" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R1</text>
+          </g>
+          <g class="tip-el" data-tip="R2 複雜網路與 AI 攻擊：中機率／高衝擊 — 零信任、多層防禦與 SEMI E187">
+            <circle cx="195" cy="52" r="17" fill="#b91c1c"/>
+            <text x="195" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R2</text>
+          </g>
+          <g class="tip-el" data-tip="R3 2050 綠電轉型挑戰：中機率／中衝擊 — 再生能源小組與碳權布局">
+            <circle cx="195" cy="117" r="17" fill="#d97706"/>
+            <text x="195" y="121" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R3</text>
+          </g>
+          <g class="tip-el" data-tip="R4 非 AI 疲軟與成熟製程競爭：中機率／中衝擊 — 深化特殊製程差異化">
+            <circle cx="275" cy="117" r="17" fill="#d97706"/>
+            <text x="275" y="121" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">R4</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card">
+        <h3>核心風險與緩解對策</h3>
+        <table class="data-table">
+          <thead><tr><th>編號</th><th>風險項目</th><th>具體緩解機制</th></tr></thead>
+          <tbody>
+            <tr><td><strong style="color:#dc2626;">R1</strong></td><td>去全球化與關稅碎片化</td><td>美/日/德多元製造據點、建構本地供應鏈、爭取政府獎勵補助。</td></tr>
+            <tr><td><strong style="color:#b91c1c;">R2</strong></td><td>複雜網路空間與資安威脅</td><td>零信任系統、模擬演練、SEMI E187 設備認證、127 家供應商協防。</td></tr>
+            <tr><td><strong style="color:#d97706;">R3</strong></td><td>2050 ESG 淨零轉型挑戰</td><td>再生能源工作小組、低碳供應鏈補助、綠建築與創新碳捕獲。</td></tr>
+            <tr><td><strong style="color:#d97706;">R4</strong></td><td>非 AI 需求疲軟與中國產能</td><td>聚焦高附加價值特殊製程，依客戶結構性需求審慎紀律擴產。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.17、p.129–136</span>
+      <span>採 ISO 31000:2018 與三道防線架構</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: 2026 OUTLOOK -->
+  <section class="slide slide-light" data-theme="light" data-title="2026 年 AI 需求維持強勁，預計晶圓銷售量達 1,600–1,700 萬片" data-note="提醒投資人：本頁為年報管理層對 2026 年之市場預期，受總體經濟、記憶體價格波動及貿易保護主義影響仍存在不確定性。">
+    <div class="slide-header">
+      <div class="brand-lockup">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.5"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台積電 2025 年報彙報</strong><span>TSMC · 2330 / TSM</span></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;font-weight:600;">營運展望與終端市場預期</div>
+    </div>
+
+    <div class="section-kicker">12 · 2026 展望與市場趨勢</div>
+    <h2 class="action-title">2026 年 AI 需求維持強勁，預計晶圓銷售量達 1,600–1,700 萬片</h2>
+
+    <div class="grid-2" style="flex:1;align-items:stretch;">
+      <div class="card">
+        <h3>2026 年（民國 115 年）關鍵營運預期</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;">
+            <div style="font-size:11.5px;color:#991b1b;font-weight:700;">預期晶圓銷售量</div>
+            <div style="font-size:24px;font-weight:900;color:#dc2626;margin:4px 0;">16–17M 片</div>
+            <div style="font-size:11px;color:#7f1d1d;">十二吋晶圓約當量（2025：15M）</div>
+          </div>
+          <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
+            <div style="font-size:11.5px;color:#334155;font-weight:700;">預期 ≤7nm 營收占比</div>
+            <div style="font-size:24px;font-weight:900;color:#0f172a;margin:4px 0;">70–80%</div>
+            <div style="font-size:11px;color:#475569;">&gt;7nm 占比預期約 20–30%</div>
+          </div>
+        </div>
+        <ul class="clean-list">
+          <li><strong>長期成長動能</strong>：台積電預測至 2030 年（民國 119 年），全球半導體（不含記憶體）市場年複合成長率約為 <strong>10%</strong>。</li>
+          <li><strong>AI 應用擴散</strong>：AI 正由資料中心加速延伸至個人電腦、智慧型手機、汽車與物聯網等終端邊緣裝置。</li>
+          <li><strong>2026 資本預算</strong>：2026 年 2 月董事會已核准資本預算約 <strong>449.6 億美元</strong>，支應先進製程、封裝與廠房建置。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>各終端市場 2026 年展望（vs 2025 實績）</h3>
+        <table class="data-table">
+          <thead><tr><th>終端市場</th><th>2025 實績</th><th>2026 年預期</th></tr></thead>
+          <tbody>
+            <tr class="highlight"><td><strong>AI 伺服器 / HPC</strong></td><td>主要產品 +9%</td><td><span class="status-dot status-green">伺服器低雙位數成長</span></td></tr>
+            <tr><td><strong>物聯網（IoT）</strong></td><td>出貨量 +11%</td><td><span class="status-dot status-green">高個位數成長</span></td></tr>
+            <tr><td><strong>個人電腦（PC）</strong></td><td>受商用與換機帶動</td><td><span class="status-dot status-amber">預期衰退</span></td></tr>
+            <tr><td><strong>智慧型手機</strong></td><td>成長約 +3%</td><td><span class="status-dot status-red">受記憶體短缺與漲價影響衰退</span></td></tr>
+            <tr><td><strong>車用電子</strong></td><td>全球產量 +3%</td><td><span class="status-dot status-amber">持平或略有下降</span></td></tr>
+            <tr><td><strong>消費性電子（DCE）</strong></td><td>輕微萎縮</td><td><span class="status-dot status-amber">持平或略有下滑</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 資料來源：TSMC 2025 Annual Report p.10–11、p.17–18、p.56</span>
+      <span>前瞻展望涉及總體經濟與供應鏈不確定性</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: CLOSING & ROADMAP -->
+  <section class="slide slide-dark" data-theme="dark" data-title="堅守技術領先與客戶信任，持續創造長期股東價值" data-note="Q&A 準備方向：毛利率長期維持結構、海外廠區量產折舊攤提節奏、CoWoS 產能擴充進度以及未來現金股利配發紀律。">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div class="brand-lockup">
+        <svg width="28" height="28" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#dc2626" stroke-width="2.4"/><rect x="13" y="13" width="10" height="10" fill="#dc2626" rx="1"/></svg>
+        <div class="brand-name"><strong>台灣積體電路製造股份有限公司</strong><span>TSMC · TWSE: 2330 / NYSE: TSM</span></div>
+      </div>
+      <div style="font-size:11px;letter-spacing:0.12em;color:#fca5a5;font-weight:700;">CLOSING &amp; OUTLOOK</div>
+    </div>
+
+    <div class="section-kicker" style="color:#fca5a5;">13 · 長期價值創造藍圖</div>
+    <h2 class="action-title" style="font-size:clamp(24px,2.9vw,36px);margin-bottom:20px;">堅守技術領先與客戶信任，持續創造長期股東價值</h2>
+
+    <div class="grid-3" style="margin-bottom:22px;">
+      <div class="card-dark">
+        <div style="font-size:11px;font-weight:800;color:#fca5a5;letter-spacing:0.1em;margin-bottom:6px;">短期執行｜2026 H2</div>
+        <h3>先進製程與封裝放量</h3>
+        <ul class="clean-list">
+          <li>2 奈米（N2）產能快速攀升</li>
+          <li>N2P 與 A16（SPR）預計下半年量產</li>
+          <li>CoWoS-L 5.5x 與 COUPE 矽光子邁入量產</li>
+        </ul>
+      </div>
+      <div class="card-dark">
+        <div style="font-size:11px;font-weight:800;color:#93c5fd;letter-spacing:0.1em;margin-bottom:6px;">中期拓展｜2027–2028</div>
+        <h3>跨世代節點與全球聚落</h3>
+        <ul class="clean-list">
+          <li>2027 H2：美國亞利桑那 Fab 2 量產（3nm+）</li>
+          <li>2028 年：A14 第二代奈米片技術量產</li>
+          <li>擴大熊本 Fab 2 與歐洲 ESMC 產能貢獻</li>
+        </ul>
+      </div>
+      <div class="card-dark">
+        <div style="font-size:11px;font-weight:800;color:#86efac;letter-spacing:0.1em;margin-bottom:6px;">長期承諾｜2030–2050</div>
+        <h3>AI 普及與永續淨零</h3>
+        <ul class="clean-list">
+          <li>支撐全球非記憶體半導體 ~10% 長期成長</li>
+          <li>2040 年達成 100% 再生能源（RE100）</li>
+          <li>2050 年實現淨零排放（SBTi 框架）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:16px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:12.5px;color:#cbd5e1;">
+      <div><strong style="color:#fff;">公司發言人</strong>：黃仁昭（資深副總經理暨財務長）｜ press@tsmc.com</div>
+      <div><strong style="color:#fff;">代理發言人</strong>：高孟華（企業公共關係處主管）</div>
+      <div><strong style="color:#fff;">官方年報</strong>：investor.tsmc.com/chinese/annual-reports</div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Public · 感謝蒞臨｜歡迎進入 Q&amp;A 問答交流（S 鍵檢視講者備註）</span>
+      <span>TSMC 2025 Annual Report Briefing · 民國 115 年刊印</span>
+    </div>
+  </section>
 
 </div>
 
-<!-- Overview Grid Modal -->
-<div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="投影片總覽">
-  <div class="overview-head">
-    <h3 style="font-size:18px; font-weight:800;">投影片總覽（共 15 頁）</h3>
-    <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 關閉 (Esc)</button>
+<!-- Progress bar & bottom nav -->
+<div class="nav-progress" id="navProgress"></div>
+<nav class="nav-bar" id="navBar">
+  <div class="nav-group">
+    <button class="nav-btn" id="prevBtn">← 上一頁</button>
+    <button class="nav-btn" id="nextBtn">下一頁 →</button>
   </div>
-  <div class="overview-grid" id="overviewGrid"></div>
-</div>
+  <div class="page-indicator" id="pageIndicator">1 / 14</div>
+  <div class="nav-group">
+    <button class="nav-btn" id="notesBtn" title="講者備註 (S)">備註 (S)</button>
+    <button class="nav-btn" id="overviewBtn" title="總覽網格 (O)">總覽 (O)</button>
+    <button class="nav-btn" id="fsBtn" title="全螢幕 (F)">全螢幕 (F)</button>
+  </div>
+</nav>
+
+<!-- Speaker Notes Drawer -->
+<aside class="notes-drawer" id="notesDrawer">
+  <h4>講者備註 · SPEAKER NOTES（按 S 或 Esc 關閉）</h4>
+  <p id="notesText"></p>
+</aside>
 
 <!-- Tooltip -->
-<div id="tooltip" role="tooltip"></div>
+<div class="svg-tooltip" id="svgTooltip"></div>
+
+<!-- Overview Modal -->
+<div class="modal-backdrop" id="overviewModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 style="font-size:17px;font-weight:800;">投影片總覽（共 14 頁）</h3>
+      <button class="modal-close" data-close="overviewModal">×</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+</div>
+
+<!-- Shortcuts Modal -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-head">
+      <h3 style="font-size:17px;font-weight:800;">放映工具與快捷鍵說明</h3>
+      <button class="modal-close" data-close="helpModal">×</button>
+    </div>
+    <div class="shortcut-grid">
+      <div class="shortcut-row"><span>上一頁 / 下一頁</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+      <div class="shortcut-row"><span>翻頁（捲動/空白）</span><span><kbd>PgUp</kbd> <kbd>PgDn</kbd> <kbd>Space</kbd></span></div>
+      <div class="shortcut-row"><span>講者備註開關</span><kbd>S</kbd></div>
+      <div class="shortcut-row"><span>投影片總覽網格</span><kbd>O</kbd></div>
+      <div class="shortcut-row"><span>切換全螢幕</span><kbd>F</kbd></div>
+      <div class="shortcut-row"><span>開啟本說明</span><kbd>?</kbd></div>
+      <div class="shortcut-row"><span>關閉彈窗／備註</span><kbd>Esc</kbd></div>
+      <div class="shortcut-row"><span>匯出 PDF（列印）</span><span><kbd>Ctrl/⌘</kbd> + <kbd>P</kbd></span></div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function() {
@@ -1947,85 +1603,66 @@ html, body {
   const total = slides.length;
   let current = 0;
 
+  const navBar = document.getElementById('navBar');
+  const navProgress = document.getElementById('navProgress');
+  const pageIndicator = document.getElementById('pageIndicator');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
-  const counter = document.getElementById('slideCounter');
-  const progressBar = document.getElementById('progressBar');
   const notesDrawer = document.getElementById('notesDrawer');
-  const notesContent = document.getElementById('notesContent');
-  const notesBtn = document.getElementById('notesBtn');
-  const closeNotesBtn = document.getElementById('closeNotesBtn');
+  const notesText = document.getElementById('notesText');
   const overviewModal = document.getElementById('overviewModal');
-  const overviewBtn = document.getElementById('overviewBtn');
-  const closeOverviewBtn = document.getElementById('closeOverviewBtn');
   const overviewGrid = document.getElementById('overviewGrid');
-  const fsBtn = document.getElementById('fsBtn');
-  const tooltip = document.getElementById('tooltip');
+  const helpModal = document.getElementById('helpModal');
+  const tooltip = document.getElementById('svgTooltip');
 
-  // Inject pure inline SVG corporate wafer badge logo into every slide
-  const logoSvg = `
-    <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
-      <circle cx="18" cy="18" r="16" fill="#dc2626"/>
-      <circle cx="18" cy="18" r="11" fill="none" stroke="#fff" stroke-width="1.6"/>
-      <rect x="13" y="13" width="4" height="4" fill="#fff"/>
-      <rect x="19" y="13" width="4" height="4" fill="#fff" opacity="0.8"/>
-      <rect x="13" y="19" width="4" height="4" fill="#fff" opacity="0.8"/>
-      <rect x="19" y="19" width="4" height="4" fill="#1c1917"/>
-    </svg>
-    <div class="brand-logo-text">
-      <strong>TSMC 台積電</strong>
-      <span>2330.TW / TSM (NYSE)</span>
-    </div>
-  `;
-  document.querySelectorAll('.logo-slot').forEach(el => el.innerHTML = logoSvg);
-
-  // Build overview cards
-  slides.forEach((s, idx) => {
-    const item = document.createElement('div');
-    item.className = 'overview-item';
-    item.innerHTML = `<span class="num">SLIDE ${String(idx + 1).padStart(2, '0')}</span><span class="ttl">${s.dataset.title || ''}</span>`;
-    item.addEventListener('click', () => {
-      goTo(idx);
+  // Build overview items
+  slides.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ov-item';
+    btn.innerHTML = `<div class="ov-num">SLIDE ${String(i + 1).padStart(2, '0')}</div><div class="ov-title">${s.dataset.title || ''}</div>`;
+    btn.addEventListener('click', () => {
+      goTo(i);
       overviewModal.classList.remove('open');
     });
-    overviewGrid.appendChild(item);
+    overviewGrid.appendChild(btn);
   });
 
   function updateUI() {
-    slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
-    counter.textContent = `${current + 1} / ${total}`;
-    progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    const active = slides[current];
+    const isLight = active.dataset.theme === 'light';
+    navBar.classList.toggle('on-light', isLight);
+    pageIndicator.textContent = `${current + 1} / ${total}`;
+    navProgress.style.width = `${((current + 1) / total) * 100}%`;
     prevBtn.disabled = current === 0;
     nextBtn.disabled = current === total - 1;
-    notesContent.textContent = slides[current].dataset.notes || '本頁無額外講者備註。';
-    Array.from(overviewGrid.children).forEach((el, idx) => {
-      el.classList.toggle('current', idx === current);
+    notesText.textContent = active.dataset.note || '本頁無額外講者備註。';
+
+    document.querySelectorAll('.ov-item').forEach((el, i) => {
+      el.classList.toggle('current', i === current);
     });
+
+    try {
+      history.replaceState(null, '', '#' + (current + 1));
+    } catch (e) {}
   }
 
   function goTo(index) {
-    if (index < 0 || index >= total) return;
-    current = index;
+    current = Math.max(0, Math.min(total - 1, index));
     updateUI();
   }
 
+  function modalOpen() {
+    return overviewModal.classList.contains('open') || helpModal.classList.contains('open');
+  }
+
+  // Buttons
   prevBtn.addEventListener('click', () => goTo(current - 1));
   nextBtn.addEventListener('click', () => goTo(current + 1));
-
-  function toggleNotes() {
-    const open = notesDrawer.classList.toggle('open');
-    notesBtn.classList.toggle('active-toggle', open);
-  }
-  notesBtn.addEventListener('click', toggleNotes);
-  closeNotesBtn.addEventListener('click', () => {
-    notesDrawer.classList.remove('open');
-    notesBtn.classList.remove('active-toggle');
-  });
-
-  overviewBtn.addEventListener('click', () => overviewModal.classList.add('open'));
-  closeOverviewBtn.addEventListener('click', () => overviewModal.classList.remove('open'));
-
-  fsBtn.addEventListener('click', () => {
+  document.getElementById('notesBtn').addEventListener('click', () => notesDrawer.classList.toggle('open'));
+  document.getElementById('overviewBtn').addEventListener('click', () => overviewModal.classList.add('open'));
+  document.getElementById('toolsBtn').addEventListener('click', () => helpModal.classList.add('open'));
+  document.getElementById('fsBtn').addEventListener('click', () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.();
     } else {
@@ -2033,95 +1670,356 @@ html, body {
     }
   });
 
-  // Keyboard navigation (avoid accidental triggers on focused controls)
-  document.addEventListener('keydown', (e) => {
-    const tag = (document.activeElement?.tagName || '').toUpperCase();
-    const isInteractive = ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'A'].includes(tag) ||
-                          document.activeElement?.getAttribute('role') === 'tab';
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+  });
+  [overviewModal, helpModal].forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.tab;
+      const bar = btn.parentElement;
+      const section = btn.closest('.slide');
+      bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      section.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = document.getElementById(targetId);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // SVG Tooltips
+  document.querySelectorAll('.tip-el').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('mousemove', e => {
+      tooltip.textContent = el.dataset.tip || '';
+      tooltip.style.display = 'block';
+      tooltip.style.left = (e.clientX + 14) + 'px';
+      tooltip.style.top = (e.clientY - 12) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+    const isInteractive = ['button', 'input', 'textarea', 'select', 'a'].includes(tag);
 
     if (e.key === 'Escape') {
       overviewModal.classList.remove('open');
+      helpModal.classList.remove('open');
       notesDrawer.classList.remove('open');
-      notesBtn.classList.remove('active-toggle');
       return;
     }
-    if ((e.key === 's' || e.key === 'S') && !['INPUT', 'TEXTAREA'].includes(tag)) {
-      toggleNotes();
+    if (e.key === '?') {
+      helpModal.classList.toggle('open');
       return;
     }
-    if (overviewModal.classList.contains('open')) return;
-
+    if (e.key.toLowerCase() === 'o') {
+      overviewModal.classList.toggle('open');
+      return;
+    }
+    if (e.key.toLowerCase() === 's') {
+      notesDrawer.classList.toggle('open');
+      return;
+    }
+    if (e.key.toLowerCase() === 'f') {
+      document.getElementById('fsBtn').click();
+      return;
+    }
+    if (modalOpen()) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-      goTo(current + 1);
+      e.preventDefault(); goTo(current + 1);
     } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      goTo(current - 1);
+      e.preventDefault(); goTo(current - 1);
     } else if (e.key === ' ' && !isInteractive) {
-      e.preventDefault();
-      goTo(current + 1);
+      e.preventDefault(); goTo(current + 1);
     }
   });
 
-  // Touch swipe navigation
-  let touchStartX = 0;
-  let touchStartY = 0;
-  const viewport = document.getElementById('slidesViewport');
-  viewport.addEventListener('touchstart', (e) => {
-    touchStartX = e.changedTouches[0].screenX;
-    touchStartY = e.changedTouches[0].screenY;
-  }, { passive: true });
-  viewport.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].screenX - touchStartX;
-    const dy = e.changedTouches[0].screenY - touchStartY;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0) goTo(current + 1);
-      else goTo(current - 1);
+  // Touch swipe
+  let touchX = 0;
+  document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - touchX;
+    if (Math.abs(dx) > 55 && !modalOpen()) {
+      if (dx < 0) goTo(current + 1); else goTo(current - 1);
     }
   }, { passive: true });
 
-  // Tab switching
-  document.querySelectorAll('.tab-bar').forEach(bar => {
-    const buttons = bar.querySelectorAll('.tab-btn');
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const slide = bar.closest('.slide');
-        buttons.forEach(b => {
-          b.classList.remove('active');
-          const p = slide.querySelector('#' + b.dataset.target);
-          if (p) p.classList.remove('active');
-        });
-        btn.classList.add('active');
-        const targetPanel = slide.querySelector('#' + btn.dataset.target);
-        if (targetPanel) targetPanel.classList.add('active');
-      });
-    });
-  });
-
-  // SVG Tooltip hover & click
-  function showTip(el, x, y) {
-    const text = el.getAttribute('data-tip');
-    if (!text) return;
-    tooltip.textContent = text;
-    tooltip.classList.add('visible');
-    const pad = 14;
-    let left = x + pad;
-    let top = y - 10;
-    if (left + 260 > window.innerWidth) left = x - 270;
-    if (top < 10) top = 16;
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = top + 'px';
+  // Initial URL Hash
+  const hashNum = parseInt(location.hash.replace('#', ''), 10);
+  if (!isNaN(hashNum) && hashNum >= 1 && hashNum <= total) {
+    current = hashNum - 1;
   }
-  function hideTip() { tooltip.classList.remove('visible'); }
-
-  document.querySelectorAll('[data-tip]').forEach(el => {
-    el.addEventListener('mousemove', (e) => showTip(el, e.clientX, e.clientY));
-    el.addEventListener('mouseleave', hideTip);
-    el.addEventListener('click', (e) => {
-      showTip(el, e.clientX, e.clientY);
-      setTimeout(hideTip, 2600);
-    });
-  });
-
   updateUI();
+
+  // Cover Canvas 3D-projected interactive rotating globe & global route map (Zero CDN)
+  const canvas = document.getElementById('globeCanvas');
+  if (canvas && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    canvas.style.cursor = 'grab';
+    canvas.style.touchAction = 'none';
+
+    let rotY = -2.1; // initial longitude facing Asia/Taiwan
+    let rotX = 0.42; // slight tilt to show Northern Hemisphere hubs
+    let targetVelY = 0.0032;
+    let isDragging = false;
+    let lastX = 0, lastY = 0;
+    let t = 0;
+
+    const hubs = [
+      { name: '新竹總部 TW', lat: 24.78, lon: 121.00, main: true },
+      { name: '熊本 JASM', lat: 32.88, lon: 130.82, main: false },
+      { name: '亞利桑那 AZ', lat: 33.66, lon: -112.16, main: false },
+      { name: '德勒斯登 ESMC', lat: 51.05, lon: 13.74, main: false }
+    ];
+
+    function latLonToVec3(lat, lon, radius = 1) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      return {
+        x: -radius * Math.sin(phi) * Math.cos(theta),
+        y:  radius * Math.cos(phi),
+        z:  radius * Math.sin(phi) * Math.sin(theta)
+      };
+    }
+
+    // Generate Fibonacci-distributed spherical surface dots (TSMC annual report dotted globe aesthetic)
+    const sphereDots = [];
+    const N = 420;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+      sphereDots.push({ x: Math.cos(theta) * r, y: y, z: Math.sin(theta) * r });
+    }
+
+    // Build great-circle 3D elevated arcs from Hsinchu HQ
+    function buildArcPoints(from, to, segments = 44) {
+      const v1 = latLonToVec3(from.lat, from.lon, 1);
+      const v2 = latLonToVec3(to.lat, to.lon, 1);
+      const dot = Math.max(-1, Math.min(1, v1.x * v2.x + v1.y * v2.y + v1.z * v2.z));
+      const omega = Math.acos(dot);
+      const lift = 0.14 + (omega / Math.PI) * 0.28;
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        let x, y, z;
+        if (omega < 0.001) {
+          x = v1.x; y = v1.y; z = v1.z;
+        } else {
+          const sinO = Math.sin(omega);
+          const a = Math.sin((1 - u) * omega) / sinO;
+          const b = Math.sin(u * omega) / sinO;
+          x = a * v1.x + b * v2.x;
+          y = a * v1.y + b * v2.y;
+          z = a * v1.z + b * v2.z;
+        }
+        const alt = 1 + Math.sin(u * Math.PI) * lift;
+        pts.push({ x: x * alt, y: y * alt, z: z * alt });
+      }
+      return pts;
+    }
+
+    const routes = hubs.slice(1).map((dest, idx) => ({
+      dest,
+      idx,
+      pts: buildArcPoints(hubs[0], dest, 48)
+    }));
+
+    function rotateAndProject(p, cx, cy, R) {
+      // Rotate around Y axis
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = p.x * cosY + p.z * sinY;
+      const z1 = -p.x * sinY + p.z * cosY;
+      // Rotate around X axis
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = p.y * cosX - z1 * sinX;
+      const z2 = p.y * sinX + z1 * cosX;
+
+      const fov = 3.2;
+      const scale = fov / (fov - z2);
+      return {
+        sx: cx + x1 * R * scale,
+        sy: cy - y2 * R * scale,
+        z: z2,
+        scale
+      };
+    }
+
+    // Pointer / Touch drag interaction (stopPropagation prevents deck swipe)
+    function startDrag(clientX, clientY, e) {
+      isDragging = true;
+      lastX = clientX;
+      lastY = clientY;
+      canvas.style.cursor = 'grabbing';
+      if (e) e.stopPropagation();
+    }
+    function moveDrag(clientX, clientY, e) {
+      if (!isDragging) return;
+      const dx = clientX - lastX;
+      const dy = clientY - lastY;
+      rotY += dx * 0.008;
+      rotX = Math.max(-1.05, Math.min(1.05, rotX + dy * 0.008));
+      lastX = clientX;
+      lastY = clientY;
+      if (e) e.stopPropagation();
+    }
+    function endDrag() {
+      isDragging = false;
+      canvas.style.cursor = 'grab';
+    }
+
+    canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY, e));
+    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY, e));
+    window.addEventListener('mouseup', endDrag);
+
+    canvas.addEventListener('touchstart', e => {
+      const p = e.touches[0];
+      if (p) startDrag(p.clientX, p.clientY, e);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+      const p = e.touches[0];
+      if (p) moveDrag(p.clientX, p.clientY, e);
+      if (isDragging) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchend', e => {
+      endDrag();
+      e.stopPropagation();
+    }, { passive: true });
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(240, rect.width * dpr);
+      canvas.height = Math.max(180, rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const R = Math.min(w, h) * 0.36;
+
+      if (!isDragging) {
+        rotY += targetVelY;
+      }
+
+      // Soft ambient glow sphere
+      const glow = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.08, cx, cy, R * 1.15);
+      glow.addColorStop(0, 'rgba(220, 38, 38, 0.22)');
+      glow.addColorStop(0.55, 'rgba(28, 25, 23, 0.35)');
+      glow.addColorStop(1, 'rgba(15, 23, 42, 0.0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.15, 0, Math.PI * 2); ctx.fill();
+
+      // Subtle rim circle
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      // 3D Latitude rings
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+      ctx.lineWidth = 0.8;
+      [-45, 0, 45].forEach(lat => {
+        ctx.beginPath();
+        let started = false;
+        for (let lon = -180; lon <= 180; lon += 10) {
+          const proj = rotateAndProject(latLonToVec3(lat, lon, 1), cx, cy, R);
+          if (proj.z > -0.15) {
+            if (!started) { ctx.moveTo(proj.sx, proj.sy); started = true; }
+            else ctx.lineTo(proj.sx, proj.sy);
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+      });
+
+      // Dotted 3D globe surface (back -> front alpha)
+      for (let i = 0; i < sphereDots.length; i++) {
+        const proj = rotateAndProject(sphereDots[i], cx, cy, R);
+        const alpha = proj.z > 0 ? 0.14 + proj.z * 0.42 : 0.04;
+        const size = proj.z > 0 ? 1.1 + proj.z * 0.9 : 0.8;
+        ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(proj.sx, proj.sy, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3D Great-circle route arcs & pulse light dots
+      routes.forEach(route => {
+        const projected = route.pts.map(p => rotateAndProject(p, cx, cy, R));
+        for (let i = 0; i < projected.length - 1; i++) {
+          const a = projected[i];
+          const b = projected[i + 1];
+          const avgZ = (a.z + b.z) * 0.5;
+          const alpha = avgZ > 0 ? 0.45 + avgZ * 0.45 : 0.09;
+          ctx.strokeStyle = avgZ > 0 ? `rgba(248, 250, 252, ${alpha.toFixed(3)})` : `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = avgZ > 0 ? 1.7 : 0.9;
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.stroke();
+        }
+
+        // Animated pulse traveling along the 3D arc
+        const u = ((t * 0.005) + route.idx * 0.33) % 1;
+        const pIdx = Math.min(projected.length - 1, Math.floor(u * (projected.length - 1)));
+        const pulsePt = projected[pIdx];
+        const pAlpha = pulsePt.z > 0 ? 0.95 : 0.22;
+        ctx.fillStyle = `rgba(239, 68, 68, ${(pAlpha * 0.38).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(pulsePt.sx, pulsePt.sy, pulsePt.z > 0 ? 9 : 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(239, 68, 68, ${pAlpha.toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(pulsePt.sx, pulsePt.sy, pulsePt.z > 0 ? 3.8 : 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Draw 3D Hub Nodes sorted by depth (back first)
+      const projectedHubs = hubs.map(hub => ({
+        hub,
+        proj: rotateAndProject(latLonToVec3(hub.lat, hub.lon, 1.01), cx, cy, R)
+      })).sort((a, b) => a.proj.z - b.proj.z);
+
+      projectedHubs.forEach(({ hub, proj }) => {
+        const front = proj.z > -0.05;
+        const alpha = front ? 0.55 + Math.max(0, proj.z) * 0.45 : 0.2;
+        const pulseR = (hub.main ? 7.5 : 5) + Math.sin(t * 0.06) * 2.2;
+
+        ctx.fillStyle = hub.main
+          ? `rgba(220, 38, 38, ${(alpha * 0.38).toFixed(3)})`
+          : `rgba(248, 250, 252, ${(alpha * 0.24).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(proj.sx, proj.sy, pulseR, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = hub.main
+          ? `rgba(220, 38, 38, ${alpha.toFixed(3)})`
+          : `rgba(248, 250, 252, ${alpha.toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(proj.sx, proj.sy, hub.main ? 4.8 : 3.4, 0, Math.PI * 2); ctx.fill();
+
+        if (front) {
+          ctx.font = '700 11px "Noto Sans TC", "PingFang TC", sans-serif';
+          ctx.fillStyle = `rgba(248, 250, 252, ${alpha.toFixed(3)})`;
+          ctx.textAlign = proj.sx > cx ? 'left' : 'right';
+          ctx.fillText(hub.name, proj.sx + (proj.sx > cx ? 10 : -10), proj.sy + 4);
+        }
+      });
+
+      t++;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
 })();
 </script>
 </body>
