@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北歐十日慢旅企劃｜北歐自然風互動簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --oat: #EFEBE3;
+  --cream: #F8F5EF;
+  --sage: #8A9A7B;
+  --sage-l: #D3DAC9;
+  --sage-d: #5C6E50;
+  --forest: #2F4A3A;
+  --forest-d: #1E3127;
+  --clay: #C66B4E;
+  --clay-d: #9E4B31;
+  --clay-l: #F0D6CA;
+  --sand: #D9C9A8;
+  --sand-l: #E7DDCB;
+  --ink: #1F2C25;
+  --body: #4A544C;
+  --muted: #6B7266;
+  --font-serif: 'Fraunces', 'Noto Serif TC', 'PingFang TC', 'Microsoft JhengHei', serif;
+  --font-sans: 'DM Sans', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --scale: 1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #1A241E;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+#viewport {
+  position: fixed; inset: 0;
+  overflow: hidden;
+  background: #1A241E;
+}
+#stage {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 1920px; height: 1080px;
+  min-width: 1920px; min-height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--scale));
+  transform-origin: center center;
+  background: var(--oat);
+  overflow: hidden;
+  box-shadow: 0 32px 96px rgba(0,0,0,0.45);
+}
+#stage::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 90;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.slide {
+  position: absolute; inset: 0;
+  width: 1920px; height: 1080px;
+  background: var(--oat);
+  opacity: 0; pointer-events: none;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(.22,1,.36,1), transform 0.55s cubic-bezier(.22,1,.36,1);
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1; pointer-events: auto;
+  transform: translateY(0);
+  z-index: 10;
+}
+
+.hdr {
+  position: absolute; top: 56px; left: 120px; right: 120px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 16px; color: var(--muted); letter-spacing: 0.08em;
+  z-index: 20;
+}
+.hdr-l { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--forest); }
+.hdr-c { text-transform: uppercase; font-size: 14px; letter-spacing: 0.14em; }
+.hdr-r { font-family: var(--font-serif); font-size: 18px; color: var(--forest); font-weight: 500; }
+.leaf-ic { width: 18px; height: 18px; color: var(--sage-d); flex-shrink: 0; }
+
+.kick {
+  position: absolute; top: 148px; left: 120px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--clay); font-size: 15px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  z-index: 20;
+}
+.kick .leaf-ic { color: var(--clay); width: 16px; height: 16px; }
+.ttl {
+  position: absolute; top: 182px; left: 120px; right: 120px;
+  font-family: var(--font-serif); font-size: 62px; font-weight: 600;
+  line-height: 1.15; color: var(--ink); letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  z-index: 20;
+}
+.ttl em { font-style: normal; color: var(--sage-d); }
+
+.blob {
+  position: absolute;
+  border-radius: 54% 46% 42% 58% / 52% 44% 56% 48%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: morph 16s ease-in-out infinite alternate;
+}
+@keyframes morph {
+  0% { border-radius: 54% 46% 42% 58% / 52% 44% 56% 48%; transform: translate(0,0) rotate(0deg); }
+  50% { border-radius: 44% 56% 58% 42% / 46% 58% 42% 54%; transform: translate(12px,-14px) rotate(6deg); }
+  100% { border-radius: 58% 42% 48% 52% / 56% 42% 58% 44%; transform: translate(-10px,10px) rotate(-5deg); }
+}
+
+.a {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(.22,1,.36,1), transform 0.65s cubic-bezier(.22,1,.36,1);
+  transition-delay: var(--d, 0s);
+}
+.slide.active .a { opacity: 1; transform: translate(0,0) scale(1); }
+.a[style*="--a:fade"] { transform: none; }
+.a[style*="--a:zoom"] { transform: scale(0.94); }
+.a[style*="--a:soft"] { transform: translateY(12px); }
+
+.card {
+  background: var(--cream);
+  border-radius: 36px;
+  box-shadow: 0 18px 48px rgba(31, 44, 37, 0.07);
+  border: 1px solid rgba(47, 74, 58, 0.06);
+}
+.photo-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(135deg, var(--sage-l), var(--sand-l));
+}
+.photo-box img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.6s ease;
+}
+.photo-box:hover img { transform: scale(1.04); }
+.photo-cap {
+  position: absolute; bottom: 12px; left: 14px;
+  background: rgba(30, 49, 39, 0.78); backdrop-filter: blur(6px);
+  color: #F8F5EF; font-size: 14px; padding: 5px 14px;
+  border-radius: 999px; letter-spacing: 0.04em;
+}
+
+/* SLIDE 01 */
+.cover-left { position: absolute; top: 150px; left: 120px; width: 920px; z-index: 15; }
+.cover-yr { font-family: var(--font-serif); font-size: 240px; font-weight: 300; line-height: 0.9; letter-spacing: -0.04em; color: var(--forest); }
+.cover-yr span { color: var(--clay); font-size: 120px; font-weight: 300; margin-left: 8px; }
+.cover-ttl { font-family: var(--font-serif); font-size: 80px; font-weight: 600; color: var(--ink); margin-top: 24px; line-height: 1.15; }
+.cover-motto { font-family: var(--font-serif); font-style: italic; font-size: 30px; color: var(--sage-d); margin-top: 18px; font-weight: 300; }
+.cover-meta {
+  position: absolute; bottom: 96px; left: 120px; width: 900px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+  border-top: 1px solid var(--sand); padding-top: 26px; z-index: 15;
+}
+.cover-meta-k { font-size: 14px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
+.cover-meta-v { font-size: 20px; font-weight: 500; color: var(--ink); }
+.cover-right { position: absolute; top: 90px; right: 100px; width: 760px; height: 900px; z-index: 10; }
+.cover-photo-main {
+  position: absolute; top: 90px; right: 30px; width: 520px; height: 640px;
+  border-radius: 260px 260px 36px 36px; box-shadow: 0 28px 64px rgba(30,49,39,0.18); border: 10px solid var(--cream);
+}
+.cover-photo-sub {
+  position: absolute; bottom: 70px; left: 10px; width: 310px; height: 240px;
+  border-radius: 32px; box-shadow: 0 20px 44px rgba(30,49,39,0.18); border: 8px solid var(--cream);
+}
+
+/* SLIDE 02 */
+.ceo-grid { position: absolute; top: 270px; left: 120px; right: 120px; bottom: 96px; display: grid; grid-template-columns: 600px 1fr; gap: 72px; align-items: center; }
+.ceo-card { height: 100%; background: var(--forest); border-radius: 36px; position: relative; overflow: hidden; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; color: var(--cream); }
+.ceo-photo { width: 100%; height: 430px; border-radius: 24px; position: relative; z-index: 2; }
+.ceo-tag { position: relative; z-index: 2; font-size: 16px; color: var(--sand); letter-spacing: 0.1em; }
+.ceo-cap-title { position: relative; z-index: 2; font-family: var(--font-serif); font-size: 30px; margin-top: 6px; }
+.ceo-right { padding-right: 40px; }
+.quote-mark { font-family: var(--font-serif); font-size: 160px; line-height: 0.6; color: var(--clay); opacity: 0.45; margin-bottom: 16px; }
+.ceo-quote { font-family: var(--font-serif); font-size: 48px; line-height: 1.38; color: var(--ink); font-weight: 600; margin-bottom: 34px; }
+.ceo-body { font-size: 23px; line-height: 1.75; color: var(--body); margin-bottom: 44px; }
+.ceo-sig { display: flex; align-items: center; gap: 24px; border-top: 1px solid var(--sand); padding-top: 24px; }
+.sig-line { font-family: var(--font-serif); font-style: italic; font-size: 32px; color: var(--forest); }
+.sig-role { font-size: 17px; color: var(--muted); }
+
+/* SLIDE 03 */
+.bento { position: absolute; top: 292px; left: 120px; right: 120px; bottom: 96px; display: grid; grid-template-columns: 700px 1fr; gap: 32px; }
+.bento-big { padding: 46px; display: flex; flex-direction: column; justify-content: space-between; background: var(--forest); color: var(--cream); border-radius: 36px; position: relative; overflow: hidden; }
+.bento-num { font-family: var(--font-serif); font-size: 180px; font-weight: 300; line-height: 0.95; letter-spacing: -0.04em; color: var(--cream); }
+.bento-num span { font-size: 46px; color: var(--sand); margin-left: 8px; }
+.bento-big-sub { font-size: 24px; color: var(--sage-l); margin-top: 12px; }
+.bento-small-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; }
+.bento-sm { padding: 36px; display: flex; flex-direction: column; justify-content: space-between; }
+.bento-sm-num { font-family: var(--font-serif); font-size: 92px; font-weight: 300; line-height: 1; color: var(--forest); letter-spacing: -0.03em; }
+.bento-sm-num em { font-style: normal; font-size: 32px; color: var(--clay); margin-left: 4px; }
+.bento-sm-t { font-size: 22px; font-weight: 600; color: var(--ink); margin-top: 10px; }
+.bento-sm-d { font-size: 17px; color: var(--body); line-height: 1.5; }
+
+/* SLIDE 04 */
+.pillars { position: absolute; top: 292px; left: 120px; right: 120px; bottom: 92px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.pillar { display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.pillar-top { height: 12px; width: 100%; }
+.pillar-img { height: 220px; width: calc(100% - 48px); margin: 24px 24px 0; border-radius: 22px; }
+.pillar-body { padding: 24px 34px 30px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.pillar-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.pillar-let { font-family: var(--font-serif); font-size: 56px; font-weight: 300; line-height: 1; }
+.pillar-name { font-family: var(--font-serif); font-size: 28px; font-weight: 600; color: var(--ink); }
+.pillar-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 10px 0 16px; }
+.pillar-list li { font-size: 19px; color: var(--body); padding-left: 20px; position: relative; line-height: 1.45; }
+.pillar-list li::before { content: ""; position: absolute; left: 0; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--sage); }
+.pillar-kpi { border-top: 1px solid var(--sand-l); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--muted); }
+.pillar-kpi strong { font-family: var(--font-serif); font-size: 24px; color: var(--forest); }
+
+/* SLIDE 05 */
+.trend-wrap { position: absolute; top: 292px; left: 120px; right: 120px; bottom: 92px; display: grid; grid-template-columns: 1180px 1fr; gap: 36px; }
+.chart-card { padding: 34px 30px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.chart-leg { display: flex; gap: 28px; font-size: 17px; color: var(--body); padding-left: 20px; }
+.leg-dot { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+.trend-side { background: var(--forest); color: var(--cream); border-radius: 36px; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; }
+.trend-side-photo { height: 240px; border-radius: 22px; }
+.trend-stat { font-family: var(--font-serif); font-size: 76px; font-weight: 300; line-height: 1; color: var(--sand); }
+.trend-side h3 { font-family: var(--font-serif); font-size: 28px; margin: 10px 0 8px; font-weight: 500; }
+.trend-side p { font-size: 18px; line-height: 1.65; color: var(--sage-l); }
+
+/* SLIDE 06 */
+.scope-wrap { position: absolute; top: 292px; left: 120px; right: 120px; bottom: 92px; display: flex; flex-direction: column; gap: 32px; }
+.stack-card { padding: 34px 40px; }
+.stack-bar { height: 46px; border-radius: 23px; overflow: hidden; display: flex; width: 100%; background: var(--sand-l); }
+.stack-seg { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--cream); font-weight: 600; font-size: 18px; }
+.stack-legend { display: flex; gap: 36px; margin-top: 20px; font-size: 18px; color: var(--body); }
+.stack-legend span { display: inline-flex; align-items: center; gap: 10px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.scope-bot { flex: 1; display: grid; grid-template-columns: 480px 1fr 440px; gap: 30px; }
+.scope-big { padding: 40px; display: flex; flex-direction: column; justify-content: center; background: var(--forest); color: var(--cream); border-radius: 36px; }
+.scope-pct { font-family: var(--font-serif); font-size: 136px; font-weight: 300; line-height: 1; color: var(--sand); }
+.scope-big p { font-size: 22px; line-height: 1.55; margin-top: 16px; color: var(--sage-l); }
+.scope-bars { padding: 36px 40px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.hbar-row { display: flex; flex-direction: column; gap: 8px; }
+.hbar-top { display: flex; justify-content: space-between; font-size: 19px; font-weight: 500; }
+.hbar-track { height: 14px; background: var(--sand-l); border-radius: 7px; overflow: hidden; }
+.hbar-fill { height: 100%; width: var(--v); border-radius: 7px; transition: width 1s ease; }
+
+/* SLIDE 07 */
+.pack-wrap { position: absolute; top: 288px; left: 120px; right: 120px; bottom: 88px; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
+.rings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; flex: 1; }
+.ring-card { background: var(--cream); border-radius: 36px; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 18px 48px rgba(31,44,37,0.06); }
+.ring-wrap { position: relative; width: 290px; height: 290px; }
+.ring-svg { width: 100%; height: 100%; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-family: var(--font-serif); font-size: 74px; font-weight: 300; color: var(--ink); line-height: 1; }
+.ring-unit { font-size: 28px; color: var(--muted); }
+.ring-sub { font-size: 16px; color: var(--clay); margin-top: 6px; font-weight: 500; }
+.ring-title { font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: var(--ink); margin-top: 14px; }
+.ring-desc { font-size: 17px; color: var(--muted); margin-top: 4px; }
+.pack-band { height: 146px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.band-item { background: var(--cream); border-radius: 28px; padding: 18px 24px; display: flex; align-items: center; gap: 18px; border: 1px solid rgba(47,74,58,0.08); }
+.band-thumb { width: 104px; height: 104px; border-radius: 20px; flex-shrink: 0; }
+.band-k { font-size: 15px; color: var(--clay); font-weight: 700; letter-spacing: 0.08em; }
+.band-v { font-family: var(--font-serif); font-size: 24px; font-weight: 600; color: var(--ink); margin: 4px 0; }
+.band-d { font-size: 15px; color: var(--body); }
+
+/* SLIDE 08 */
+.supply-wrap { position: absolute; top: 292px; left: 120px; right: 120px; bottom: 92px; display: grid; grid-template-columns: 980px 1fr; gap: 36px; }
+.map-card { position: relative; padding: 28px; overflow: hidden; background: #E9E4D8; border-radius: 36px; border: 1px solid rgba(47,74,58,0.1); }
+.map-svg { width: 100%; height: 100%; }
+.pin { cursor: pointer; }
+.pin-pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.4); opacity: 0; } }
+.supply-right { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.city-preview { height: 270px; border-radius: 30px; }
+.metric-card { padding: 28px 34px; display: flex; flex-direction: column; gap: 18px; flex: 1; justify-content: center; }
+.m-row { display: flex; flex-direction: column; gap: 6px; }
+.m-top { display: flex; justify-content: space-between; font-size: 18px; font-weight: 500; }
+.m-bar { height: 10px; background: var(--sand-l); border-radius: 5px; overflow: hidden; }
+.m-fill { height: 100%; background: var(--forest); border-radius: 5px; }
+
+/* SLIDE 09 */
+.people-wrap { position: absolute; top: 292px; left: 120px; right: 120px; bottom: 92px; display: grid; grid-template-columns: 580px 1fr; gap: 36px; }
+.matrix-card { padding: 36px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.matrix-leg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; width: 100%; font-size: 17px; color: var(--body); }
+.people-right { display: flex; flex-direction: column; gap: 28px; }
+.tier-card { padding: 34px 40px; position: relative; }
+.ref-line { position: absolute; top: 82px; bottom: 30px; left: 54%; border-left: 2px dashed var(--clay); opacity: 0.65; pointer-events: none; }
+.ref-lbl { position: absolute; top: 56px; left: 54%; transform: translateX(-50%); font-size: 14px; color: var(--clay); font-weight: 700; }
+.people-bot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; flex: 1; }
+.p-mini { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; }
+.p-mini-n { font-family: var(--font-serif); font-size: 62px; font-weight: 300; color: var(--forest); line-height: 1; }
+.p-mini-t { font-size: 20px; font-weight: 600; color: var(--ink); }
+.p-mini-d { font-size: 16px; color: var(--body); line-height: 1.45; }
+
+/* SLIDE 10 */
+.score-badge { position: absolute; top: 186px; right: 120px; background: var(--forest); color: var(--cream); padding: 12px 26px; border-radius: 999px; font-size: 18px; letter-spacing: 0.06em; z-index: 25; }
+.table-card { position: absolute; top: 284px; left: 120px; right: 120px; bottom: 84px; padding: 20px 36px; display: flex; flex-direction: column; justify-content: center; }
+.it-table { width: 100%; border-collapse: collapse; }
+.it-table th { text-align: left; font-size: 15px; color: var(--muted); letter-spacing: 0.1em; padding: 10px 14px 14px; border-bottom: 2px solid var(--sand); }
+.it-table td { padding: 13px 14px; font-size: 19px; color: var(--body); border-bottom: 1px solid var(--sand-l); }
+.it-table tr:last-child td { border-bottom: none; }
+.td-day { font-family: var(--font-serif); font-weight: 600; color: var(--forest); width: 115px; }
+.td-city { font-weight: 600; color: var(--ink); width: 240px; }
+.td-act { color: var(--body); }
+.td-trans { color: var(--muted); font-size: 17px; width: 200px; }
+.badge { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.badge-ok { background: var(--sage-l); color: var(--forest-d); }
+.badge-mid { background: var(--clay-l); color: var(--clay-d); }
+
+/* SLIDE 11 */
+.road-wrap { position: absolute; top: 280px; left: 100px; right: 100px; bottom: 84px; }
+.road-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ms { position: absolute; width: 310px; background: var(--cream); border-radius: 28px; padding: 20px 22px; box-shadow: 0 16px 40px rgba(31,44,37,0.08); border: 1px solid rgba(47,74,58,0.08); display: flex; gap: 16px; align-items: center; }
+.ms-thumb { width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0; border: 3px solid var(--sand-l); }
+.ms-day { font-size: 14px; font-weight: 700; color: var(--clay); letter-spacing: 0.1em; }
+.ms-t { font-family: var(--font-serif); font-size: 22px; font-weight: 600; color: var(--ink); margin: 2px 0 4px; }
+.ms-d { font-size: 15px; color: var(--body); line-height: 1.4; }
+
+/* SLIDE 12 */
+.end-left { position: absolute; top: 120px; left: 110px; width: 740px; height: 840px; }
+.end-photo-1 { position: absolute; top: 80px; left: 40px; width: 460px; height: 560px; border-radius: 230px 230px 36px 36px; border: 10px solid var(--cream); box-shadow: 0 24px 60px rgba(30,49,39,0.16); }
+.end-photo-2 { position: absolute; bottom: 60px; right: 40px; width: 320px; height: 240px; border-radius: 30px; border: 8px solid var(--cream); box-shadow: 0 20px 44px rgba(30,49,39,0.18); }
+.end-right { position: absolute; top: 200px; left: 940px; right: 120px; }
+.end-ttl { font-family: var(--font-serif); font-size: 104px; font-weight: 600; color: var(--forest); line-height: 1.05; }
+.end-motto { font-family: var(--font-serif); font-style: italic; font-size: 32px; color: var(--clay); margin: 20px 0 48px; font-weight: 300; }
+.end-rows { display: flex; flex-direction: column; gap: 22px; border-top: 1px solid var(--sand); padding-top: 32px; }
+.end-row { display: flex; gap: 24px; font-size: 20px; }
+.end-k { width: 160px; color: var(--muted); font-weight: 500; }
+.end-v { color: var(--ink); flex: 1; }
+.end-note { margin-top: 44px; font-size: 16px; color: var(--muted); line-height: 1.6; }
+
+/* HUD & TOOLKIT */
+#hud {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: rgba(30, 49, 39, 0.88); backdrop-filter: blur(10px);
+  color: #F8F5EF; padding: 8px 18px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px; z-index: 500;
+  font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+#hud button { background: transparent; border: none; color: #F8F5EF; cursor: pointer; padding: 5px 10px; border-radius: 999px; font-size: 14px; font-family: inherit; transition: background 0.2s; }
+#hud button:hover, #hud button.on { background: rgba(255,255,255,0.18); }
+#hud .sep { width: 1px; height: 16px; background: rgba(255,255,255,0.22); }
+#hud-pg { font-family: var(--font-serif); min-width: 58px; text-align: center; }
+
+#overview { position: fixed; inset: 0; background: rgba(26, 36, 30, 0.94); z-index: 600; display: none; padding: 48px; overflow-y: auto; }
+#overview.open { display: block; }
+.ov-head { display: flex; justify-content: space-between; align-items: center; color: #F8F5EF; margin-bottom: 28px; }
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+.ov-item { background: var(--cream); border-radius: 18px; padding: 18px 20px; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s, border-color 0.2s; }
+.ov-item:hover { transform: translateY(-4px); }
+.ov-item.cur { border-color: var(--clay); }
+.ov-num { font-family: var(--font-serif); font-size: 15px; color: var(--clay); font-weight: 700; }
+.ov-t { font-family: var(--font-serif); font-size: 20px; color: var(--ink); margin-top: 6px; font-weight: 600; }
+
+#notes-panel { position: fixed; right: 20px; bottom: 76px; width: 420px; max-height: 320px; background: rgba(248, 245, 239, 0.96); color: var(--ink); border-radius: 22px; padding: 22px 24px; z-index: 550; box-shadow: 0 20px 50px rgba(0,0,0,0.35); border: 1px solid var(--sand); display: none; overflow-y: auto; }
+#notes-panel.open { display: block; }
+#notes-panel h4 { font-size: 14px; color: var(--clay); letter-spacing: 0.1em; margin-bottom: 10px; }
+#notes-text { font-size: 16px; line-height: 1.75; color: var(--body); }
+
+#blanket { position: fixed; inset: 0; z-index: 700; display: none; cursor: pointer; }
+#blanket.black { display: block; background: #000; }
+#blanket.white { display: block; background: #FFF; }
+
+#laser { position: fixed; width: 18px; height: 18px; border-radius: 50%; background: rgba(198, 107, 78, 0.92); box-shadow: 0 0 16px 6px rgba(198, 107, 78, 0.55); pointer-events: none; z-index: 650; display: none; transform: translate(-50%,-50%); }
+#draw-canvas { position: fixed; inset: 0; z-index: 520; pointer-events: none; }
+#draw-canvas.active { pointer-events: auto; cursor: crosshair; }
+
+#help-modal { position: fixed; inset: 0; background: rgba(26,36,30,0.72); z-index: 800; display: none; align-items: center; justify-content: center; }
+#help-modal.open { display: flex; }
+.help-box { background: var(--cream); color: var(--ink); border-radius: 28px; padding: 36px 42px; width: 560px; max-width: 92vw; box-shadow: 0 24px 64px rgba(0,0,0,0.35); }
+.help-box h3 { font-family: var(--font-serif); font-size: 28px; color: var(--forest); margin-bottom: 18px; }
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; font-size: 15px; color: var(--body); }
+.help-grid kbd { background: var(--sand-l); color: var(--forest); padding: 2px 8px; border-radius: 6px; font-weight: 700; margin-right: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; background: var(--oat); height: auto; }
+  #viewport { position: static; overflow: visible; }
+  #stage { position: static; transform: none !important; width: 1920px; height: auto; box-shadow: none; }
+  .slide { position: relative; opacity: 1 !important; pointer-events: auto; transform: none !important; page-break-after: always; }
+  .a { opacity: 1 !important; transform: none !important; }
+  #hud, #overview, #notes-panel, #blanket, #laser, #draw-canvas, #help-modal { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- SLIDE 01: COVER -->
+    <section class="slide active" data-title="北歐十日慢旅企劃">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">NORDIC JOURNEY ・ 封面</div>
+        <div class="hdr-r">01 / 12</div>
+      </header>
+      <div class="blob" style="width:520px;height:520px;background:var(--sage-l);top:-90px;right:120px;opacity:0.65;"></div>
+      <div class="blob" style="width:420px;height:420px;background:var(--sand);bottom:-80px;right:420px;opacity:0.55;animation-delay:-4s;"></div>
+      <div class="blob" style="width:300px;height:300px;background:var(--clay-l);top:360px;right:40px;opacity:0.6;animation-delay:-8s;"></div>
+
+      <div class="cover-left">
+        <div class="cover-yr a" style="--d:0.05s;">10<span>DAYS</span></div>
+        <h1 class="cover-ttl a" style="--d:0.18s;">北歐十日自然慢旅企劃</h1>
+        <p class="cover-motto a" style="--d:0.3s;">Slow down where fjords meet northern light.</p>
+      </div>
+
+      <div class="cover-meta a" style="--d:0.42s;">
+        <div>
+          <div class="cover-meta-k">ROUTE 橫跨國度</div>
+          <div class="cover-meta-v">丹麥・挪威・瑞典・芬蘭</div>
+        </div>
+        <div>
+          <div class="cover-meta-k">SEASON 建議季節</div>
+          <div class="cover-meta-v">6 月至 9 月（白晝溫潤）</div>
+        </div>
+        <div>
+          <div class="cover-meta-k">CURATION 風格定位</div>
+          <div class="cover-meta-v">峽灣鐵道 × 設計慢活</div>
+        </div>
+      </div>
+
+      <div class="cover-right a" style="--d:0.25s; --a:zoom;">
+        <svg viewBox="0 0 700 800" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.32;pointer-events:none;">
+          <g fill="none" stroke="var(--forest)" stroke-width="1.2">
+            <ellipse cx="380" cy="400" rx="310" ry="360"/>
+            <ellipse cx="380" cy="400" rx="260" ry="305"/>
+            <ellipse cx="380" cy="400" rx="210" ry="250"/>
+            <ellipse cx="380" cy="400" rx="160" ry="195"/>
+          </g>
+        </svg>
+        <div class="photo-box cover-photo-main">
+          <img src="https://media.istockphoto.com/id/1413642541/photo/norway-countryside-and-farms-in-aurlandsfjord-branch-of-sognefjord.jpg?s=612x612&w=0&k=20&c=FYTogIuSU-Euevz_EMqSt2oab5asg_zhqPS31Srk48c=" alt="挪威松恩峽灣實景" onerror="this.style.opacity='0'">
+          <span class="photo-cap">挪威・松恩峽灣 Sognefjord</span>
+        </div>
+        <div class="photo-box cover-photo-sub">
+          <img src="https://media.istockphoto.com/id/2218196769/photo/copenhagen-denmark-vibrant-harbor-of-nyhavn-colorful-buildings-and-boats.jpg?s=612x612&w=0&k=20&c=KnDuG7kt-Btib0h6MOgyWydyccTQno-c4HTrbXkT4_o=" alt="哥本哈根新港運河" onerror="this.style.opacity='0'">
+          <span class="photo-cap">丹麥・哥本哈根新港</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02: QUOTE -->
+    <section class="slide" data-title="不趕景點，聽見峽灣與森林的呼吸">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">PHILOSOPHY ・ 旅程序言</div>
+        <div class="hdr-r">02 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>SLOW TRAVEL PHILOSOPHY</div>
+      <h2 class="ttl a" style="--d:0.12s;">用 <em>Hygge 與 Lagom</em> 的節奏，走進北國日常</h2>
+
+      <div class="ceo-grid">
+        <div class="ceo-card a" style="--d:0.2s;">
+          <svg viewBox="0 0 500 500" style="position:absolute;bottom:-120px;right:-120px;width:440px;opacity:0.14;pointer-events:none;">
+            <g fill="none" stroke="#F8F5EF" stroke-width="1.5">
+              <circle cx="250" cy="250" r="210"/><circle cx="250" cy="250" r="165"/>
+              <circle cx="250" cy="250" r="120"/><circle cx="250" cy="250" r="75"/>
+            </g>
+          </svg>
+          <div class="photo-box ceo-photo">
+            <img src="https://media.istockphoto.com/id/2014977584/photo/top-view-of-a-cup-of-coffee-and-plate-with-cinnamon-roll.jpg?s=612x612&w=0&k=20&c=TXUTCfauyRGcxFNhILkkLZKAYx0yp2tpMm8Kuepb_rM=" alt="瑞典 Fika 咖啡與肉桂捲" onerror="this.style.opacity='0'">
+            <span class="photo-cap">瑞典日常・Fika 咖啡與肉桂捲</span>
+          </div>
+          <div>
+            <div class="ceo-tag">NORDIC ESSENCE</div>
+            <div class="ceo-cap-title">把時間留給光線、水岸與一杯熱咖啡</div>
+          </div>
+        </div>
+
+        <div class="ceo-right a" style="--d:0.32s;">
+          <div class="quote-mark">“</div>
+          <p class="ceo-quote">不趕景點的北歐，<br>才能聽見峽灣與森林的呼吸。</p>
+          <p class="ceo-body">
+            北歐四國看似相鄰，卻各自擁有鮮明性格：丹麥的溫暖設計、挪威的磅礡冰河峽灣、瑞典的水都優雅，以及芬蘭的純粹極簡。這份十日企劃刻意刪減過密拉車，將景觀火車與波羅的海郵輪化作移動風景，讓旅人真正體會「剛剛好」的北歐生活美學。
+          </p>
+          <div class="ceo-sig">
+            <div class="sig-line">Nordic Slow Travel</div>
+            <div class="sig-role">十日四國經典路線策展筆記</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03: KEY FIGURES -->
+    <section class="slide" data-title="十天四國五段景觀交通，節奏從容">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">AT A GLANCE ・ 旅程速覽</div>
+        <div class="hdr-r">03 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>KEY FIGURES</div>
+      <h2 class="ttl a" style="--d:0.12s;">十天串聯 <em>四國精華</em>，每天保留自由漫步時光</h2>
+
+      <div class="bento">
+        <div class="bento-big a" style="--d:0.2s;">
+          <div>
+            <div style="font-size:16px;letter-spacing:0.14em;color:var(--sand);">TOTAL DURATION</div>
+            <div class="bento-num">10<span>天 9 夜</span></div>
+            <div class="bento-big-sub">哥本哈根進、赫爾辛基出，不走回頭路</div>
+          </div>
+          <div style="margin-top:16px;">
+            <div style="font-size:15px;color:var(--sage-l);margin-bottom:8px;">每日景觀震撼度趨勢（D1 → D10）</div>
+            <svg viewBox="0 0 580 120" style="width:100%;height:110px;">
+              <defs>
+                <linearGradient id="miniG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D9C9A8" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#D9C9A8" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <polygon points="10,110 10,82 72,68 134,62 196,26 258,14 320,52 382,66 444,54 506,70 568,86 568,110" fill="url(#miniG)"/>
+              <polyline points="10,82 72,68 134,62 196,26 258,14 320,52 382,66 444,54 506,70 568,86"
+                fill="none" stroke="var(--sand)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="258" cy="14" r="7" fill="var(--clay)" stroke="var(--cream)" stroke-width="2.5"/>
+              <text x="274" y="20" fill="var(--cream)" font-size="15">D5 松恩峽灣高潮</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bento-small-grid">
+          <div class="card bento-sm a" style="--d:0.26s;">
+            <div class="bento-sm-num">4<em>國</em></div>
+            <div>
+              <div class="bento-sm-t">四國首都與峽灣門戶</div>
+              <div class="bento-sm-d">丹麥、挪威、瑞典、芬蘭一次蒐集北歐多元風貌</div>
+            </div>
+          </div>
+          <div class="card bento-sm a" style="--d:0.34s;">
+            <div class="bento-sm-num">5<em>段</em></div>
+            <div>
+              <div class="bento-sm-t">景觀鐵道與海上郵輪</div>
+              <div class="bento-sm-d">含弗洛姆高山鐵路、峽灣電動渡輪與波羅的海郵輪</div>
+            </div>
+          </div>
+          <div class="card bento-sm a" style="--d:0.42s;">
+            <div class="bento-sm-num">3<em>處</em></div>
+            <div>
+              <div class="bento-sm-t">世界遺產與經典地標</div>
+              <div class="bento-sm-d">納柔依峽灣、卑爾根布呂根木屋、皇后島宮</div>
+            </div>
+          </div>
+          <div class="card bento-sm a" style="--d:0.5s;">
+            <div class="bento-sm-num">15<em>%</em></div>
+            <div>
+              <div class="bento-sm-t">刻意保留的慢活留白</div>
+              <div class="bento-sm-d">每日安排運河咖啡、農夫市集或自行車自由探索</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04: THREE PILLARS -->
+    <section class="slide" data-title="三大體驗支柱：峽灣、設計、波羅的海雙城">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">THREE PILLARS ・ 三大主軸</div>
+        <div class="hdr-r">04 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>CORE EXPERIENCES</div>
+      <h2 class="ttl a" style="--d:0.12s;"><em>自然峽灣、設計日常與水岸雙城</em> 構成黃金三角</h2>
+
+      <div class="pillars">
+        <div class="card pillar a" style="--d:0.18s;">
+          <div class="pillar-top" style="background:var(--forest);"></div>
+          <div class="photo-box pillar-img">
+            <img src="https://media.istockphoto.com/id/1413642541/photo/norway-countryside-and-farms-in-aurlandsfjord-branch-of-sognefjord.jpg?s=612x612&w=0&k=20&c=FYTogIuSU-Euevz_EMqSt2oab5asg_zhqPS31Srk48c=" alt="挪威峽灣" onerror="this.style.opacity='0'">
+            <span class="photo-cap">挪威・松恩峽灣</span>
+          </div>
+          <div class="pillar-body">
+            <div>
+              <div class="pillar-head">
+                <div class="pillar-name">挪威峽灣與高山鐵道</div>
+                <div class="pillar-let" style="color:var(--forest);">N</div>
+              </div>
+              <ul class="pillar-list">
+                <li>搭乘全球最陡標準軌「弗洛姆高山鐵路」穿越瀑布</li>
+                <li>乘靜音電動船深入 UNESCO 納柔依峽灣</li>
+                <li>漫步漢薩同盟色彩木屋群「卑爾根布呂根」</li>
+              </ul>
+            </div>
+            <div class="pillar-kpi"><span>停留天數</span><strong>4 天 3 夜</strong></div>
+          </div>
+        </div>
+
+        <div class="card pillar a" style="--d:0.3s;">
+          <div class="pillar-top" style="background:var(--clay);"></div>
+          <div class="photo-box pillar-img">
+            <img src="https://media.istockphoto.com/id/2218196769/photo/copenhagen-denmark-vibrant-harbor-of-nyhavn-colorful-buildings-and-boats.jpg?s=612x612&w=0&k=20&c=KnDuG7kt-Btib0h6MOgyWydyccTQno-c4HTrbXkT4_o=" alt="哥本哈根新港" onerror="this.style.opacity='0'">
+            <span class="photo-cap">丹麥・哥本哈根新港</span>
+          </div>
+          <div class="pillar-body">
+            <div>
+              <div class="pillar-head">
+                <div class="pillar-name">丹麥運河與設計美學</div>
+                <div class="pillar-let" style="color:var(--clay);">C</div>
+              </div>
+              <ul class="pillar-list">
+                <li>新港彩色運河岸邊品嚐丹麥開放式三明治</li>
+                <li>走訪丹麥設計博物館與王室阿馬林堡宮</li>
+                <li>體驗單車友善城市與溫潤 Hygge 生活氛圍</li>
+              </ul>
+            </div>
+            <div class="pillar-kpi"><span>停留天數</span><strong>2 天 2 夜</strong></div>
+          </div>
+        </div>
+
+        <div class="card pillar a" style="--d:0.42s;">
+          <div class="pillar-top" style="background:var(--sage-d);"></div>
+          <div class="photo-box pillar-img">
+            <img src="https://ak-d.tripcdn.com/images/1mi03224x9azydu0q634D_Q90.jpg?proc=source/trip" alt="斯德哥爾摩老城" onerror="this.style.opacity='0'">
+            <span class="photo-cap">瑞典・斯德哥爾摩老城</span>
+          </div>
+          <div class="pillar-body">
+            <div>
+              <div class="pillar-head">
+                <div class="pillar-name">波羅的海雙城對話</div>
+                <div class="pillar-let" style="color:var(--sage-d);">H</div>
+              </div>
+              <ul class="pillar-list">
+                <li>斯德哥爾摩老城石板巷弄與瓦薩沉船博物館</li>
+                <li>體驗波羅的海跨夜郵輪，海上日出直抵芬蘭</li>
+                <li>赫爾辛基白色大教堂、岩石教堂與 Oodi 圖書館</li>
+              </ul>
+            </div>
+            <div class="pillar-kpi"><span>停留天數</span><strong>4 天 4 夜</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05: TREND CHART -->
+    <section class="slide" data-title="前穩中強後緩，第 4–5 天迎來峽灣高潮">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">PACE CURVE ・ 行程節奏</div>
+        <div class="hdr-r">05 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>DAILY PACE & IMMERSION</div>
+      <h2 class="ttl a" style="--d:0.12s;">節奏採 <em>前穩、中強、後緩</em>，第 4–5 天迎來峽灣高潮</h2>
+
+      <div class="trend-wrap">
+        <div class="card chart-card a" style="--d:0.2s;">
+          <div class="chart-leg">
+            <span><i class="leg-dot" style="background:var(--forest);"></i>每日體驗強度指數（0–50）</span>
+            <span><i class="leg-dot" style="border-top:3px dashed var(--sage);"></i>慢旅舒適基準線</span>
+            <span><i class="leg-dot" style="background:var(--clay);height:10px;width:10px;border-radius:50%;"></i>峽灣景觀高峰日</span>
+          </div>
+          <svg viewBox="0 0 1200 620" style="width:100%;height:560px;">
+            <defs>
+              <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8A9A7B" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#8A9A7B" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <g stroke="var(--sand-l)" stroke-width="1.5">
+              <line x1="70" y1="560" x2="1160" y2="560"/>
+              <line x1="70" y1="452" x2="1160" y2="452"/>
+              <line x1="70" y1="344" x2="1160" y2="344"/>
+              <line x1="70" y1="236" x2="1160" y2="236"/>
+              <line x1="70" y1="128" x2="1160" y2="128"/>
+              <line x1="70" y1="20" x2="1160" y2="20"/>
+            </g>
+            <g fill="var(--muted)" font-size="16" text-anchor="end">
+              <text x="58" y="565">0</text><text x="58" y="457">10</text>
+              <text x="58" y="349">20</text><text x="58" y="241">30</text>
+              <text x="58" y="133">40</text><text x="58" y="26">50</text>
+            </g>
+            <polygon points="90.0,560 90.0,322.4 206.7,257.6 323.3,236.0 440.0,106.4 556.7,63.2 673.3,214.4 790.0,279.2 906.7,236.0 1023.3,300.8 1140.0,365.6 1140.0,560" fill="url(#areaG)"/>
+            <polyline points="90.0,300.8 206.7,300.8 323.3,279.2 440.0,257.6 556.7,257.6 673.3,279.2 790.0,290.0 906.7,290.0 1023.3,322.4 1140.0,344.0" fill="none" stroke="var(--sage)" stroke-width="3" stroke-dasharray="10 8"/>
+            <polyline points="90.0,322.4 206.7,257.6 323.3,236.0 440.0,106.4 556.7,63.2 673.3,214.4 790.0,279.2 906.7,236.0 1023.3,300.8 1140.0,365.6" fill="none" stroke="var(--forest)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="90.0" cy="322.4" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="90.0" y="306.4" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">22</text>
+              <text x="90.0" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D1</text>
+              <circle cx="206.7" cy="257.6" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="206.7" y="241.60000000000002" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">28</text>
+              <text x="206.7" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D2</text>
+              <circle cx="323.3" cy="236.0" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="323.3" y="220.0" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">30</text>
+              <text x="323.3" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D3</text>
+              <circle cx="440.0" cy="106.4" r="9" fill="var(--clay)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="440.0" y="90.4" text-anchor="middle" font-size="18" font-weight="600" fill="var(--clay)">42</text>
+              <text x="440.0" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D4</text>
+              <circle cx="556.7" cy="63.2" r="9" fill="var(--clay)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="556.7" y="47.2" text-anchor="middle" font-size="18" font-weight="600" fill="var(--clay)">46</text>
+              <text x="556.7" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D5</text>
+              <circle cx="673.3" cy="214.4" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="673.3" y="198.4" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">32</text>
+              <text x="673.3" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D6</text>
+              <circle cx="790.0" cy="279.2" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="790.0" y="263.2" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">26</text>
+              <text x="790.0" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D7</text>
+              <circle cx="906.7" cy="236.0" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="906.7" y="220.0" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">30</text>
+              <text x="906.7" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D8</text>
+              <circle cx="1023.3" cy="300.8" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="1023.3" y="284.8" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">24</text>
+              <text x="1023.3" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D9</text>
+              <circle cx="1140.0" cy="365.6" r="6" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="1140.0" y="349.6" text-anchor="middle" font-size="18" font-weight="600" fill="var(--forest)">18</text>
+              <text x="1140.0" y="598" text-anchor="middle" font-size="18" fill="var(--muted)">D10</text>
+          </svg>
+        </div>
+
+        <div class="trend-side a" style="--d:0.32s;">
+          <div class="photo-box trend-side-photo">
+            <img src="https://cdn.sanity.io/images/ycnqsi1u/production/bbc18b628d0b0c70aeabe2f906edc4858e922f71-7360x4912.jpg?w=3840&q=75&fit=clip&auto=format" alt="弗洛姆高山鐵道" onerror="this.style.opacity='0'">
+            <span class="photo-cap">D4・弗洛姆高山鐵道</span>
+          </div>
+          <div>
+            <div style="font-size:15px;letter-spacing:0.12em;color:var(--sage-l);">PEAK EXPERIENCE</div>
+            <div class="trend-stat">D4–D5</div>
+            <h3>水陸立體切換，把體力花在最美風景</h3>
+            <p>前兩天在哥本哈根調時差；中段以「挪威縮影」串起高山鐵路與峽灣電動船；後段利用跨夜郵輪邊睡邊移動，讓返國前保有充足餘裕。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 06: SHARE STRUCTURE -->
+    <section class="slide" data-title="自然景觀與城市設計占六成五，動靜平衡">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">THEME MIX ・ 體驗結構</div>
+        <div class="hdr-r">06 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>EXPERIENCE ALLOCATION</div>
+      <h2 class="ttl a" style="--d:0.12s;"><em>六成五核心聚焦</em> 自然峽灣與城市美學，動靜均衡</h2>
+
+      <div class="scope-wrap">
+        <div class="card stack-card a" style="--d:0.18s;">
+          <div class="stack-bar">
+            <div class="stack-seg" style="width:35%;background:var(--forest);">自然峽灣 35%</div>
+            <div class="stack-seg" style="width:30%;background:var(--sage-d);">城市設計 30%</div>
+            <div class="stack-seg" style="width:20%;background:var(--clay);">景觀交通 20%</div>
+            <div class="stack-seg" style="width:15%;background:var(--sand);color:var(--ink);">留白 15%</div>
+          </div>
+          <div class="stack-legend">
+            <span><i class="sw" style="background:var(--forest);"></i>自然峽灣與山海地景（35%）</span>
+            <span><i class="sw" style="background:var(--sage-d);"></i>首都建築與設計博物館（30%）</span>
+            <span><i class="sw" style="background:var(--clay);"></i>景觀列車與跨夜郵輪（20%）</span>
+            <span><i class="sw" style="background:var(--sand);"></i>Fika 咖啡與市集漫步（15%）</span>
+          </div>
+        </div>
+
+        <div class="scope-bot">
+          <div class="scope-big a" style="--d:0.28s;">
+            <div style="font-size:15px;letter-spacing:0.14em;color:var(--sage-l);">DUAL CORE</div>
+            <div class="scope-pct">65%</div>
+            <p>自然地景與人文設計並重，兼顧視覺震撼與生活美學深度。</p>
+          </div>
+
+          <div class="card scope-bars a" style="--d:0.36s;">
+            <div class="hbar-row">
+              <div class="hbar-top"><span>挪威峽灣・瀑布・纜車登高</span><strong>35%</strong></div>
+              <div class="hbar-track"><div class="hbar-fill" style="--v:35%;background:var(--forest);"></div></div>
+            </div>
+            <div class="hbar-row">
+              <div class="hbar-top"><span>四國首都老城・歌劇院・圖書館</span><strong>30%</strong></div>
+              <div class="hbar-track"><div class="hbar-fill" style="--v:30%;background:var(--sage-d);"></div></div>
+            </div>
+            <div class="hbar-row">
+              <div class="hbar-top"><span>高山鐵道・峽灣電動船・波羅的海郵輪</span><strong>20%</strong></div>
+              <div class="hbar-track"><div class="hbar-fill" style="--v:20%;background:var(--clay);"></div></div>
+            </div>
+            <div class="hbar-row">
+              <div class="hbar-top"><span>在地美食・Fika 午茶・市集慢逛</span><strong>15%</strong></div>
+              <div class="hbar-track"><div class="hbar-fill" style="--v:15%;background:var(--sand);"></div></div>
+            </div>
+          </div>
+
+          <div class="photo-box a" style="--d:0.44s;border-radius:36px;">
+            <img src="https://media.istockphoto.com/id/2278078000/photo/oslo-opera-house-at-sunset-on-the-waterfront-in-norway-modern-scandinavian-architecture.jpg?s=612x612&w=0&k=20&c=nlWG8k3HK-wjyAV838Hg71mCCQSVTEc5-I5oTUYJb4Q=" alt="奧斯陸歌劇院夕陽" onerror="this.style.opacity='0'">
+            <span class="photo-cap">挪威・奧斯陸歌劇院水岸</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07: RINGS -->
+    <section class="slide" data-title="三大區域經典體驗涵蓋率全面達標">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">COVERAGE ・ 體驗完整度</div>
+        <div class="hdr-r">07 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>DESTINATION DEPTH</div>
+      <h2 class="ttl a" style="--d:0.12s;">三大區域 <em>經典必訪涵蓋率</em> 皆達 80% 以上</h2>
+
+      <div class="pack-wrap">
+        <div class="rings-grid">
+          
+        <div class="ring-card a" style="--d:0.15s; --a:rise;">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 400 400" class="ring-svg">
+              <circle cx="200" cy="200" r="160" fill="none" stroke="var(--sand-l)" stroke-width="20"/>
+              <circle cx="200" cy="200" r="160" fill="none" stroke="var(--forest)" stroke-width="20"
+                stroke-linecap="round" transform="rotate(-90 200 200)"
+                stroke-dasharray="904.8 1005.3" class="ring-prog" style="--len:1005.3; --dash:904.8;"/>
+              <circle cx="70.6" cy="106.0" r="9" fill="var(--cream)" stroke="var(--clay)" stroke-width="4"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num">90<span class="ring-unit">%</span></div>
+              <div class="ring-sub">目標 85%</div>
+            </div>
+          </div>
+          <div class="ring-title">挪威峽灣與高山鐵道</div>
+          <div class="ring-desc">松恩峽灣・弗洛姆・卑爾根</div>
+        </div>
+        <div class="ring-card a" style="--d:0.29s; --a:rise;">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 400 400" class="ring-svg">
+              <circle cx="200" cy="200" r="160" fill="none" stroke="var(--sand-l)" stroke-width="20"/>
+              <circle cx="200" cy="200" r="160" fill="none" stroke="var(--sage-d)" stroke-width="20"
+                stroke-linecap="round" transform="rotate(-90 200 200)"
+                stroke-dasharray="854.5 1005.3" class="ring-prog" style="--len:1005.3; --dash:854.5;"/>
+              <circle cx="47.8" cy="150.6" r="9" fill="var(--cream)" stroke="var(--clay)" stroke-width="4"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num">85<span class="ring-unit">%</span></div>
+              <div class="ring-sub">目標 80%</div>
+            </div>
+          </div>
+          <div class="ring-title">丹麥瑞典設計慢活</div>
+          <div class="ring-desc">哥本哈根新港・斯德哥爾摩老城</div>
+        </div>
+        <div class="ring-card a" style="--d:0.43s; --a:rise;">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 400 400" class="ring-svg">
+              <circle cx="200" cy="200" r="160" fill="none" stroke="var(--sand-l)" stroke-width="20"/>
+              <circle cx="200" cy="200" r="160" fill="none" stroke="var(--clay)" stroke-width="20"
+                stroke-linecap="round" transform="rotate(-90 200 200)"
+                stroke-dasharray="804.2 1005.3" class="ring-prog" style="--len:1005.3; --dash:804.2;"/>
+              <circle cx="40.0" cy="200.0" r="9" fill="var(--cream)" stroke="var(--clay)" stroke-width="4"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num">80<span class="ring-unit">%</span></div>
+              <div class="ring-sub">目標 75%</div>
+            </div>
+          </div>
+          <div class="ring-title">芬蘭海港與北歐美學</div>
+          <div class="ring-desc">波羅的海郵輪・赫爾辛基大教堂</div>
+        </div>
+        </div>
+
+        <div class="pack-band a" style="--d:0.48s;">
+          <div class="band-item">
+            <div class="photo-box band-thumb">
+              <img src="https://norwayexclusive.com/wp-content/uploads/2017/10/HD_Bergen-Bryggen-Dag-shutterstock_215341468.jpg" alt="卑爾根布呂根" onerror="this.style.opacity='0'">
+            </div>
+            <div>
+              <div class="band-k">UNESCO HERITAGE</div>
+              <div class="band-v">卑爾根布呂根木屋</div>
+              <div class="band-d">保存完整的中世紀漢薩同盟港口建築</div>
+            </div>
+          </div>
+          <div class="band-item">
+            <div class="photo-box band-thumb">
+              <img src="https://ak-d.tripcdn.com/images/1mi03224x9azydu0q634D_Q90.jpg?proc=source/trip" alt="斯德哥爾摩" onerror="this.style.opacity='0'">
+            </div>
+            <div>
+              <div class="band-k">WATER CAPITAL</div>
+              <div class="band-v">斯德哥爾摩群島</div>
+              <div class="band-d">由 14 座島嶼與 57 座橋梁串起的北方威尼斯</div>
+            </div>
+          </div>
+          <div class="band-item">
+            <div class="photo-box band-thumb">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Helsinki_Senate_Square%2C_2019_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" alt="赫爾辛基大教堂" onerror="this.style.opacity='0'">
+            </div>
+            <div>
+              <div class="band-k">NORDIC DESIGN</div>
+              <div class="band-v">赫爾辛基議會廣場</div>
+              <div class="band-d">純白新古典大教堂與海港農夫市集相鄰</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08: MAP & METRICS -->
+    <section class="slide" data-title="順時針黃金動線，串聯五座北歐門戶城市">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">ROUTE MAP ・ 四國動線</div>
+        <div class="hdr-r">08 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>SCANDINAVIAN LOOP</div>
+      <h2 class="ttl a" style="--d:0.12s;">順時針 <em>海陸空無縫銜接</em>，點選定位點預覽風光</h2>
+
+      <div class="supply-wrap">
+        <div class="map-card a" style="--d:0.18s;">
+          <svg viewBox="0 0 920 620" class="map-svg">
+            <g fill="none" stroke="var(--sage)" stroke-width="1.2" opacity="0.35">
+              <path d="M40,520 Q220,410 380,460 T760,340 T900,140"/>
+              <path d="M60,570 Q260,460 440,510 T820,390"/>
+              <path d="M120,140 Q320,240 520,160 T840,210"/>
+              <path d="M220,60 Q410,150 610,90 T880,120"/>
+            </g>
+            <path d="M185,485 C175,445 215,435 235,470 C248,495 210,515 185,485 Z" fill="var(--sand)" opacity="0.7"/>
+            <path d="M120,280 C160,150 280,80 390,95 C470,110 530,220 500,360 C460,455 370,475 310,420 C240,390 135,380 120,280 Z" fill="var(--sage-l)" opacity="0.82"/>
+            <path d="M620,115 C710,95 810,165 825,290 C835,365 765,410 695,385 C635,355 585,220 620,115 Z" fill="var(--sand-l)" opacity="0.9"/>
+
+            <path d="M235,480 Q275,415 315,345 Q235,320 175,300 Q340,275 510,330 Q625,335 735,315"
+              fill="none" stroke="var(--forest)" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+            <g class="pin" data-city="cph" onclick="selectCity('cph')">
+              <circle cx="235" cy="480" r="14" fill="var(--clay)" class="pin-pulse"/>
+              <circle cx="235" cy="480" r="10" fill="var(--clay)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="255" y="486" font-size="20" font-weight="700" fill="var(--ink)">1. 哥本哈根 (D1–2)</text>
+            </g>
+            <g class="pin" data-city="oslo" onclick="selectCity('oslo')">
+              <circle cx="315" cy="345" r="13" fill="var(--forest)" class="pin-pulse"/>
+              <circle cx="315" cy="345" r="9" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="334" y="352" font-size="20" font-weight="700" fill="var(--ink)">2. 奧斯陸 (D3–4)</text>
+            </g>
+            <g class="pin" data-city="bergen" onclick="selectCity('bergen')">
+              <circle cx="175" cy="300" r="14" fill="var(--clay)" class="pin-pulse"/>
+              <circle cx="175" cy="300" r="10" fill="var(--clay)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="155" y="275" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">3. 弗洛姆・卑爾根 (D4–6)</text>
+            </g>
+            <g class="pin" data-city="sthlm" onclick="selectCity('sthlm')">
+              <circle cx="510" cy="330" r="13" fill="var(--forest)" class="pin-pulse"/>
+              <circle cx="510" cy="330" r="9" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="510" y="370" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">4. 斯德哥爾摩 (D7–8)</text>
+            </g>
+            <g class="pin" data-city="hel" onclick="selectCity('hel')">
+              <circle cx="735" cy="315" r="14" fill="var(--forest)" class="pin-pulse"/>
+              <circle cx="735" cy="315" r="10" fill="var(--forest)" stroke="var(--cream)" stroke-width="3"/>
+              <text x="735" y="358" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">5. 赫爾辛基 (D9–10)</text>
+            </g>
+          </svg>
+          <div style="position:absolute;bottom:22px;left:28px;font-size:15px;color:var(--muted);">
+            * 示意動線圖（點選圓點可切換右側實景預覽）
+          </div>
+        </div>
+
+        <div class="supply-right a" style="--d:0.3s;">
+          <div class="photo-box city-preview">
+            <img id="city-img" src="https://media.istockphoto.com/id/2218196769/photo/copenhagen-denmark-vibrant-harbor-of-nyhavn-colorful-buildings-and-boats.jpg?s=612x612&w=0&k=20&c=KnDuG7kt-Btib0h6MOgyWydyccTQno-c4HTrbXkT4_o=" alt="城市預覽" onerror="this.style.opacity='0'">
+            <span id="city-cap" class="photo-cap">1. 哥本哈根｜新港彩色運河與設計生活</span>
+          </div>
+
+          <div class="card metric-card">
+            <div class="m-row">
+              <div class="m-top"><span>鐵道與船運低碳移動占比</span><strong>78%</strong></div>
+              <div class="m-bar"><div class="m-fill" style="width:78%;background:var(--forest);"></div></div>
+            </div>
+            <div class="m-row">
+              <div class="m-top"><span>單日平均移動時間控制（&lt;3.5hr）</span><strong>90%</strong></div>
+              <div class="m-bar"><div class="m-fill" style="width:90%;background:var(--sage-d);"></div></div>
+            </div>
+            <div class="m-row">
+              <div class="m-top"><span>跨夜郵輪省下之白晝觀光時數</span><strong>+14 hr</strong></div>
+              <div class="m-bar"><div class="m-fill" style="width:70%;background:var(--clay);"></div></div>
+            </div>
+            <div class="m-row">
+              <div class="m-top"><span>不走回頭路動線效率</span><strong>100%</strong></div>
+              <div class="m-bar"><div class="m-fill" style="width:100%;background:var(--forest);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09: DOT MATRIX -->
+    <section class="slide" data-title="百格時間配置：兼顧視覺深度與體力餘裕">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">TIME MATRIX ・ 時間配置</div>
+        <div class="hdr-r">09 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>100-UNIT TIME BUDGET</div>
+      <h2 class="ttl a" style="--d:0.12s;">十天化作 <em>一百格時光</em>，每國分配恰如其分</h2>
+
+      <div class="people-wrap">
+        <div class="card matrix-card a" style="--d:0.18s;">
+          <svg viewBox="0 0 490 490" style="width:450px;height:450px;">
+            <circle cx="40" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="86" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="132" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="178" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="224" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="270" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="316" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="362" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="408" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="454" cy="40" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="40" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="86" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="132" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="178" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="224" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="270" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="316" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="362" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="408" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="454" cy="86" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="40" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="86" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="132" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="178" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="224" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="270" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="316" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="362" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="408" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="454" cy="132" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="40" cy="178" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="86" cy="178" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="132" cy="178" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="178" cy="178" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="224" cy="178" r="13" fill="var(--forest)" opacity="0.92"/>
+              <circle cx="270" cy="178" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="316" cy="178" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="362" cy="178" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="408" cy="178" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="454" cy="178" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="40" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="86" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="132" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="178" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="224" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="270" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="316" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="362" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="408" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="454" cy="224" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="40" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="86" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="132" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="178" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="224" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="270" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="316" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="362" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="408" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="454" cy="270" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="40" cy="316" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="86" cy="316" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="132" cy="316" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="178" cy="316" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="224" cy="316" r="13" fill="var(--sage)" opacity="0.92"/>
+              <circle cx="270" cy="316" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="316" cy="316" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="362" cy="316" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="408" cy="316" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="454" cy="316" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="40" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="86" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="132" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="178" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="224" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="270" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="316" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="362" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="408" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="454" cy="362" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="40" cy="408" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="86" cy="408" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="132" cy="408" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="178" cy="408" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="224" cy="408" r="13" fill="var(--clay)" opacity="0.92"/>
+              <circle cx="270" cy="408" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="316" cy="408" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="362" cy="408" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="408" cy="408" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="454" cy="408" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="40" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="86" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="132" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="178" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="224" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="270" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="316" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="362" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="408" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+              <circle cx="454" cy="454" r="13" fill="var(--sand)" opacity="0.92"/>
+          </svg>
+          <div class="matrix-leg">
+            <span><i class="sw" style="background:var(--forest);margin-right:8px;"></i>自然峽灣 35 格</span>
+            <span><i class="sw" style="background:var(--sage);margin-right:8px;"></i>城市建築 30 格</span>
+            <span><i class="sw" style="background:var(--clay);margin-right:8px;"></i>景觀交通 20 格</span>
+            <span><i class="sw" style="background:var(--sand);margin-right:8px;"></i>咖啡留白 15 格</span>
+          </div>
+        </div>
+
+        <div class="people-right">
+          <div class="card tier-card a" style="--d:0.28s;">
+            <div style="font-size:19px;font-weight:600;color:var(--ink);margin-bottom:20px;">各區停留比例（虛線為 50% 基準）</div>
+            <div class="ref-line"></div>
+            <div class="ref-lbl">50%</div>
+            <div style="display:flex;flex-direction:column;gap:18px;">
+              <div class="hbar-row">
+                <div class="hbar-top"><span>挪威（奧斯陸・弗洛姆・卑爾根）</span><strong>40%（4 天）</strong></div>
+                <div class="hbar-track"><div class="hbar-fill" style="--v:40%;background:var(--forest);"></div></div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-top"><span>瑞典＆芬蘭（雙城＋跨夜郵輪）</span><strong>40%（4 天）</strong></div>
+                <div class="hbar-track"><div class="hbar-fill" style="--v:40%;background:var(--sage-d);"></div></div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-top"><span>丹麥（哥本哈根暖身慢旅）</span><strong>20%（2 天）</strong></div>
+                <div class="hbar-track"><div class="hbar-fill" style="--v:20%;background:var(--clay);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="people-bot a" style="--d:0.38s;">
+            <div class="card p-mini">
+              <div class="p-mini-n">2<span style="font-size:24px;color:var(--muted);">天</span></div>
+              <div>
+                <div class="p-mini-t">丹麥暖身</div>
+                <div class="p-mini-d">平緩運河與單車道，溫和克服長途時差</div>
+              </div>
+            </div>
+            <div class="card p-mini">
+              <div class="p-mini-n">4<span style="font-size:24px;color:var(--muted);">天</span></div>
+              <div>
+                <div class="p-mini-t">挪威主軸</div>
+                <div class="p-mini-d">高山鐵道、峽灣渡輪與世界遺產木屋</div>
+              </div>
+            </div>
+            <div class="card p-mini">
+              <div class="p-mini-n">4<span style="font-size:24px;color:var(--muted);">天</span></div>
+              <div>
+                <div class="p-mini-t">瑞芬收尾</div>
+                <div class="p-mini-d">設計美學、郵輪體驗與北歐咖啡文化</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: ITINERARY TABLE -->
+    <section class="slide" data-title="北歐十日完整行程一覽表">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">DAY BY DAY ・ 每日行程</div>
+        <div class="hdr-r">10 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>10-DAY MASTER SCHEDULE</div>
+      <h2 class="ttl a" style="--d:0.12s;">十日完整行程表：<em>把交通也變成風景</em></h2>
+      <div class="score-badge a" style="--d:0.2s;">10 天 ｜ 4 國 ｜ 0 趕路</div>
+
+      <div class="card table-card a" style="--d:0.25s;">
+        <table class="it-table">
+          <thead>
+            <tr>
+              <th>天數</th>
+              <th>城市動線</th>
+              <th>核心景點與深度體驗</th>
+              <th>主要交通</th>
+              <th>步調</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+          <tr>
+            <td class="td-day">Day 01</td>
+            <td class="td-city">哥本哈根</td>
+            <td class="td-act">抵達丹麥・新港運河黃昏漫步・安徒生故居周邊</td>
+            <td class="td-trans">機場快線</td>
+            <td><span class="badge badge-ok">慢活</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 02</td>
+            <td class="td-city">哥本哈根</td>
+            <td class="td-act">小美人魚雕像・阿馬林堡宮・設計博物館・運河遊船</td>
+            <td class="td-trans">市區步行／單車</td>
+            <td><span class="badge badge-ok">精華</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 03</td>
+            <td class="td-city">哥本哈根 → 奧斯陸</td>
+            <td class="td-act">DFDS 跨夜郵輪啟航或北上奧斯陸・奧斯陸歌劇院屋頂看夕陽</td>
+            <td class="td-trans">郵輪／鐵道</td>
+            <td><span class="badge badge-mid">移動</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 04</td>
+            <td class="td-city">奧斯陸 → 弗洛姆</td>
+            <td class="td-act">維格蘭雕塑公園・挪威縮影景觀火車・弗洛姆高山鐵道</td>
+            <td class="td-trans">景觀列車</td>
+            <td><span class="badge badge-ok">精華</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 05</td>
+            <td class="td-city">松恩峽灣 → 卑爾根</td>
+            <td class="td-act">納柔依峽灣電動渡輪・艾于蘭山谷・抵達漢薩古城卑爾根</td>
+            <td class="td-trans">峽灣渡輪＋巴士</td>
+            <td><span class="badge badge-ok">精華</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 06</td>
+            <td class="td-city">卑爾根</td>
+            <td class="td-act">布呂根彩色木屋群（UNESCO）・魚市場・弗洛伊恩山纜車</td>
+            <td class="td-trans">市區步行／纜車</td>
+            <td><span class="badge badge-ok">慢活</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 07</td>
+            <td class="td-city">卑爾根 → 斯德哥爾摩</td>
+            <td class="td-act">飛往瑞典首都・老城區 Gamla Stan 石板巷弄・Fika 肉桂捲</td>
+            <td class="td-trans">北歐內陸航班</td>
+            <td><span class="badge badge-mid">移動</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 08</td>
+            <td class="td-city">斯德哥爾摩</td>
+            <td class="td-act">瓦薩沉船博物館・市政廳藍廳・皇后島宮與波羅的海跨夜郵輪</td>
+            <td class="td-trans">市區渡輪＋郵輪</td>
+            <td><span class="badge badge-ok">精華</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 09</td>
+            <td class="td-city">赫爾辛基</td>
+            <td class="td-act">郵輪晨抵芬蘭・赫爾辛基白色大教堂・岩石教堂・露天農夫市集</td>
+            <td class="td-trans">市區電車／步行</td>
+            <td><span class="badge badge-ok">精華</span></td>
+          </tr>
+          <tr>
+            <td class="td-day">Day 10</td>
+            <td class="td-city">赫爾辛基 → 返程</td>
+            <td class="td-act">頌歌中央圖書館 Oodi・設計區最後採買・搭機滿載歸國</td>
+            <td class="td-trans">機場火車</td>
+            <td><span class="badge badge-ok">慢活</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: ROADMAP -->
+    <section class="slide" data-title="五大高光時刻，串起北歐記憶地圖">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">HIGHLIGHTS ・ 五大高光</div>
+        <div class="hdr-r">11 / 12</div>
+      </header>
+      <div class="kick a" style="--d:0.05s;"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>FIVE SIGNATURE MOMENTS</div>
+      <h2 class="ttl a" style="--d:0.12s;">五個 <em>最難忘的北歐瞬間</em>，沿波浪軸線展開</h2>
+
+      <div class="road-wrap">
+        <svg viewBox="0 0 1720 680" class="road-svg">
+          <path d="M120,360 C310,160 510,540 720,350 C930,160 1180,540 1420,330 C1500,260 1560,290 1600,320"
+            fill="none" stroke="var(--sage)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="150" cy="335" r="18" fill="var(--clay)" stroke="var(--cream)" stroke-width="5"/>
+          <circle cx="515" cy="395" r="15" fill="var(--forest)" stroke="var(--cream)" stroke-width="5"/>
+          <circle cx="855" cy="275" r="15" fill="var(--forest)" stroke="var(--cream)" stroke-width="5"/>
+          <circle cx="1215" cy="410" r="15" fill="var(--forest)" stroke="var(--cream)" stroke-width="5"/>
+          <circle cx="1580" cy="315" r="24" fill="var(--forest)" stroke="var(--sand)" stroke-width="6"/>
+        </svg>
+
+        <div class="ms a" style="left:20px; top:70px; --d:0.12s;">
+          <div class="photo-box ms-thumb"><img src="https://media.istockphoto.com/id/2218196769/photo/copenhagen-denmark-vibrant-harbor-of-nyhavn-colorful-buildings-and-boats.jpg?s=612x612&w=0&k=20&c=KnDuG7kt-Btib0h6MOgyWydyccTQno-c4HTrbXkT4_o=" alt="新港" onerror="this.style.opacity='0'"></div>
+          <div>
+            <div class="ms-day">D1–D2 ・ 起點</div>
+            <div class="ms-t">哥本哈根新港</div>
+            <div class="ms-d">彩色木屋倒映運河，展開溫暖北歐序幕</div>
+          </div>
+        </div>
+
+        <div class="ms a" style="left:360px; bottom:52px; --d:0.24s;">
+          <div class="photo-box ms-thumb"><img src="https://cdn.sanity.io/images/ycnqsi1u/production/bbc18b628d0b0c70aeabe2f906edc4858e922f71-7360x4912.jpg?w=3840&q=75&fit=clip&auto=format" alt="弗洛姆鐵路" onerror="this.style.opacity='0'"></div>
+          <div>
+            <div class="ms-day">D3–D4 ・ 高山</div>
+            <div class="ms-t">弗洛姆景觀鐵道</div>
+            <div class="ms-d">穿梭翠綠山谷與飛瀑的挪威縮影精華</div>
+          </div>
+        </div>
+
+        <div class="ms a" style="left:700px; top:30px; --d:0.36s;">
+          <div class="photo-box ms-thumb"><img src="https://norwayexclusive.com/wp-content/uploads/2017/10/HD_Bergen-Bryggen-Dag-shutterstock_215341468.jpg" alt="卑爾根" onerror="this.style.opacity='0'"></div>
+          <div>
+            <div class="ms-day">D5–D6 ・ 峽灣</div>
+            <div class="ms-t">松恩峽灣＆卑爾根</div>
+            <div class="ms-d">電動船巡航冰河峽灣，漫步布呂根木屋</div>
+          </div>
+        </div>
+
+        <div class="ms a" style="left:1050px; bottom:52px; --d:0.48s;">
+          <div class="photo-box ms-thumb"><img src="https://ak-d.tripcdn.com/images/1mi03224x9azydu0q634D_Q90.jpg?proc=source/trip" alt="斯德哥爾摩" onerror="this.style.opacity='0'"></div>
+          <div>
+            <div class="ms-day">D7–D8 ・ 水都</div>
+            <div class="ms-t">斯德哥爾摩老城</div>
+            <div class="ms-d">石板巷 Fika 午茶與波羅的海跨夜郵輪</div>
+          </div>
+        </div>
+
+        <div class="ms a" style="right:10px; top:60px; --d:0.6s; border-color:var(--clay);">
+          <div class="photo-box ms-thumb"><img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Helsinki_Senate_Square%2C_2019_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" alt="赫爾辛基" onerror="this.style.opacity='0'"></div>
+          <div>
+            <div class="ms-day">D9–D10 ・ 終點</div>
+            <div class="ms-t">赫爾辛基大教堂</div>
+            <div class="ms-d">純白教堂與 Oodi 圖書館為旅程溫柔收尾</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: END -->
+    <section class="slide" data-title="謝謝聆聽｜行前提醒">
+      
+      <header class="hdr">
+        <div class="hdr-l"><svg class="leaf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg><span>北歐森旅 NORDIC SLOW</span></div>
+        <div class="hdr-c">THANK YOU ・ 結語</div>
+        <div class="hdr-r">12 / 12</div>
+      </header>
+      <div class="blob" style="width:460px;height:460px;background:var(--sage-l);top:60px;left:120px;opacity:0.6;"></div>
+      <div class="blob" style="width:360px;height:360px;background:var(--clay-l);bottom:40px;left:420px;opacity:0.55;animation-delay:-5s;"></div>
+
+      <div class="end-left a" style="--d:0.15s; --a:zoom;">
+        <svg viewBox="0 0 600 700" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.28;pointer-events:none;">
+          <g fill="none" stroke="var(--forest)" stroke-width="1.2">
+            <circle cx="300" cy="350" r="270"/><circle cx="300" cy="350" r="220"/>
+            <circle cx="300" cy="350" r="170"/><circle cx="300" cy="350" r="120"/>
+          </g>
+        </svg>
+        <div class="photo-box end-photo-1">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Helsinki_Senate_Square%2C_2019_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" alt="赫爾辛基白色大教堂" onerror="this.style.opacity='0'">
+          <span class="photo-cap">芬蘭・赫爾辛基大教堂</span>
+        </div>
+        <div class="photo-box end-photo-2">
+          <img src="https://media.istockphoto.com/id/2014977584/photo/top-view-of-a-cup-of-coffee-and-plate-with-cinnamon-roll.jpg?s=612x612&w=0&k=20&c=TXUTCfauyRGcxFNhILkkLZKAYx0yp2tpMm8Kuepb_rM=" alt="北歐 Fika" onerror="this.style.opacity='0'">
+          <span class="photo-cap">北歐慢活・Fika 時光</span>
+        </div>
+      </div>
+
+      <div class="end-right">
+        <div class="end-ttl a" style="--d:0.2s;">謝謝聆聽</div>
+        <div class="end-motto a" style="--d:0.32s;">May the northern wind bring calm to your journey.</div>
+
+        <div class="end-rows a" style="--d:0.42s;">
+          <div class="end-row">
+            <div class="end-k">行前預訂提醒</div>
+            <div class="end-v">挪威縮影車票、波羅的海郵輪海景艙建議提前 2–3 個月預訂</div>
+          </div>
+          <div class="end-row">
+            <div class="end-k">預算與機票</div>
+            <div class="end-v">機票、住宿與餐飲預算依實際出發月份浮動【待補】</div>
+          </div>
+          <div class="end-row">
+            <div class="end-k">簡報快捷鍵</div>
+            <div class="end-v">← → 翻頁 ｜ F 全螢幕 ｜ O 總覽 ｜ S 講稿 ｜ Ctrl+P 匯出 PDF</div>
+          </div>
+        </div>
+
+        <div class="end-note a" style="--d:0.52s;">
+          本簡報採用北歐自然風單檔 HTML 規格製作，圖片於連線時即時載入並具離線容錯設計。
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- HUD Toolbar -->
+<nav id="hud" aria-label="簡報放映控制列">
+  <button onclick="prevSlide()" title="上一頁 (←)">◀</button>
+  <span id="hud-pg">01 / 12</span>
+  <button onclick="nextSlide()" title="下一頁 (→ / Space)">▶</button>
+  <span class="sep"></span>
+  <button id="btn-ov" onclick="toggleOverview()" title="投影片總覽 (O)">總覽</button>
+  <button id="btn-notes" onclick="toggleNotes()" title="演講者講稿 (S)">講稿</button>
+  <button id="btn-laser" onclick="toggleLaser()" title="雷射筆 (L)">雷射</button>
+  <button id="btn-draw" onclick="toggleDraw()" title="畫筆標註 (D)">畫筆</button>
+  <button id="btn-edit" onclick="toggleEdit()" title="即時編輯文字 (E)">編輯</button>
+  <button onclick="toggleFullscreen()" title="全螢幕 (F)">全螢幕</button>
+  <button onclick="toggleHelp()" title="快捷鍵說明 (?)">？</button>
+</nav>
+
+<div id="overview">
+  <div class="ov-head">
+    <h3 style="font-family:var(--font-serif);font-size:28px;">投影片總覽（共 12 頁）</h3>
+    <button onclick="toggleOverview()" style="background:var(--clay);color:#fff;border:none;padding:10px 22px;border-radius:999px;cursor:pointer;font-size:15px;">關閉 (ESC)</button>
+  </div>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<aside id="notes-panel">
+  <h4>演講者講稿 ・ <span id="notes-pg">第 01 頁</span></h4>
+  <div id="notes-text"></div>
+</aside>
+
+<div id="blanket" onclick="clearBlanket()"></div>
+<div id="laser"></div>
+<canvas id="draw-canvas"></canvas>
+
+<div id="help-modal" onclick="if(event.target===this)toggleHelp()">
+  <div class="help-box">
+    <h3>北歐自然風簡報 ・ 放映快捷鍵</h3>
+    <div class="help-grid">
+      <div><kbd>←</kbd><kbd>→</kbd><kbd>Space</kbd> 上下翻頁</div>
+      <div><kbd>F</kbd> 切換全螢幕</div>
+      <div><kbd>O</kbd> 投影片總覽</div>
+      <div><kbd>S</kbd> 演講者講稿</div>
+      <div><kbd>B</kbd> / <kbd>W</kbd> 黑屏 / 白屏</div>
+      <div><kbd>L</kbd> 雷射筆</div>
+      <div><kbd>D</kbd> 畫筆（雙擊清除）</div>
+      <div><kbd>E</kbd> 即時文字編輯</div>
+      <div><kbd>Ctrl/⌘+P</kbd> 匯出 PDF</div>
+      <div><kbd>ESC</kbd> 關閉面板</div>
+    </div>
+  </div>
+</div>
+
+<script id="deck-notes" type="application/json">
+[
+  "各位夥伴大家好，歡迎來到今天的「北歐十日慢旅企劃」。【停頓】這趟旅程橫跨丹麥、挪威、瑞典與芬蘭四個國度，我們不追求走馬看花的打卡，而是用北歐自然風的慢節奏，帶大家走進峽灣、運河與設計之都。",
+  "在規劃這十天行程時，我們只有一個核心信念：不趕景點的北歐，才能聽見峽灣與森林的呼吸。【停頓】無論是丹麥的 Hygge 溫暖生活，還是瑞典的 Fika 咖啡時光，留白本身就是這趟旅行最珍貴的風景。",
+  "先看四個關鍵數字：十天跨足四個國家、串聯五段經典景觀鐵道與渡輪、探訪三處世界文化遺產，並保留每天的自由散步時光。【停頓】這讓長途跨國旅行依然保有輕鬆優雅的步調。",
+  "整趟旅程由三大支柱構成：第一是挪威的壯麗峽灣與高山鐵道；第二是丹麥哥本哈根的運河與自行車設計日常；第三是波羅的海雙城——斯德哥爾摩與赫爾辛基的文化對話。【停頓】三種地景層次分明，完全不會視覺疲勞。",
+  "這張折線圖呈現十天的行程強度與體驗曲線。我們刻意設計成『前穩、中強、後緩』的節奏：【停頓】第 4 到第 5 天進入挪威縮影與松恩峽灣，是視覺與體驗的最高潮；後半段則透過跨夜郵輪與海港漫步自然收斂。",
+  "從主題占比來看，自然峽灣占 35%、城市建築與設計占 30%，兩者合計 65% 是整趟旅程的雙核心。【停頓】其餘 20% 是本身就像景點的景觀列車與郵輪，15% 留給在地咖啡館與市集。",
+  "這三個圓環檢視我們在各區域的核心體驗完整度：挪威峽灣與鐵道達 90%、丹麥瑞典設計慢活 85%、芬蘭海港建築 80%，全都超越原本設定的體驗基準點。【停頓】",
+  "透過北歐四國動線地圖，大家可以清楚看見這條順時針黃金路線：從哥本哈根出發，北上奧斯陸、深入弗洛姆與卑爾根峽灣，再東行斯德哥爾摩，最後搭郵輪抵達赫爾辛基。【停頓】點擊地圖上的定位點，還可以直接預覽各城市的實景風貌。",
+  "這張百格點陣圖把十天的時間切成一百個單位：深綠代表峽灣自然、鼠尾草綠代表城市探索、陶土紅代表景觀交通、沙色則是咖啡與自由留白。【停頓】每一格都經過平衡配置，避免拉車過長。",
+  "這裡是完整的十日行程總表，涵蓋每日城市、核心景點、交通銜接與步調標籤。【停頓】我們把『移動日』也融入景觀鐵道與過夜郵輪，讓交通不再只是等待，而是旅行的一部分。",
+  "沿著波浪時間軸，我們整理了五個最值得期待的高光里程碑：從新港彩色運河出發，搭上弗洛姆高山列車、航行松恩峽灣、漫步斯德哥爾摩老城，最後在赫爾辛基白色大教堂前畫下句點。【停頓】",
+  "感謝大家的聆聽！以上行程建議安排在 6 至 9 月氣候最宜人的夏季與初秋，機票與詳細預算可依實際出發日再做精算微調。【停頓】祝福大家都能擁有一場被北國微風溫柔包圍的旅程，謝謝！"
+]
+</script>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const notes = JSON.parse(document.getElementById('deck-notes').textContent);
+  let cur = 0;
+
+  function rescale() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    document.documentElement.style.setProperty('--scale', s);
+    resizeCanvas();
+  }
+  window.addEventListener('resize', rescale);
+
+  function go(idx) {
+    cur = (idx + total) % total;
+    slides.forEach((el, i) => el.classList.toggle('active', i === cur));
+    document.getElementById('hud-pg').textContent = `${String(cur+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+    document.getElementById('notes-pg').textContent = `第 ${String(cur+1).padStart(2,'0')} 頁`;
+    document.getElementById('notes-text').textContent = notes[cur] || '';
+    clearDraw();
+    buildOverview();
+  }
+  window.nextSlide = () => go(cur + 1);
+  window.prevSlide = () => go(cur - 1);
+
+  const cityData = {
+    cph: { img: "https://media.istockphoto.com/id/2218196769/photo/copenhagen-denmark-vibrant-harbor-of-nyhavn-colorful-buildings-and-boats.jpg?s=612x612&w=0&k=20&c=KnDuG7kt-Btib0h6MOgyWydyccTQno-c4HTrbXkT4_o=", cap: "1. 哥本哈根｜新港彩色運河與設計生活" },
+    oslo: { img: "https://media.istockphoto.com/id/2278078000/photo/oslo-opera-house-at-sunset-on-the-waterfront-in-norway-modern-scandinavian-architecture.jpg?s=612x612&w=0&k=20&c=nlWG8k3HK-wjyAV838Hg71mCCQSVTEc5-I5oTUYJb4Q=", cap: "2. 奧斯陸｜白色大理石歌劇院與水岸夕陽" },
+    bergen: { img: "https://norwayexclusive.com/wp-content/uploads/2017/10/HD_Bergen-Bryggen-Dag-shutterstock_215341468.jpg", cap: "3. 弗洛姆・卑爾根｜高山鐵道與布呂根木屋" },
+    sthlm: { img: "https://ak-d.tripcdn.com/images/1mi03224x9azydu0q634D_Q90.jpg?proc=source/trip", cap: "4. 斯德哥爾摩｜老城區石板巷與波羅的海" },
+    hel: { img: "https://upload.wikimedia.org/wikipedia/commons/9/92/Helsinki_Senate_Square%2C_2019_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original", cap: "5. 赫爾辛基｜純白大教堂與極簡設計之都" }
+  };
+  window.selectCity = (key) => {
+    const d = cityData[key];
+    if (!d) return;
+    const img = document.getElementById('city-img');
+    img.style.opacity = '1';
+    img.src = d.img;
+    document.getElementById('city-cap').textContent = d.cap;
+  };
+
+  function buildOverview() {
+    const grid = document.getElementById('ov-grid');
+    grid.innerHTML = '';
+    slides.forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'ov-item' + (i === cur ? ' cur' : '');
+      div.innerHTML = `<div class="ov-num">${String(i+1).padStart(2,'0')} / ${total}</div><div class="ov-t">${s.dataset.title || ''}</div>`;
+      div.onclick = () => { go(i); toggleOverview(false); };
+      grid.appendChild(div);
+    });
+  }
+  window.toggleOverview = (force) => {
+    const ov = document.getElementById('overview');
+    const open = typeof force === 'boolean' ? force : !ov.classList.contains('open');
+    ov.classList.toggle('open', open);
+    document.getElementById('btn-ov').classList.toggle('on', open);
+  };
+
+  window.toggleNotes = () => {
+    const p = document.getElementById('notes-panel');
+    p.classList.toggle('open');
+    document.getElementById('btn-notes').classList.toggle('on', p.classList.contains('open'));
+  };
+
+  window.toggleFullscreen = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+
+  const blanket = document.getElementById('blanket');
+  window.clearBlanket = () => { blanket.className = ''; };
+
+  let laserOn = false;
+  const laser = document.getElementById('laser');
+  window.toggleLaser = () => {
+    laserOn = !laserOn;
+    laser.style.display = laserOn ? 'block' : 'none';
+    document.getElementById('btn-laser').classList.toggle('on', laserOn);
+  };
+  window.addEventListener('mousemove', (e) => {
+    if (laserOn) { laser.style.left = e.clientX + 'px'; laser.style.top = e.clientY + 'px'; }
+  });
+
+  const canvas = document.getElementById('draw-canvas');
+  const ctx = canvas.getContext('2d');
+  let drawOn = false, drawing = false;
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function clearDraw() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  window.toggleDraw = () => {
+    drawOn = !drawOn;
+    canvas.classList.toggle('active', drawOn);
+    document.getElementById('btn-draw').classList.toggle('on', drawOn);
+  };
+  canvas.addEventListener('mousedown', (e) => {
+    if (!drawOn) return;
+    drawing = true; ctx.beginPath(); ctx.moveTo(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    if (!drawing) return;
+    ctx.strokeStyle = '#C66B4E'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.lineTo(e.clientX, e.clientY); ctx.stroke();
+  });
+  window.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('dblclick', clearDraw);
+
+  let editOn = false;
+  window.toggleEdit = () => {
+    editOn = !editOn;
+    document.getElementById('stage').contentEditable = editOn ? 'true' : 'false';
+    document.getElementById('btn-edit').classList.toggle('on', editOn);
+  };
+
+  window.toggleHelp = () => document.getElementById('help-modal').classList.toggle('open');
+
+  let sx = 0;
+  window.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
+  window.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 55) dx < 0 ? nextSlide() : prevSlide();
+  }, {passive:true});
+
+  window.addEventListener('keydown', (e) => {
+    if (editOn && e.key !== 'Escape') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else if (e.key === 'o' || e.key === 'O') toggleOverview();
+    else if (e.key === 's' || e.key === 'S') toggleNotes();
+    else if (e.key === 'l' || e.key === 'L') toggleLaser();
+    else if (e.key === 'd' || e.key === 'D') toggleDraw();
+    else if (e.key === 'e' || e.key === 'E') toggleEdit();
+    else if (e.key === 'b' || e.key === 'B') blanket.className = blanket.className === 'black' ? '' : 'black';
+    else if (e.key === 'w' || e.key === 'W') blanket.className = blanket.className === 'white' ? '' : 'white';
+    else if (e.key === '?') toggleHelp();
+    else if (e.key === 'Escape') {
+      toggleOverview(false);
+      document.getElementById('help-modal').classList.remove('open');
+      clearBlanket();
+      if (editOn) toggleEdit();
+    }
+  });
+
+  rescale();
+  go(0);
+})();
+</script>
+</body>
+</html>
