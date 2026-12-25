@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 桃園美術展（桃源美展）— 漫畫分鏡風互動簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3EFE4;
+    --panel: #FFFDF8;
+    --ink: #141414;
+    --accent: #FFD21F;
+    --gray: #57534A;
+    --dark-bg: #0E0E0E;
+    --dark-panel: #1C1C1C;
+    --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --fx: "Huninn", "Noto Sans TC", sans-serif;
+    --en: "Bangers", "Noto Sans TC", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #1E1D1A;
+    font-family: var(--sans);
+    color: var(--ink);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Viewport & Stage */
+  #stage-wrap {
+    position: fixed; inset: 0;
+    overflow: hidden;
+    background: #1A1916;
+  }
+  #stage {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(1);
+    transform-origin: center center;
+    background: var(--paper);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.65);
+    overflow: hidden;
+  }
+
+  /* Slides */
+  .slide {
+    position: absolute; inset: 0;
+    width: 1920px; height: 1080px;
+    padding: 46px 56px 58px 56px;
+    background: var(--paper);
+    background-image: radial-gradient(rgba(20,20,20,0.06) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .slide.dark {
+    background: var(--dark-bg);
+    background-image: radial-gradient(rgba(255,210,31,0.07) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+    color: #FFFDF8;
+  }
+
+  /* Comic Panels */
+  .panel {
+    position: relative;
+    background: var(--panel);
+    border: 6px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    overflow: hidden;
+  }
+  .slide.dark .panel {
+    background: var(--dark-panel);
+    border-color: #FFFDF8;
+    box-shadow: 8px 8px 0 var(--accent);
+    color: #FFFDF8;
+  }
+  .panel.yellow {
+    background: var(--accent);
+  }
+  .panel.ink {
+    background: var(--ink);
+    color: #FFFDF8;
+  }
+  .panel.slant-r {
+    clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+  }
+  .panel.slant-l {
+    clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .panel.skew-card {
+    transform: skewX(-2deg);
+  }
+  .panel.skew-card > * {
+    transform: skewX(2deg);
+  }
+
+  /* Dynamic SVG backgrounds inside panels */
+  .fx-bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .p-content {
+    position: relative;
+    z-index: 2;
+    width: 100%; height: 100%;
+  }
+
+  /* Labels, Captions, Badges */
+  .ep-tag {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--ink); color: var(--accent);
+    font-family: var(--fx); font-size: 26px; font-weight: 900;
+    padding: 8px 22px;
+    border: 4px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .slide.dark .ep-tag {
+    background: var(--accent); color: var(--ink);
+    border-color: #FFFDF8;
+    box-shadow: 5px 5px 0 #FFFDF8;
+  }
+  .cap {
+    display: inline-block;
+    background: var(--accent); color: var(--ink);
+    border: 4px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-weight: 900; font-size: 20px;
+    padding: 5px 14px;
+    letter-spacing: 0.04em;
+  }
+  .cap.white { background: var(--panel); }
+  .cap.black { background: var(--ink); color: var(--accent); }
+
+  /* Sound Effects (SFX) */
+  .sfx {
+    font-family: var(--fx);
+    font-weight: 900;
+    color: var(--accent);
+    -webkit-text-stroke: 8px var(--ink);
+    paint-order: stroke fill;
+    filter: drop-shadow(6px 6px 0 var(--ink));
+    line-height: 1;
+    display: inline-block;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+  .sfx.white { color: #FFFDF8; }
+  .sfx.ink {
+    color: var(--ink);
+    -webkit-text-stroke: 8px #FFFDF8;
+    filter: drop-shadow(5px 5px 0 var(--accent));
+  }
+
+  /* Speech Bubbles */
+  .bubble {
+    position: relative;
+    background: #FFFDF8;
+    color: var(--ink);
+    border: 5px solid var(--ink);
+    border-radius: 28px;
+    padding: 16px 24px;
+    font-size: 23px;
+    font-weight: 900;
+    line-height: 1.38;
+    box-shadow: 5px 5px 0 var(--ink);
+    display: inline-block;
+    max-width: 100%;
+    text-align: center;
+  }
+  .bubble.yellow { background: var(--accent); }
+  .bubble.shout {
+    border-radius: 14px;
+    transform: rotate(-1.5deg);
+    background: var(--accent);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .bubble.thought {
+    border-radius: 999px;
+    border-style: dashed;
+    background: #FFFDF8;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    width: 24px; height: 24px;
+    background: inherit;
+    border-right: 5px solid var(--ink);
+    border-bottom: 5px solid var(--ink);
+    transform: rotate(45deg);
+  }
+  .bubble.tail-b::after { bottom: -15px; left: 50%; margin-left: -12px; }
+  .bubble.tail-bl::after { bottom: -15px; left: 36px; }
+  .bubble.tail-br::after { bottom: -15px; right: 36px; }
+  .bubble.tail-l::after { left: -15px; top: 50%; margin-top: -12px; transform: rotate(135deg); }
+  .bubble.tail-r::after { right: -15px; top: 50%; margin-top: -12px; transform: rotate(-45deg); }
+  .bubble.no-tail::after { display: none; }
+
+  .slide.dark .bubble {
+    background: #1C1C1C;
+    color: #FFFDF8;
+    border-color: #FFFDF8;
+    box-shadow: 5px 5px 0 var(--accent);
+  }
+  .slide.dark .bubble::after {
+    border-color: #FFFDF8;
+  }
+
+  /* Slide Header & Footer */
+  .slide-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+    flex-shrink: 0;
+  }
+  .slide-title {
+    font-family: var(--sans);
+    font-weight: 900;
+    font-size: 48px;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+  .slide-footer {
+    position: absolute;
+    left: 56px; right: 56px; bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 16px; font-weight: 900;
+    color: var(--gray);
+    letter-spacing: 0.06em;
+  }
+  .slide.dark .slide-footer { color: #B8B2A6; }
+  .page-num {
+    background: var(--ink); color: var(--accent);
+    padding: 2px 12px;
+    font-family: var(--en); font-size: 22px; letter-spacing: 0.08em;
+  }
+  .slide.dark .page-num { background: var(--accent); color: var(--ink); }
+
+  /* Grid Helpers */
+  .grid { display: grid; gap: 24px; flex: 1; min-height: 0; }
+  .g-2 { grid-template-columns: 1fr 1fr; }
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .g-4 { grid-template-columns: repeat(4, 1fr); }
+
+  /* Characters SVG */
+  .char-svg {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(4px 4px 0 rgba(20,20,20,0.12));
+  }
+
+  /* Entrance Animations (.a with --d) */
+  @keyframes dropIn {
+    0% { opacity: 0; transform: translateY(-28px) scale(0.96); }
+    70% { opacity: 1; transform: translateY(4px) scale(1.01); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.65); }
+    75% { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes slamIn {
+    0% { opacity: 0; transform: scale(1.7) rotate(-14deg); }
+    70% { opacity: 1; transform: scale(0.95) rotate(-5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+  }
+  .slide.active .a {
+    animation: dropIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--d, 0) * 0.14s);
+  }
+  .slide.active .a.pop {
+    animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--d, 0) * 0.14s);
+  }
+  .slide.active .a.slam {
+    animation: slamIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--d, 0) * 0.14s);
+  }
+
+  /* Controls Bar (Outside Stage) */
+  #hud {
+    position: fixed;
+    left: 50%; bottom: 14px;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(20, 20, 20, 0.92);
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    padding: 6px 14px;
+    z-index: 900;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    color: #FFFDF8;
+    font-size: 13px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  #hud button {
+    background: transparent;
+    color: #FFFDF8;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s ease;
+  }
+  #hud button:hover {
+    background: var(--accent);
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+  #hud .hud-count {
+    min-width: 60px;
+    text-align: center;
+    color: var(--accent);
+    font-family: var(--en);
+    font-size: 18px;
+    letter-spacing: 0.08em;
+  }
+
+  /* Overview Modal (O) */
+  #overview {
+    position: fixed; inset: 0;
+    background: rgba(14,14,14,0.95);
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    padding: 32px 48px;
+    overflow-y: auto;
+  }
+  #overview.open { display: flex; }
+  .ov-head {
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--accent); margin-bottom: 24px;
+  }
+  .ov-head h2 { font-size: 28px; font-weight: 900; letter-spacing: 0.06em; }
+  .ov-close {
+    background: var(--accent); color: var(--ink);
+    border: none; border-radius: 8px; padding: 8px 18px;
+    font-weight: 900; font-size: 16px; cursor: pointer;
+  }
+  .ov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .ov-card {
+    background: var(--panel);
+    border: 4px solid #FFFDF8;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    color: var(--ink);
+  }
+  .ov-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .ov-card.current { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,210,31,0.4); }
+  .ov-card .ov-num {
+    display: inline-block; background: var(--ink); color: var(--accent);
+    padding: 2px 10px; font-weight: 900; font-size: 14px; margin-bottom: 8px;
+  }
+  .ov-card .ov-title { font-size: 18px; font-weight: 900; line-height: 1.3; }
+  .ov-card .ov-sub { font-size: 13px; color: var(--gray); margin-top: 6px; }
+
+  /* Speaker Notes Drawer (S) */
+  #notes-drawer {
+    position: fixed; right: 0; top: 0; bottom: 0;
+    width: 400px; max-width: 90vw;
+    background: #141414;
+    border-left: 6px solid var(--accent);
+    color: #FFFDF8;
+    z-index: 1001;
+    transform: translateX(105%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column;
+    box-shadow: -12px 0 40px rgba(0,0,0,0.6);
+  }
+  #notes-drawer.open { transform: translateX(0); }
+  .nd-head {
+    padding: 18px 20px;
+    border-bottom: 2px solid rgba(255,255,255,0.15);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nd-head h3 { color: var(--accent); font-size: 20px; font-weight: 900; }
+  .nd-body {
+    padding: 20px;
+    font-size: 16px;
+    line-height: 1.85;
+    overflow-y: auto;
+    flex: 1;
+    white-space: pre-line;
+  }
+
+  /* Print / PDF Styles */
+  @media print {
+    @page { size: 1920px 1080px landscape; margin: 0; }
+    html, body { background: #FFF; overflow: visible !important; height: auto !important; }
+    #hud, #overview, #notes-drawer { display: none !important; }
+    #stage-wrap { position: static; overflow: visible; background: none; }
+    #stage {
+      position: static !important;
+      transform: none !important;
+      width: 1920px !important;
+      height: auto !important;
+      box-shadow: none !important;
+    }
+    .slide {
+      display: flex !important;
+      position: relative !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide .a { opacity: 1 !important; transform: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared SVG Vector Library -->
+<svg class="defs" width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <pattern id="halftone" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#141414" fill-opacity="0.16"/>
+      <circle cx="9" cy="9" r="2" fill="#141414" fill-opacity="0.16"/>
+    </pattern>
+    <pattern id="halftone-y" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2.2" fill="#FFD21F" fill-opacity="0.45"/>
+    </pattern>
+
+    <!-- Original Comic Characters (Line Art SVG Symbols) -->
+    <!-- 阿墨 (Curator Protagonist) - Happy / Guide -->
+    <g id="char-amo-happy">
+      <!-- Body -->
+      <path d="M55,215 C55,155 145,155 145,215 L155,270 L45,270 Z" fill="#FFFDF8" stroke="#141414" stroke-width="6" stroke-linejoin="round"/>
+      <!-- Scarf -->
+      <path d="M68,172 Q100,192 132,172 L138,195 Q100,210 62,195 Z" fill="#FFD21F" stroke="#141414" stroke-width="5"/>
+      <path d="M118,192 L136,240 L114,244 L106,198 Z" fill="#FFD21F" stroke="#141414" stroke-width="5"/>
+      <!-- Head -->
+      <circle cx="100" cy="112" r="56" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <!-- Beret / Artist Hair -->
+      <path d="M40,98 C36,42 152,32 162,90 C138,68 68,68 40,98 Z" fill="#141414"/>
+      <ellipse cx="100" cy="58" rx="52" ry="18" fill="#141414"/>
+      <circle cx="100" cy="38" r="7" fill="#141414"/>
+      <!-- Eyes Happy -->
+      <path d="M74,108 Q82,96 90,108" fill="none" stroke="#141414" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M110,108 Q118,96 126,108" fill="none" stroke="#141414" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- Smile -->
+      <path d="M84,132 Q100,148 116,132" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+      <!-- Glasses -->
+      <circle cx="82" cy="108" r="16" fill="none" stroke="#141414" stroke-width="4"/>
+      <circle cx="118" cy="108" r="16" fill="none" stroke="#141414" stroke-width="4"/>
+      <line x1="98" y1="108" x2="102" y2="108" stroke="#141414" stroke-width="4"/>
+      <!-- Brush Prop -->
+      <line x1="142" y1="215" x2="178" y2="132" stroke="#141414" stroke-width="7" stroke-linecap="round"/>
+      <path d="M174,135 Q186,110 194,106 Q190,126 181,138 Z" fill="#FFD21F" stroke="#141414" stroke-width="4"/>
+    </g>
+
+    <!-- 阿墨 - Surprised / Wow -->
+    <g id="char-amo-wow">
+      <path d="M55,215 C55,155 145,155 145,215 L155,270 L45,270 Z" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <path d="M68,172 Q100,192 132,172 L138,195 Q100,210 62,195 Z" fill="#FFD21F" stroke="#141414" stroke-width="5"/>
+      <circle cx="100" cy="112" r="56" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <ellipse cx="100" cy="58" rx="54" ry="19" fill="#141414"/>
+      <circle cx="100" cy="36" r="7" fill="#141414"/>
+      <circle cx="82" cy="108" r="16" fill="none" stroke="#141414" stroke-width="4"/>
+      <circle cx="118" cy="108" r="16" fill="none" stroke="#141414" stroke-width="4"/>
+      <line x1="98" y1="108" x2="102" y2="108" stroke="#141414" stroke-width="4"/>
+      <circle cx="82" cy="108" r="5" fill="#141414"/>
+      <circle cx="118" cy="108" r="5" fill="#141414"/>
+      <ellipse cx="100" cy="140" rx="12" ry="15" fill="#141414"/>
+    </g>
+
+    <!-- 阿墨 - Worried (for dark slide) -->
+    <g id="char-amo-sad">
+      <path d="M55,215 C55,155 145,155 145,215 L155,270 L45,270 Z" fill="#1C1C1C" stroke="#FFFDF8" stroke-width="6"/>
+      <path d="M68,172 Q100,192 132,172 L138,195 Q100,210 62,195 Z" fill="#FFD21F" stroke="#FFFDF8" stroke-width="4"/>
+      <circle cx="100" cy="112" r="56" fill="#1C1C1C" stroke="#FFFDF8" stroke-width="6"/>
+      <ellipse cx="100" cy="58" rx="52" ry="18" fill="#FFFDF8"/>
+      <path d="M72,96 L92,102" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round"/>
+      <path d="M128,96 L108,102" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="82" cy="112" r="5" fill="#FFFDF8"/>
+      <circle cx="118" cy="112" r="5" fill="#FFFDF8"/>
+      <path d="M84,142 Q100,130 116,142" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round"/>
+      <path d="M142,88 Q150,104 142,110 Q134,104 142,88 Z" fill="#FFD21F"/>
+    </g>
+
+    <!-- 小畫 (Guide Partner) -->
+    <g id="char-hua-happy">
+      <path d="M56,215 C56,158 144,158 144,215 L152,270 L48,270 Z" fill="#141414" stroke="#141414" stroke-width="6"/>
+      <!-- Lanyard / Guide Badge -->
+      <path d="M82,162 L100,204 L118,162" fill="none" stroke="#FFD21F" stroke-width="6"/>
+      <rect x="86" y="200" width="28" height="36" rx="4" fill="#FFD21F" stroke="#141414" stroke-width="4"/>
+      <circle cx="100" cy="112" r="54" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <!-- Bob Hair -->
+      <path d="M42,120 C42,48 158,48 158,120 L158,150 L140,144 L138,104 C118,86 82,86 62,104 L60,144 L42,150 Z" fill="#141414"/>
+      <circle cx="84" cy="114" r="5.5" fill="#141414"/>
+      <circle cx="116" cy="114" r="5.5" fill="#141414"/>
+      <path d="M88,134 Q100,146 112,134" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+      <!-- Audio Guide Prop -->
+      <rect x="26" y="168" width="32" height="54" rx="6" fill="#FFFDF8" stroke="#141414" stroke-width="5"/>
+      <rect x="33" y="176" width="18" height="22" fill="#FFD21F" stroke="#141414" stroke-width="3"/>
+    </g>
+
+    <!-- 觀眾配角 (Visitor) -->
+    <g id="char-visitor-1">
+      <path d="M58,215 C58,160 142,160 142,215 L150,270 L50,270 Z" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <circle cx="100" cy="112" r="50" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <path d="M52,100 C54,50 148,50 148,100 C128,82 72,82 52,100 Z" fill="#141414"/>
+      <circle cx="84" cy="114" r="5" fill="#141414"/>
+      <circle cx="116" cy="114" r="5" fill="#141414"/>
+      <path d="M88,134 Q100,142 112,134" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="char-visitor-confused">
+      <path d="M58,215 C58,160 142,160 142,215 L150,270 L50,270 Z" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <circle cx="100" cy="112" r="50" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+      <path d="M52,98 C56,52 146,52 148,98 Z" fill="#141414"/>
+      <path d="M74,104 L92,110" stroke="#141414" stroke-width="4.5"/>
+      <path d="M126,104 L108,110" stroke="#141414" stroke-width="4.5"/>
+      <circle cx="84" cy="118" r="4.5" fill="#141414"/>
+      <circle cx="116" cy="118" r="4.5" fill="#141414"/>
+      <path d="M88,140 Q100,132 112,140" fill="none" stroke="#141414" stroke-width="4.5" fill="none"/>
+      <text x="148" y="88" font-family="Huninn,sans-serif" font-size="48" font-weight="900" fill="#141414">?</text>
+    </g>
+  </defs>
+</svg>
+
+<div id="stage-wrap">
+  <div id="stage">
+
+    <!-- ==================== SLIDE 1: COVER ==================== -->
+    <section class="slide active" id="slide-1" data-title="封面｜2026 桃源美展">
+      <div class="grid" style="grid-template-columns: 1.18fr 0.82fr; gap: 28px; height: 100%;">
+        <!-- Left Masthead -->
+        <div class="panel a" style="--d:0; padding: 48px 52px; display:flex; flex-direction:column; justify-content:space-between;">
+          <svg class="fx-bg" data-fx="rays"></svg>
+          <div class="p-content" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="background:#141414; color:#FFD21F; padding:10px 24px; font-weight:900; font-size:24px; letter-spacing:0.08em; border:4px solid #141414;">
+                2026 桃園市立美術館特別企劃
+              </div>
+              <div style="width:108px; height:108px; border-radius:50%; background:#FFD21F; border:6px solid #141414; box-shadow:5px 5px 0 #141414; display:flex; flex-direction:column; align-items:center; justify-content:center; transform:rotate(10deg);">
+                <span style="font-family:var(--en); font-size:22px; line-height:1;">VOL.</span>
+                <span style="font-family:var(--en); font-size:44px; line-height:0.95;">26</span>
+              </div>
+            </div>
+
+            <div style="margin: 12px 0;">
+              <div class="sfx" style="font-size:42px; transform:rotate(-4deg); margin-bottom:10px;">年度特刊！</div>
+              <h1 style="font-size:158px; font-weight:900; line-height:0.98; letter-spacing:-0.02em; color:#141414; text-shadow:8px 8px 0 #FFD21F;">
+                桃源美展
+              </h1>
+              <div style="display:inline-block; background:#141414; color:#FFFDF8; font-size:32px; font-weight:900; padding:10px 24px; margin-top:22px; letter-spacing:0.06em;">
+                紙本墨黑 × 桃園當代藝術季
+              </div>
+            </div>
+
+            <!-- TOC Box -->
+            <div style="display:flex; gap:18px; align-items:flex-end; justify-content:space-between;">
+              <div style="background:#FFFDF8; border:5px solid #141414; box-shadow:6px 6px 0 #141414; padding:16px 24px; font-size:19px; font-weight:900; line-height:1.65;">
+                <span style="background:#FFD21F; padding:2px 8px; margin-right:8px;">目錄</span>
+                第1話 看展迷惘 · 第2話 走進展廳 · 第3話 三步逛展<br>
+                第5話 閉館危機 · 第6話 數位導覽 · 第7話 觀展數據
+              </div>
+              <div style="font-size:18px; font-weight:900; color:#57534A; background:#F3EFE4; border:3px solid #141414; padding:8px 16px;">
+                ※ 本簡報內容與數據皆為虛構模擬情境
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Slant Key Visual -->
+        <div class="panel slant-l yellow a" style="--d:1; padding:0;">
+          <svg class="fx-bg" data-fx="focus"></svg>
+          <div class="p-content" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:20px;">
+            <div class="bubble shout tail-bl a pop" style="--d:3; position:absolute; top:68px; left:68px; font-size:28px;">
+              歡迎走進<br>下一格畫面！
+            </div>
+            <!-- Framed Artwork Line Art -->
+            <div style="position:absolute; top:190px; right:58px; width:280px; height:320px; background:#FFFDF8; border:8px solid #141414; box-shadow:10px 10px 0 #141414; padding:20px; transform:rotate(4deg);">
+              <svg viewBox="0 0 220 260" width="100%" height="100%">
+                <rect x="0" y="0" width="220" height="260" fill="url(#halftone)"/>
+                <circle cx="110" cy="100" r="56" fill="#FFD21F" stroke="#141414" stroke-width="6"/>
+                <path d="M20,240 L85,120 L140,195 L175,145 L210,240 Z" fill="#141414"/>
+                <path d="M30,60 Q110,10 190,60" fill="none" stroke="#141414" stroke-width="6"/>
+              </svg>
+            </div>
+            <!-- Main Character -->
+            <svg viewBox="0 0 210 280" width="440" height="580" class="char-svg" style="margin-right:40px;">
+              <use href="#char-amo-happy"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: EP 1 PAIN POINTS ==================== -->
+    <section class="slide" id="slide-2" data-title="第 1 話｜看展迷惘">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 1 話</span>
+          <h2 class="slide-title">看展迷惘：為什麼大家走到門口卻轉身？</h2>
+        </div>
+        <span class="cap">桃園展演中心前哨調查（模擬）</span>
+      </div>
+
+      <div class="grid g-3" style="margin-top:8px;">
+        <!-- Pain 1 -->
+        <div class="panel a" style="--d:1; padding:28px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="cap black">痛點 01</span>
+            <h3 style="font-size:32px; font-weight:900; margin:16px 0 8px 0;">看不懂當代作品</h3>
+            <div style="font-family:var(--en); font-size:112px; line-height:0.95; color:#141414; text-shadow:6px 6px 0 #FFD21F;">68%</div>
+            <p style="font-size:20px; font-weight:700; color:#57534A; margin-top:8px;">觀眾表示文字說明太硬核，看完只記得冷氣很冷。</p>
+          </div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+            <div class="bubble tail-r a pop" style="--d:3; font-size:20px;">這幅畫…<br>其實是什麼？</div>
+            <svg viewBox="0 0 200 260" width="185" height="240" class="char-svg"><use href="#char-visitor-confused"/></svg>
+          </div>
+        </div>
+
+        <!-- Pain 2 -->
+        <div class="panel a" style="--d:2; padding:28px; display:flex; flex-direction:column; justify-content:space-between;">
+          <svg class="fx-bg" data-fx="speed"></svg>
+          <div class="p-content" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="cap black">痛點 02</span>
+              <h3 style="font-size:32px; font-weight:900; margin:16px 0 8px 0;">假日排隊太久</h3>
+              <div style="font-family:var(--en); font-size:112px; line-height:0.95; color:#141414; text-shadow:6px 6px 0 #FFD21F;">45<span style="font-family:var(--sans); font-size:40px;">分</span></div>
+              <p style="font-size:20px; font-weight:700; color:#57534A; margin-top:8px;">尖峰時段人流擠在主展廳，動線打結沒地方喘口氣。</p>
+            </div>
+            <div style="text-align:center;">
+              <div class="sfx slam a" style="--d:4; font-size:52px; margin-bottom:10px;">塞爆啦！</div>
+              <svg viewBox="0 0 360 120" width="100%" height="120">
+                <rect x="10" y="30" width="340" height="75" fill="#FFFDF8" stroke="#141414" stroke-width="5"/>
+                <circle cx="60" cy="60" r="18" fill="#141414"/><circle cx="115" cy="60" r="18" fill="#141414"/>
+                <circle cx="170" cy="60" r="18" fill="#FFD21F" stroke="#141414" stroke-width="4"/>
+                <circle cx="225" cy="60" r="18" fill="#141414"/><circle cx="280" cy="60" r="18" fill="#141414"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pain 3 -->
+        <div class="panel yellow a" style="--d:3; padding:28px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="cap white">痛點 03</span>
+            <h3 style="font-size:32px; font-weight:900; margin:16px 0 8px 0;">展期錯過率高</h3>
+            <div style="font-family:var(--en); font-size:112px; line-height:0.95; color:#141414; text-shadow:6px 6px 0 #FFFDF8;">52%</div>
+            <p style="font-size:20px; font-weight:900; color:#141414; margin-top:8px;">滑到展覽訊息時，通常已經閉幕兩天了。</p>
+          </div>
+          <div style="background:#FFFDF8; border:5px solid #141414; box-shadow:6px 6px 0 #141414; padding:18px; text-align:center;">
+            <div style="font-size:26px; font-weight:900;">「啊！昨天剛撤展…」</div>
+            <div style="font-size:18px; font-weight:700; color:#57534A; margin-top:6px;">—— 桃園市民最常說的一句話</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">02 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: EP 2 HIGHLIGHTS ==================== -->
+    <section class="slide" id="slide-3" data-title="第 2 話｜走進展廳">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 2 話</span>
+          <h2 class="slide-title">走進展廳：四大亮點讓藝術「說人話」</h2>
+        </div>
+        <span class="cap">本屆精選 66 件入選與獲獎作品</span>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1.05fr 1.25fr 0.7fr;">
+        <!-- Dialogue Panel -->
+        <div class="panel a" style="--d:1; padding:26px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="bubble tail-bl a pop" style="--d:2; align-self:flex-start;">今年桃源美展<br>到底有什麼不一樣？</div>
+          <div class="bubble yellow tail-br a pop" style="--d:3; align-self:flex-end; margin-top:12px;">我們把策展變成<br>一格一格的漫畫！</div>
+          <div style="display:flex; justify-content:space-around; align-items:flex-end; margin-top:auto;">
+            <svg viewBox="0 0 200 260" width="210" height="270" class="char-svg"><use href="#char-visitor-1"/></svg>
+            <svg viewBox="0 0 200 260" width="210" height="270" class="char-svg"><use href="#char-hua-happy"/></svg>
+          </div>
+        </div>
+
+        <!-- 4 Highlights Grid -->
+        <div class="panel a" style="--d:2; padding:28px; display:grid; grid-template-columns:1fr 1fr; gap:20px; background:#F3EFE4;">
+          <div style="background:#FFFDF8; border:5px solid #141414; box-shadow:5px 5px 0 #141414; padding:22px;">
+            <span class="cap">01</span>
+            <h3 style="font-size:30px; font-weight:900; margin:14px 0 8px;">水墨實驗</h3>
+            <p style="font-size:19px; font-weight:700; color:#57534A;">突破宣紙邊界，結合光影投影展現流動筆韻。</p>
+          </div>
+          <div style="background:#FFFDF8; border:5px solid #141414; box-shadow:5px 5px 0 #141414; padding:22px;">
+            <span class="cap">02</span>
+            <h3 style="font-size:30px; font-weight:900; margin:14px 0 8px;">油畫地景</h3>
+            <p style="font-size:19px; font-weight:700; color:#57534A;">把大漢溪與觀音海岸的色彩濃烈搬上畫布。</p>
+          </div>
+          <div style="background:#FFFDF8; border:5px solid #141414; box-shadow:5px 5px 0 #141414; padding:22px;">
+            <span class="cap">03</span>
+            <h3 style="font-size:30px; font-weight:900; margin:14px 0 8px;">空間裝置</h3>
+            <p style="font-size:19px; font-weight:700; color:#57534A;">能走進去互動的立體畫框，處處都是拍照點。</p>
+          </div>
+          <div style="background:#FFD21F; border:5px solid #141414; box-shadow:5px 5px 0 #141414; padding:22px;">
+            <span class="cap white">04</span>
+            <h3 style="font-size:30px; font-weight:900; margin:14px 0 8px;">市民共創</h3>
+            <p style="font-size:19px; font-weight:900;">現場留下你的分鏡一格，拼成桃園群像牆。</p>
+          </div>
+        </div>
+
+        <!-- Reaction Panel -->
+        <div class="panel yellow a" style="--d:3; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
+          <svg class="fx-bg" data-fx="rays"></svg>
+          <div class="p-content" style="display:flex; flex-direction:column; align-items:center; justify-content:space-between;">
+            <div class="sfx slam a" style="--d:4; font-size:56px; margin-top:20px;">原來如此！</div>
+            <div class="bubble tail-b a pop" style="--d:5; font-size:21px;">這樣看展<br>一點都不無聊！</div>
+            <svg viewBox="0 0 200 260" width="240" height="310" class="char-svg"><use href="#char-amo-wow"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">03 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: EP 3 THREE STEPS ==================== -->
+    <section class="slide" id="slide-4" data-title="第 3 話｜三步逛展">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 3 話</span>
+          <h2 class="slide-title">三步逛展：把美術館變成大型尋寶漫畫</h2>
+        </div>
+        <span class="cap">零門檻體驗動線</span>
+      </div>
+
+      <div class="grid g-3" style="flex:1; margin-bottom:24px;">
+        <div class="panel slant-r a" style="--d:1; padding:36px 40px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-family:var(--en); font-size:96px; line-height:0.9; color:#141414; text-shadow:5px 5px 0 #FFD21F;">STEP 01</div>
+            <h3 style="font-size:38px; font-weight:900; margin:16px 0 12px;">領取分鏡導覽冊</h3>
+            <p style="font-size:22px; font-weight:700; color:#57534A; line-height:1.5;">入館即贈限量紙本手冊，內含四格闖關地圖與彩蛋提示。</p>
+          </div>
+          <div style="background:#FFD21F; border:4px solid #141414; padding:12px 18px; font-weight:900; font-size:20px;">✓ 免費領取 · 每天限量 800 份</div>
+        </div>
+
+        <div class="panel a" style="--d:2; padding:36px 40px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-family:var(--en); font-size:96px; line-height:0.9; color:#141414; text-shadow:5px 5px 0 #FFD21F;">STEP 02</div>
+            <h3 style="font-size:38px; font-weight:900; margin:16px 0 12px;">掃碼聽策展故事</h3>
+            <p style="font-size:22px; font-weight:700; color:#57534A; line-height:1.5;">每件主推作品旁都有 90 秒語音短劇，用對話還原創作現場。</p>
+          </div>
+          <div style="background:#141414; color:#FFD21F; padding:12px 18px; font-weight:900; font-size:20px;">✓ 免裝 App · 手機即掃即聽</div>
+        </div>
+
+        <div class="panel slant-l yellow a" style="--d:3; padding:36px 40px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-family:var(--en); font-size:96px; line-height:0.9; color:#141414; text-shadow:5px 5px 0 #FFFDF8;">STEP 03</div>
+            <h3 style="font-size:38px; font-weight:900; margin:16px 0 12px;">蓋章換限定海報</h3>
+            <p style="font-size:22px; font-weight:900; color:#141414; line-height:1.5;">集滿四色套印章，現場兌換「2026 桃源美展」漫畫風海報。</p>
+          </div>
+          <div style="background:#FFFDF8; border:4px solid #141414; padding:12px 18px; font-weight:900; font-size:20px;">✓ 四色套印 · 帶走專屬紀念</div>
+        </div>
+      </div>
+
+      <!-- Summary Metric Bar -->
+      <div class="panel ink a" style="--d:4; padding:24px 48px; flex:0 0 auto; display:flex; justify-content:space-around; align-items:center;">
+        <div style="text-align:center;">
+          <div style="font-family:var(--en); font-size:58px; color:#FFD21F; line-height:1;">90 秒</div>
+          <div style="font-size:18px; font-weight:700; margin-top:4px;">平均語音故事長度</div>
+        </div>
+        <div style="width:4px; height:64px; background:rgba(255,255,255,0.25);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:var(--en); font-size:58px; color:#FFD21F; line-height:1;">4 色</div>
+          <div style="font-size:18px; font-weight:700; margin-top:4px;">展區限定套印紀念章</div>
+        </div>
+        <div style="width:4px; height:64px; background:rgba(255,255,255,0.25);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:var(--en); font-size:58px; color:#FFD21F; line-height:1;">100%</div>
+          <div style="font-size:18px; font-weight:700; margin-top:4px;">全程免費市民開放</div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">04 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: EP 4 FIRST WIN ==================== -->
+    <section class="slide" id="slide-5" data-title="第 4 話｜驚豔瞬間">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 4 話</span>
+          <h2 class="slide-title">驚豔瞬間：開展首週口碑大爆發</h2>
+        </div>
+        <span class="cap">試營運首週模擬數據</span>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1.15fr 0.85fr;">
+        <!-- Explosion Big Number -->
+        <div class="panel yellow a" style="--d:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px;">
+          <svg class="fx-bg" data-fx="burst"></svg>
+          <div class="p-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+            <span class="cap black" style="font-size:24px; margin-bottom:12px;">平均停留時間</span>
+            <div class="sfx slam a" style="--d:2; font-size:148px; color:#141414; -webkit-text-stroke:10px #FFFDF8;">+185%</div>
+            <div style="font-size:32px; font-weight:900; margin-top:16px; background:#FFFDF8; border:5px solid #141414; box-shadow:6px 6px 0 #141414; padding:12px 28px;">
+              從 22 分鐘 → 突破 63 分鐘！
+            </div>
+            <svg viewBox="0 0 200 260" width="210" height="250" class="char-svg" style="margin-top:16px;"><use href="#char-amo-happy"/></svg>
+          </div>
+        </div>
+
+        <!-- 3 Before / After Cards -->
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <div class="panel a" style="--d:2; flex:1; padding:26px 32px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:#57534A;">社群打卡分享</div>
+              <div style="font-size:34px; font-weight:900; margin-top:6px;">320 則 → <span style="background:#FFD21F; padding:0 10px;">4,800 則</span></div>
+            </div>
+            <div class="sfx" style="font-size:44px;">↑15x</div>
+          </div>
+          <div class="panel a" style="--d:3; flex:1; padding:26px 32px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:#57534A;">親子觀眾佔比</div>
+              <div style="font-size:34px; font-weight:900; margin-top:6px;">14% → <span style="background:#FFD21F; padding:0 10px;">38%</span></div>
+            </div>
+            <div class="sfx" style="font-size:44px;">UP!</div>
+          </div>
+          <div class="panel a" style="--d:4; flex:1; padding:26px 32px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:18px; font-weight:900; color:#57534A;">導覽冊索取率</div>
+              <div style="font-size:34px; font-weight:900; margin-top:6px;">25% → <span style="background:#FFD21F; padding:0 10px;">94%</span></div>
+            </div>
+            <div class="sfx" style="font-size:44px;">秒殺</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">05 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: EP 5 CRISIS (DARK PAGE) ==================== -->
+    <section class="slide dark" id="slide-6" data-title="第 5 話｜閉館危機">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 5 話</span>
+          <h2 class="slide-title" style="color:#FFFDF8;">閉館危機：連續雨天加上尖峰癱瘓</h2>
+        </div>
+        <span class="cap black" style="border-color:#FFD21F;">ALERT｜突發事件</span>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;">
+        <!-- Rain Banner Top Spanning 2 Cols -->
+        <div class="panel a" style="--d:1; grid-column: 1 / 3; padding:28px 40px; display:flex; align-items:center; justify-content:space-between;">
+          <svg class="fx-bg" data-fx="rain"></svg>
+          <div class="p-content" style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:28px;">
+              <svg viewBox="0 0 200 260" width="210" height="260" class="char-svg"><use href="#char-amo-sad"/></svg>
+              <div>
+                <div class="bubble thought tail-l a pop" style="--d:2; font-size:26px;">
+                  糟糕…連續三天大雨<br>平日人流直接腰斬！
+                </div>
+                <div style="margin-top:20px; font-size:22px; color:#D6D3CB; font-weight:700;">
+                  同時，週末下午的預約系統也出現瞬間擁塞警告。
+                </div>
+              </div>
+            </div>
+            <div class="sfx slam a" style="--d:3; font-size:84px; color:#FFD21F; -webkit-text-stroke:8px #141414;">轟隆！</div>
+          </div>
+        </div>
+
+        <!-- Bottom Left: Drop Line Chart SVG -->
+        <div class="panel a" style="--d:2; padding:26px 32px; display:flex; flex-direction:column;">
+          <div style="font-size:24px; font-weight:900; color:#FFD21F; margin-bottom:10px;">平日參觀人流驟降（模擬）</div>
+          <svg viewBox="0 0 760 240" width="100%" height="100%">
+            <line x1="60" y1="200" x2="720" y2="200" stroke="#FFFDF8" stroke-width="4"/>
+            <line x1="60" y1="30" x2="60" y2="200" stroke="#FFFDF8" stroke-width="4"/>
+            <line x1="60" y1="80" x2="720" y2="80" stroke="#57534A" stroke-width="2" stroke-dasharray="10,8"/>
+            <text x="68" y="72" fill="#B8B2A6" font-size="18" font-weight="700">預期基準線</text>
+            <polyline points="80,68 200,56 320,92 440,145 560,178 680,172" fill="none" stroke="#FFD21F" stroke-width="8" stroke-linejoin="round"/>
+            <circle cx="80" cy="68" r="8" fill="#FFFDF8"/>
+            <circle cx="200" cy="56" r="8" fill="#FFFDF8"/>
+            <circle cx="320" cy="92" r="8" fill="#FFD21F"/>
+            <circle cx="440" cy="145" r="8" fill="#FFD21F"/>
+            <circle cx="560" cy="178" r="10" fill="#FFD21F" stroke="#FFFDF8" stroke-width="3"/>
+            <circle cx="680" cy="172" r="8" fill="#FFD21F"/>
+            <text x="515" y="160" fill="#FFD21F" font-size="24" font-weight="900">-48%</text>
+            <text x="65" y="230" fill="#FFFDF8" font-size="18">W1</text>
+            <text x="185" y="230" fill="#FFFDF8" font-size="18">W2</text>
+            <text x="305" y="230" fill="#FFFDF8" font-size="18">雨日1</text>
+            <text x="425" y="230" fill="#FFFDF8" font-size="18">雨日2</text>
+            <text x="545" y="230" fill="#FFFDF8" font-size="18">雨日3</text>
+            <text x="665" y="230" fill="#FFFDF8" font-size="18">週末</text>
+          </svg>
+        </div>
+
+        <!-- Bottom Right: Warning Tape Box -->
+        <div class="panel a" style="--d:3; padding:26px 32px; display:flex; flex-direction:column; justify-content:space-between; background:#FFD21F; color:#141414; border-color:#FFFDF8;">
+          <div style="background:#141414; color:#FFD21F; padding:10px 20px; font-weight:900; font-size:26px; letter-spacing:0.1em; text-align:center;">
+            ⚠ WARNING 緊急應變會議
+          </div>
+          <div style="font-size:28px; font-weight:900; line-height:1.45; margin:12px 0;">
+            1. 平日下午冷清，傍晚下班族群趕不上。<br>
+            2. 假日 14:00 瞬間湧入超過容留上限。
+          </div>
+          <div style="font-size:20px; font-weight:900; border-top:4px solid #141414; padding-top:12px;">
+            「如果不能改變天氣，我們就改變看展的時間與方式！」
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">06 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: EP 6 SOLUTION ==================== -->
+    <section class="slide" id="slide-7" data-title="第 6 話｜數位導覽">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 6 話</span>
+          <h2 class="slide-title">解方啟動：三大數位與分流對策</h2>
+        </div>
+        <span class="cap">危機後 48 小時火速上線</span>
+      </div>
+
+      <div class="grid g-3" style="flex:1; margin-bottom:24px;">
+        <div class="panel a" style="--d:1; padding:32px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="cap black">對策 01</span>
+            <h3 style="font-size:36px; font-weight:900; margin:18px 0 12px;">夜間延長場</h3>
+            <p style="font-size:21px; font-weight:700; color:#57534A; line-height:1.55;">週五、週六延長開館至 21:00，搭配微光導覽與不插電演出。</p>
+          </div>
+          <div style="font-size:24px; font-weight:900; border-left:8px solid #FFD21F; padding-left:14px;">下班後也能優雅看展</div>
+        </div>
+
+        <div class="panel a" style="--d:2; padding:32px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="cap black">對策 02</span>
+            <h3 style="font-size:36px; font-weight:900; margin:18px 0 12px;">AR 分鏡語音</h3>
+            <p style="font-size:21px; font-weight:700; color:#57534A; line-height:1.55;">鏡頭對準畫作立刻彈出漫畫氣泡與創作草圖，雨天在家也能預覽。</p>
+          </div>
+          <div style="font-size:24px; font-weight:900; border-left:8px solid #FFD21F; padding-left:14px;">把展牆延伸到手機裡</div>
+        </div>
+
+        <div class="panel a" style="--d:3; padding:32px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="cap black">對策 03</span>
+            <h3 style="font-size:36px; font-weight:900; margin:18px 0 12px;">線上預訂分流</h3>
+            <p style="font-size:21px; font-weight:700; color:#57534A; line-height:1.55;">每 30 分鐘釋放時段額度，現場即時顯示燈號，告別大排長龍。</p>
+          </div>
+          <div style="font-size:24px; font-weight:900; border-left:8px solid #FFD21F; padding-left:14px;">排隊等待時間縮減 73%</div>
+        </div>
+      </div>
+
+      <!-- Result Reaction Strip -->
+      <div class="panel yellow a" style="--d:4; padding:20px 36px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:24px;">
+          <div class="sfx" style="font-size:52px; color:#141414; -webkit-text-stroke:6px #FFFDF8;">逆轉勝！</div>
+          <div style="font-size:26px; font-weight:900;">夜間場上線兩週全數額滿，AR 線上瀏覽突破 6.2 萬次！</div>
+        </div>
+        <div class="bubble no-tail" style="font-size:20px;">這波操作<br>市民超買單！</div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">07 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: EP 7 DATA ==================== -->
+    <section class="slide" id="slide-8" data-title="第 7 話｜觀展數據">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 7 話</span>
+          <h2 class="slide-title">觀展數據：讓成長曲線自己說話</h2>
+        </div>
+        <span class="cap">※ 模擬統計期間：2026/10–11</span>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1.15fr 0.85fr;">
+        <!-- Left Hand-drawn SVG Bar Chart -->
+        <div class="panel a" style="--d:1; padding:32px; display:flex; flex-direction:column;">
+          <h3 style="font-size:28px; font-weight:900; margin-bottom:12px;">累積觀展人次（單位：萬人次）</h3>
+          <svg viewBox="0 0 820 560" width="100%" height="100%">
+            <line x1="70" y1="480" x2="780" y2="480" stroke="#141414" stroke-width="6"/>
+            <line x1="70" y1="40" x2="70" y2="480" stroke="#141414" stroke-width="6"/>
+            <!-- Baseline Dashed -->
+            <line x1="70" y1="380" x2="780" y2="380" stroke="#57534A" stroke-width="3" stroke-dasharray="10,8"/>
+            <text x="580" y="368" fill="#57534A" font-size="20" font-weight="900">往年基準 1.2 萬</text>
+
+            <!-- Bar 1 -->
+            <rect x="120" y="380" width="110" height="100" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+            <text x="175" y="362" text-anchor="middle" font-size="28" font-weight="900" fill="#141414">1.2</text>
+            <text x="175" y="520" text-anchor="middle" font-size="22" font-weight="900">導入前</text>
+
+            <!-- Bar 2 -->
+            <rect x="290" y="290" width="110" height="190" fill="#FFFDF8" stroke="#141414" stroke-width="6"/>
+            <text x="345" y="272" text-anchor="middle" font-size="28" font-weight="900" fill="#141414">2.3</text>
+            <text x="345" y="520" text-anchor="middle" font-size="22" font-weight="900">第 1 週</text>
+
+            <!-- Bar 3 -->
+            <rect x="460" y="190" width="110" height="290" fill="#FFD21F" stroke="#141414" stroke-width="6"/>
+            <text x="515" y="172" text-anchor="middle" font-size="28" font-weight="900" fill="#141414">3.5</text>
+            <text x="515" y="520" text-anchor="middle" font-size="22" font-weight="900">夜間場後</text>
+
+            <!-- Bar 4 -->
+            <rect x="630" y="80" width="110" height="400" fill="#141414" stroke="#141414" stroke-width="6"/>
+            <rect x="630" y="80" width="110" height="28" fill="#FFD21F" stroke="#141414" stroke-width="4"/>
+            <text x="685" y="62" text-anchor="middle" font-size="34" font-weight="900" fill="#141414">4.8 ★</text>
+            <text x="685" y="520" text-anchor="middle" font-size="22" font-weight="900">閉幕總計</text>
+          </svg>
+        </div>
+
+        <!-- Right 5 Before -> After Cards -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="panel a" style="--d:2; flex:1; padding:16px 26px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:21px; font-weight:900;">總觀展人次</span>
+            <span style="font-size:26px; font-weight:900;">1.2萬 → <mark style="background:#FFD21F; padding:2px 10px;">4.8萬</mark></span>
+          </div>
+          <div class="panel a" style="--d:3; flex:1; padding:16px 26px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:21px; font-weight:900;">假日排隊時間</span>
+            <span style="font-size:26px; font-weight:900;">45分 → <mark style="background:#FFD21F; padding:2px 10px;">12分</mark></span>
+          </div>
+          <div class="panel a" style="--d:4; flex:1; padding:16px 26px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:21px; font-weight:900;">平均停留時間</span>
+            <span style="font-size:26px; font-weight:900;">22分 → <mark style="background:#FFD21F; padding:2px 10px;">63分</mark></span>
+          </div>
+          <div class="panel a" style="--d:5; flex:1; padding:16px 26px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:21px; font-weight:900;">觀眾滿意度</span>
+            <span style="font-size:26px; font-weight:900;">74% → <mark style="background:#FFD21F; padding:2px 10px;">96%</mark></span>
+          </div>
+          <div class="panel yellow a" style="--d:6; flex:1; padding:16px 26px; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:21px; font-weight:900;">二訪意願率</span>
+            <span style="font-size:26px; font-weight:900;">38% → <mark style="background:#FFFDF8; padding:2px 10px; border:3px solid #141414;">89%</mark></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">08 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: EP 8 TESTIMONIALS ==================== -->
+    <section class="slide" id="slide-9" data-title="第 8 話｜觀眾迴響">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 8 話</span>
+          <h2 class="slide-title">觀眾迴響：來自桃園街頭的真實聲音</h2>
+        </div>
+        <span class="cap">※ 模擬問卷摘錄</span>
+      </div>
+
+      <div class="grid g-3" style="grid-template-rows: 1fr 1fr;">
+        <div class="panel a" style="--d:1; padding:22px; display:flex; align-items:center; gap:14px;">
+          <svg viewBox="0 0 200 260" width="110" height="145" class="char-svg" style="flex-shrink:0;"><use href="#char-visitor-1"/></svg>
+          <div>
+            <div class="bubble tail-l no-tail" style="font-size:19px; text-align:left;">「第一次覺得看當代藝術<br>像在追連載漫畫一樣！」</div>
+            <div style="font-size:16px; font-weight:900; color:#57534A; margin-top:8px;">— 中壢區｜大學生 林同學</div>
+          </div>
+        </div>
+
+        <div class="panel yellow a" style="--d:2; padding:22px; display:flex; align-items:center; gap:14px;">
+          <svg viewBox="0 0 200 260" width="110" height="145" class="char-svg" style="flex-shrink:0;"><use href="#char-hua-happy"/></svg>
+          <div>
+            <div class="bubble no-tail" style="font-size:19px; text-align:left;">「小孩為了集滿四色印章<br>竟然主動看完全部展區！」</div>
+            <div style="font-size:16px; font-weight:900; color:#141414; margin-top:8px;">— 桃園區｜家長 陳媽媽</div>
+          </div>
+        </div>
+
+        <div class="panel a" style="--d:3; padding:22px; display:flex; align-items:center; gap:14px;">
+          <svg viewBox="0 0 200 260" width="110" height="145" class="char-svg" style="flex-shrink:0;"><use href="#char-amo-happy"/></svg>
+          <div>
+            <div class="bubble no-tail" style="font-size:19px; text-align:left;">「週五夜間場氣氛太棒，<br>下班後最療癒的去處。」</div>
+            <div style="font-size:16px; font-weight:900; color:#57534A; margin-top:8px;">— 龜山區｜工程師 張先生</div>
+          </div>
+        </div>
+
+        <div class="panel a" style="--d:4; padding:22px; display:flex; align-items:center; gap:14px;">
+          <svg viewBox="0 0 200 260" width="110" height="145" class="char-svg" style="flex-shrink:0;"><use href="#char-amo-wow"/></svg>
+          <div>
+            <div class="bubble yellow no-tail" style="font-size:19px; text-align:left;">「語音短劇 90 秒剛剛好，<br>不會聽到想睡覺！」</div>
+            <div style="font-size:16px; font-weight:900; color:#57534A; margin-top:8px;">— 八德區｜設計師 黃小姐</div>
+          </div>
+        </div>
+
+        <div class="panel a" style="--d:5; padding:22px; display:flex; align-items:center; gap:14px;">
+          <svg viewBox="0 0 200 260" width="110" height="145" class="char-svg" style="flex-shrink:0;"><use href="#char-visitor-1"/></svg>
+          <div>
+            <div class="bubble no-tail" style="font-size:19px; text-align:left;">「線上預約真的超順暢，<br>完全不用站在門口乾等。」</div>
+            <div style="font-size:16px; font-weight:900; color:#57534A; margin-top:8px;">— 平鎮區｜攝影師 吳先生</div>
+          </div>
+        </div>
+
+        <div class="panel yellow a" style="--d:6; padding:22px; display:flex; align-items:center; gap:14px;">
+          <svg viewBox="0 0 200 260" width="110" height="145" class="char-svg" style="flex-shrink:0;"><use href="#char-hua-happy"/></svg>
+          <div>
+            <div class="bubble no-tail" style="font-size:19px; text-align:left;">「期待明年繼續用漫畫視角<br>帶我們認識在地藝術家。」</div>
+            <div style="font-size:16px; font-weight:900; color:#141414; margin-top:8px;">— 大溪區｜教師 李老師</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">09 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: EP 9 TEAM ==================== -->
+    <section class="slide" id="slide-10" data-title="第 9 話｜策展團隊">
+      <div class="slide-head a" style="--d:0;">
+        <div style="display:flex; align-items:center; gap:20px;">
+          <span class="ep-tag">第 9 話</span>
+          <h2 class="slide-title">策展團隊：幕後四大主力角色檔案</h2>
+        </div>
+        <span class="cap">※ 虛構企劃角色設定</span>
+      </div>
+
+      <div class="grid g-4">
+        <div class="panel a" style="--d:1; padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="text-align:center;">
+            <span class="cap black">總策展人</span>
+            <svg viewBox="0 0 200 260" width="190" height="230" class="char-svg" style="margin:10px auto;"><use href="#char-amo-happy"/></svg>
+            <h3 style="font-size:32px; font-weight:900;">阿墨</h3>
+            <p style="font-size:17px; font-weight:700; color:#57534A; margin-top:4px;">必殺技：分鏡敘事重構</p>
+          </div>
+          <div style="font-size:15px; font-weight:900; margin-top:14px;">
+            <div>策展腦洞 <div style="height:12px; background:#E5E0D5; border:3px solid #141414; margin:4px 0 8px;"><div style="width:96%; height:100%; background:#FFD21F;"></div></div></div>
+            <div>熬夜耐力 <div style="height:12px; background:#E5E0D5; border:3px solid #141414; margin:4px 0 0;"><div style="width:88%; height:100%; background:#141414;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="panel a" style="--d:2; padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="text-align:center;">
+            <span class="cap black">展場設計</span>
+            <svg viewBox="0 0 200 260" width="190" height="230" class="char-svg" style="margin:10px auto;"><use href="#char-visitor-1"/></svg>
+            <h3 style="font-size:32px; font-weight:900;">老框</h3>
+            <p style="font-size:17px; font-weight:700; color:#57534A; margin-top:4px;">必殺技：動線瞬間順暢</p>
+          </div>
+          <div style="font-size:15px; font-weight:900; margin-top:14px;">
+            <div>空間美感 <div style="height:12px; background:#E5E0D5; border:3px solid #141414; margin:4px 0 8px;"><div style="width:94%; height:100%; background:#FFD21F;"></div></div></div>
+            <div>木作執行 <div style="height:12px; background:#E5E0D5; border:3px solid #141414; margin:4px 0 0;"><div style="width:90%; height:100%; background:#141414;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="panel yellow a" style="--d:3; padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="text-align:center;">
+            <span class="cap white">數位導覽</span>
+            <svg viewBox="0 0 200 260" width="190" height="230" class="char-svg" style="margin:10px auto;"><use href="#char-hua-happy"/></svg>
+            <h3 style="font-size:32px; font-weight:900;">小畫</h3>
+            <p style="font-size:17px; font-weight:900; color:#141414; margin-top:4px;">必殺技：AR 氣泡召喚</p>
+          </div>
+          <div style="font-size:15px; font-weight:900; margin-top:14px;">
+            <div>互動設計 <div style="height:12px; background:#FFFDF8; border:3px solid #141414; margin:4px 0 8px;"><div style="width:98%; height:100%; background:#141414;"></div></div></div>
+            <div>除錯速度 <div style="height:12px; background:#FFFDF8; border:3px solid #141414; margin:4px 0 0;"><div style="width:92%; height:100%; background:#141414;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="panel a" style="--d:4; padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="text-align:center;">
+            <span class="cap black">志工隊長</span>
+            <svg viewBox="0 0 200 260" width="190" height="230" class="char-svg" style="margin:10px auto;"><use href="#char-amo-wow"/></svg>
+            <h3 style="font-size:32px; font-weight:900;">阿朗</h3>
+            <p style="font-size:17px; font-weight:700; color:#57534A; margin-top:4px;">必殺技：微笑人流分導</p>
+          </div>
+          <div style="font-size:15px; font-weight:900; margin-top:14px;">
+            <div>親和力值 <div style="height:12px; background:#E5E0D5; border:3px solid #141414; margin:4px 0 8px;"><div style="width:100%; height:100%; background:#FFD21F;"></div></div></div>
+            <div>體力條 <div style="height:12px; background:#E5E0D5; border:3px solid #141414; margin:4px 0 0;"><div style="width:95%; height:100%; background:#141414;"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">10 / 11</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: FINALE ==================== -->
+    <section class="slide" id="slide-11" data-title="最終話｜未完待續">
+      <div class="grid" style="grid-template-columns: 1.25fr 0.75fr;">
+        <div class="panel a" style="--d:0; padding:52px 56px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="ep-tag">最終話</span>
+            <h2 style="font-size:96px; font-weight:900; line-height:1.05; margin-top:20px; text-shadow:6px 6px 0 #FFD21F;">
+              未完待續！
+            </h2>
+            <p style="font-size:28px; font-weight:900; color:#57534A; margin-top:14px;">
+              下一格精彩的桃園藝術風景，等你親臨現場翻開。
+            </p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:20px 0;">
+            <div style="background:#F3EFE4; border:4px solid #141414; padding:18px;">
+              <div style="font-size:18px; font-weight:900; color:#57534A;">展覽日期</div>
+              <div style="font-size:24px; font-weight:900; margin-top:4px;">10/17 – 11/15</div>
+            </div>
+            <div style="background:#F3EFE4; border:4px solid #141414; padding:18px;">
+              <div style="font-size:18px; font-weight:900; color:#57534A;">開放時間</div>
+              <div style="font-size:24px; font-weight:900; margin-top:4px;">週二至日 09–17</div>
+            </div>
+            <div style="background:#FFD21F; border:4px solid #141414; padding:18px;">
+              <div style="font-size:18px; font-weight:900;">預約網址（模擬）</div>
+              <div style="font-size:20px; font-weight:900; margin-top:6px;">taoyuan-art2026.tw</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:18px; align-items:center;">
+            <div style="background:#141414; color:#FFD21F; padding:16px 32px; font-size:24px; font-weight:900;">
+              立即預約免費看展 →
+            </div>
+            <div style="font-size:18px; font-weight:900; color:#57534A;">
+              ※ 本簡報內容與數據皆為虛構模擬情境
+            </div>
+          </div>
+        </div>
+
+        <div class="panel yellow a" style="--d:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:32px;">
+          <svg class="fx-bg" data-fx="rays"></svg>
+          <div class="p-content" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end;">
+            <div style="position:absolute; top:36px; right:36px; width:136px; height:136px; border:8px solid #141414; background:#FFFDF8; color:#141414; display:flex; align-items:center; justify-content:center; font-family:var(--fx); font-size:84px; font-weight:900; transform:rotate(-12deg); box-shadow:6px 6px 0 #141414;">
+              完
+            </div>
+            <div class="bubble shout tail-b a pop" style="--d:2; font-size:28px; margin-bottom:24px;">
+              我們展廳見啦！
+            </div>
+            <svg viewBox="0 0 200 260" width="380" height="460" class="char-svg"><use href="#char-amo-happy"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>2026 桃源美展｜漫畫分鏡簡報</span>
+        <span class="page-num">11 / 11</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Compact HUD Bar -->
+<div id="hud">
+  <button id="btn-prev" title="上一頁 (←)">← 上一頁</button>
+  <span class="hud-count" id="hud-count">1 / 11</span>
+  <button id="btn-next" title="下一頁 (→ / Space)">下一頁 →</button>
+  <button id="btn-ov" title="總覽 (O)">總覽 O</button>
+  <button id="btn-notes" title="講稿 (S)">講稿 S</button>
+  <button id="btn-fs" title="全螢幕 (F)">全螢幕 F</button>
+  <button id="btn-print" title="列印 / PDF (Ctrl+P)">PDF</button>
+</div>
+
+<!-- Overview Grid Modal -->
+<div id="overview">
+  <div class="ov-head">
+    <h2>簡報分鏡總覽（按 O 或 Esc 關閉）</h2>
+    <button class="ov-close" id="ov-close">關閉</button>
+  </div>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<!-- Speaker Notes Drawer -->
+<aside id="notes-drawer">
+  <div class="nd-head">
+    <h3 id="nd-title">講稿｜第 1 頁</h3>
+    <button class="ov-close" id="nd-close" style="padding:4px 12px;font-size:14px;">關閉</button>
+  </div>
+  <div class="nd-body" id="nd-body"></div>
+</aside>
+
+<!-- Embedded Speaker Notes (11 Slides) -->
+<script type="application/json" id="deck-notes">
+[
+  "各位好！今天帶來的是「2026 桃源美展」漫畫分鏡風互動簡報。【停頓】請先留意封面右下角的註記：本簡報的所有內容、角色與數據皆為虛構模擬情境。【操作】按右方向鍵或空白鍵翻到下一頁。",
+  "第一話我們從觀眾的真實痛點切入。根據模擬調查，68% 的觀眾覺得說明文字太硬核，假日排隊動輒 45 分鐘，更有 52% 的人看到消息時展覽已經閉幕了。【停頓】這些問題決定了我們必須徹底改變策展的溝通方式。",
+  "第二話來到展廳現場！我們把桃源美展四大亮點——水墨實驗、油畫地景、空間裝置與市民共創——重新翻譯成「漫畫分鏡」，讓每一位走進來的市民都能輕鬆讀懂藝術。",
+  "第三話是「三步逛展」體驗流程：領取分鏡導覽冊、掃碼聽 90 秒策展故事、最後蓋滿四色印章換限定海報。【操作】引導觀眾看底部的三個總結指標。",
+  "第四話見證首次成果！試營運第一週，觀眾平均停留時間暴增 185%，從原本 22 分鐘拉長到 63 分鐘，社群打卡也翻了 15 倍。",
+  "第五話是轉折與危機，我們特別切換成暗色雨線分鏡。【停頓】連續大雨加上週末尖峰擁塞，讓平日人流驟降 48%。這逼著團隊立刻啟動緊急應變會議。",
+  "第六話是我們的三大解方：週五週六夜間延長場、免裝 App 的 AR 分鏡語音，以及線上 30 分鐘分流預約。上線後排隊時間縮減了 73%。",
+  "第七話用最直覺的手繪風長條圖檢視整體成果。總觀展人次從基準 1.2 萬一路成長到 4.8 萬，右側五張對比卡也呈現滿意度與二訪意願的全面躍升。",
+  "第八話蒐集了六位不同族群觀眾的短評對白，從大學生、親子家庭到下班上班族，大家都給予非常溫暖的回饋。",
+  "第九話要介紹幕後四位主角角色檔案：總策展人阿墨、展場設計老框、數位導覽小畫與志工隊長阿朗，沒有他們的默契配合就沒有這場展覽。",
+  "最終話，未完待續！【停頓】感謝大家的聆聽，模擬預約日期為 10 月 17 日至 11 月 15 日，我們展廳見！"
+]
+</script>
+
+<script>
+(function() {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const hudCount = document.getElementById('hud-count');
+  const overview = document.getElementById('overview');
+  const ovGrid = document.getElementById('ov-grid');
+  const notesDrawer = document.getElementById('notes-drawer');
+  const ndTitle = document.getElementById('nd-title');
+  const ndBody = document.getElementById('nd-body');
+  const notes = JSON.parse(document.getElementById('deck-notes').textContent);
+
+  /* Responsive 1920x1080 Scaling */
+  function resizeStage() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+  window.addEventListener('resize', resizeStage);
+  resizeStage();
+
+  /* Dynamic Comic SVG Effect Lines Generator */
+  function renderFx(svg) {
+    const type = svg.dataset.fx;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.setAttribute('viewBox', '0 0 1000 1000');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    svg.innerHTML = '';
+
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      svg.appendChild(el);
+    };
+
+    if (type === 'focus') {
+      const cx = 500, cy = 500;
+      for (let i = 0; i < 42; i++) {
+        const a = (i / 42) * Math.PI * 2;
+        const r1 = 220 + (i % 3) * 45;
+        const r2 = 760;
+        const w = 0.03 + (i % 2) * 0.015;
+        const p = `${cx + Math.cos(a) * r1},${cy + Math.sin(a) * r1} ${cx + Math.cos(a - w) * r2},${cy + Math.sin(a - w) * r2} ${cx + Math.cos(a + w) * r2},${cy + Math.sin(a + w) * r2}`;
+        add('polygon', { points: p, fill: '#141414', opacity: '0.16' });
+      }
+    } else if (type === 'rays') {
+      const cx = 500, cy = 500;
+      for (let i = 0; i < 18; i++) {
+        const a1 = (i / 18) * Math.PI * 2;
+        const a2 = a1 + Math.PI / 36;
+        const p = `${cx},${cy} ${cx + Math.cos(a1) * 900},${cy + Math.sin(a1) * 900} ${cx + Math.cos(a2) * 900},${cy + Math.sin(a2) * 900}`;
+        add('polygon', { points: p, fill: '#141414', opacity: '0.06' });
+      }
+    } else if (type === 'speed') {
+      for (let i = 0; i < 24; i++) {
+        const y = i * 42 + (i % 3) * 8;
+        add('line', { x1: 0, y1: y, x2: 1000, y2: y + 40, stroke: '#141414', 'stroke-width': (i % 3 === 0 ? 5 : 2), opacity: '0.15' });
+      }
+    } else if (type === 'rain') {
+      for (let i = 0; i < 36; i++) {
+        const x = (i * 38) % 1000;
+        const y = (i * 73) % 800;
+        add('line', { x1: x, y1: y, x2: x - 48, y2: y + 260, stroke: '#FFD21F', 'stroke-width': (i % 2 === 0 ? 3 : 1.5), opacity: '0.32' });
+      }
+    } else if (type === 'burst') {
+      const cx = 500, cy = 500;
+      let pts = '';
+      const spikes = 22;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? 480 : 350;
+        const a = (i / (spikes * 2)) * Math.PI * 2;
+        pts += `${cx + Math.cos(a) * r},${cy + Math.sin(a) * r} `;
+      }
+      add('polygon', { points: pts.trim(), fill: '#FFFDF8', stroke: '#141414', 'stroke-width': '10' });
+    }
+  }
+  document.querySelectorAll('svg[data-fx]').forEach(renderFx);
+
+  /* Slide Navigation */
+  function showSlide(idx) {
+    current = (idx + total) % total;
+    slides.forEach((s, i) => {
+      if (i === current) {
+        s.classList.remove('active');
+        void s.offsetWidth; // trigger animation reflow
+        s.classList.add('active');
+      } else {
+        s.classList.remove('active');
+      }
+    });
+    hudCount.textContent = `${current + 1} / ${total}`;
+    ndTitle.textContent = `講稿｜${slides[current].dataset.title}`;
+    ndBody.textContent = notes[current] || '（本頁無額外講稿）';
+    updateOverviewCurrent();
+  }
+
+  /* Overview Grid */
+  slides.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'ov-card';
+    card.innerHTML = `<span class="ov-num">${String(i + 1).padStart(2, '0')}</span><div class="ov-title">${s.dataset.title}</div><div class="ov-sub">點擊跳轉至本頁</div>`;
+    card.addEventListener('click', () => {
+      showSlide(i);
+      overview.classList.remove('open');
+    });
+    ovGrid.appendChild(card);
+  });
+  function updateOverviewCurrent() {
+    Array.from(ovGrid.children).forEach((c, i) => c.classList.toggle('current', i === current));
+  }
+
+  /* Buttons */
+  document.getElementById('btn-prev').addEventListener('click', (e) => { e.stopPropagation(); showSlide(current - 1); });
+  document.getElementById('btn-next').addEventListener('click', (e) => { e.stopPropagation(); showSlide(current + 1); });
+  document.getElementById('btn-ov').addEventListener('click', (e) => { e.stopPropagation(); overview.classList.toggle('open'); });
+  document.getElementById('ov-close').addEventListener('click', () => overview.classList.remove('open'));
+  document.getElementById('btn-notes').addEventListener('click', (e) => { e.stopPropagation(); notesDrawer.classList.toggle('open'); });
+  document.getElementById('nd-close').addEventListener('click', () => notesDrawer.classList.remove('open'));
+  document.getElementById('btn-print').addEventListener('click', (e) => { e.stopPropagation(); window.print(); });
+  document.getElementById('btn-fs').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  });
+
+  /* Click to advance */
+  stage.addEventListener('click', () => showSlide(current + 1));
+
+  /* Keyboard */
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      overview.classList.remove('open');
+      notesDrawer.classList.remove('open');
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); showSlide(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); showSlide(current - 1);
+    } else if (e.key.toLowerCase() === 'o') {
+      overview.classList.toggle('open');
+    } else if (e.key.toLowerCase() === 's') {
+      notesDrawer.classList.toggle('open');
+    } else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  /* Wheel throttle */
+  let wheelLock = false;
+  window.addEventListener('wheel', (e) => {
+    if (overview.classList.contains('open') || notesDrawer.classList.contains('open')) return;
+    if (wheelLock) return;
+    if (Math.abs(e.deltaY) < 25) return;
+    wheelLock = true;
+    showSlide(current + (e.deltaY > 0 ? 1 : -1));
+    setTimeout(() => { wheelLock = false; }, 380);
+  }, { passive: true });
+
+  /* Touch swipe */
+  let touchX = 0;
+  window.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 60) showSlide(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  showSlide(0);
+})();
+</script>
+</body>
+</html>
