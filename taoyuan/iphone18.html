@@ -919,6 +919,403 @@ html, body {
   #deck-stage { transform: none !important; width: 1920px; height: auto; box-shadow: none; }
   .slide { position: relative; display: block !important; width: 1920px; height: 1080px; page-break-after: always; break-after: page; }
 }
+
+/* =========================================================
+   RESPONSIVE DUAL-MODE (DESKTOP 1920x1080 + MOBILE/TABLET)
+   ========================================================= */
+#mobile-menu-drawer {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  z-index: 450;
+  background: rgba(6, 28, 56, 0.98);
+  border: 1.5px solid var(--accent);
+  padding: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+#mobile-menu-drawer.open { display: flex; }
+#mobile-menu-drawer button {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  background: rgba(134, 217, 255, 0.08);
+  border: 1px solid var(--ink-36);
+  color: var(--ink);
+  font-family: var(--font-zh);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#mobile-menu-drawer button:active,
+#mobile-menu-drawer button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(134, 217, 255, 0.18);
+}
+#btn-hamburger { display: none; }
+
+/* Fluid Mobile & Tablet Responsive Mode */
+body.mobile-mode,
+body.mobile-mode html {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100%;
+  user-select: text;
+  -webkit-overflow-scrolling: touch;
+}
+html.mobile-html {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+  min-height: 100%;
+}
+body.mobile-mode #stage-root {
+  position: static;
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--bg-deep);
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+body.mobile-mode #deck-stage {
+  width: 100%;
+  height: auto;
+  min-height: calc(100dvh - 74px);
+  transform: none !important;
+  box-shadow: none;
+  overflow: visible;
+  background-size: 100% 100%, 100% 100%, 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  background-position: 0 0;
+}
+body.mobile-mode .slide {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: calc(100dvh - 74px);
+  padding: 18px 16px 26px 16px;
+}
+body.mobile-mode .bp-outer-frame {
+  inset: 6px;
+  border-width: 1px;
+}
+body.mobile-mode .bp-inner-frame {
+  inset: 4px;
+  border-width: 1px;
+  border-color: var(--ink-36);
+}
+body.mobile-mode .bp-zones-top,
+body.mobile-mode .bp-zones-bottom,
+body.mobile-mode .bp-zones-left,
+body.mobile-mode .bp-zones-right,
+body.mobile-mode .bp-tick {
+  display: none;
+}
+
+/* Header, Content, Footer flow naturally on mobile */
+body.mobile-mode .slide-header,
+body.mobile-mode .content-area,
+body.mobile-mode .slide-footer,
+body.mobile-mode .cover-grid {
+  position: static;
+  top: auto; left: auto; right: auto; bottom: auto;
+  width: 100%;
+  height: auto;
+}
+body.mobile-mode .slide-header {
+  margin-bottom: 18px;
+}
+body.mobile-mode .header-top-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.mobile-mode .sheet-badge {
+  font-size: 13px;
+  padding: 3px 9px;
+}
+body.mobile-mode .eng-subtitle {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+body.mobile-mode .zh-title {
+  font-size: clamp(24px, 6.2vw, 34px);
+  line-height: 1.24;
+  margin-top: 4px;
+}
+body.mobile-mode .takeaway {
+  font-size: clamp(15px, 4vw, 18px);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+/* Stacked responsive grids */
+body.mobile-mode .cover-grid,
+body.mobile-mode .grid-2-asym,
+body.mobile-mode .grid-2-even,
+body.mobile-mode .grid-bom,
+body.mobile-mode .rf-top,
+body.mobile-mode .rf-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: auto;
+}
+body.mobile-mode .panel-col {
+  width: 100%;
+  flex: none;
+}
+
+/* Cover mobile layout */
+body.mobile-mode .cover-title {
+  font-size: clamp(28px, 7.5vw, 42px);
+  margin-top: 12px;
+}
+body.mobile-mode .cover-eng {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+body.mobile-mode .cover-desc {
+  font-size: 16px;
+  margin-top: 12px;
+}
+body.mobile-mode .cover-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+body.mobile-mode .ckpi {
+  padding: 12px;
+}
+body.mobile-mode .ckpi-val {
+  font-size: clamp(20px, 5.2vw, 26px);
+}
+body.mobile-mode .ckpi-lbl {
+  font-size: 14px;
+}
+body.mobile-mode .cover-tech-notes ul {
+  font-size: 14px;
+}
+body.mobile-mode .cover-wireframe-box {
+  margin-bottom: 14px;
+  padding: 10px;
+}
+body.mobile-mode .ctb-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.mobile-mode .ctb-cell.wide {
+  grid-column: span 2;
+}
+body.mobile-mode .ctb-cell strong {
+  font-size: 14px;
+}
+
+/* Gauges & Specs */
+body.mobile-mode .gc-head {
+  flex-direction: column;
+  gap: 4px;
+}
+body.mobile-mode .gc-name { font-size: 15px; }
+body.mobile-mode .gc-val { font-size: 20px; }
+body.mobile-mode .spec-grid-2 {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  body.mobile-mode .spec-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+body.mobile-mode .spec-box { padding: 14px; }
+body.mobile-mode .sb-v { font-size: 18px; }
+body.mobile-mode .sb-sub { font-size: 14px; }
+
+/* Tables: horizontally scrollable cleanly without crushing columns */
+body.mobile-mode .table-scroll-wrap,
+body.mobile-mode .bom-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--ink-36);
+}
+body.mobile-mode .bp-table {
+  min-width: 540px;
+  font-size: 14px;
+  border: none;
+}
+body.mobile-mode .bp-table th,
+body.mobile-mode .bp-table td {
+  padding: 9px 8px;
+  font-size: 14px;
+}
+
+/* Slide 4 Exploded View on Mobile */
+body.mobile-mode .exploded-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex: none;
+}
+body.mobile-mode .bom-pin {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  border-width: 1.5px;
+}
+body.mobile-mode .exploded-hud {
+  position: static;
+  margin-top: 8px;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+}
+body.mobile-mode .exploded-stage .exploded-hud {
+  display: none;
+}
+.mobile-bom-hud {
+  display: none;
+}
+body.mobile-mode .mobile-bom-hud {
+  display: block;
+  margin-top: 8px;
+  background: rgba(6, 28, 56, 0.92);
+  border: 1px solid var(--accent);
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* Slide 5, 6, 7, 8 SVGs & Boxes */
+body.mobile-mode .hm-v { font-size: 34px; }
+body.mobile-mode .hm-sub { font-size: 15px; }
+body.mobile-mode .svg-frame,
+body.mobile-mode .chart-box,
+body.mobile-mode .arch-wrap {
+  padding: 8px;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  display: block;
+}
+body.mobile-mode .arch-wrap svg {
+  min-width: 720px;
+  height: auto;
+}
+body.mobile-mode .resolution-box { padding: 14px; }
+body.mobile-mode .res-v { font-size: 15px; }
+body.mobile-mode .signoff-box {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 14px;
+}
+body.mobile-mode .so-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.mobile-mode .stamp-box {
+  align-self: center;
+  margin-top: 6px;
+}
+
+/* Footer & Title Block on Mobile */
+body.mobile-mode .slide-footer {
+  margin-top: 20px;
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+body.mobile-mode .footer-note {
+  font-size: 13px;
+  padding-bottom: 0;
+}
+body.mobile-mode .title-block {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.mobile-mode .tb-cell {
+  border-bottom: 1px solid var(--ink-36);
+}
+body.mobile-mode .tb-v { font-size: 14px; }
+
+/* Mobile Fixed Bottom Bar (Always visible, large touch targets, Hamburger menu) */
+body.mobile-mode #toolbar {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  opacity: 1;
+  justify-content: space-between;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-top: 1.5px solid var(--accent);
+  background: rgba(6, 28, 56, 0.97);
+}
+body.mobile-mode #toolbar button {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+body.mobile-mode #btn-overview,
+body.mobile-mode #btn-notes,
+body.mobile-mode #btn-laser,
+body.mobile-mode #btn-draw,
+body.mobile-mode #btn-clear,
+body.mobile-mode #btn-theme,
+body.mobile-mode #btn-help {
+  display: none;
+}
+body.mobile-mode #btn-hamburger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+body.mobile-mode #page-indicator {
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Mobile Modals & Notes Drawer */
+body.mobile-mode #overview-modal,
+body.mobile-mode #help-modal {
+  padding: 20px 16px 88px 16px;
+}
+body.mobile-mode .modal-head h2 { font-size: 19px; }
+body.mobile-mode #overview-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+body.mobile-mode .help-grid {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+body.mobile-mode #notes-drawer {
+  left: 10px;
+  right: 10px;
+  transform: none;
+  width: auto;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 14px;
+}
+body.mobile-mode #notes-text { font-size: 15px; }
+body.mobile-mode #draw-canvas { display: none; }
+
 </style>
 </head>
 <body data-theme="prussian">
@@ -1158,7 +1555,7 @@ html, body {
     </div>
     <div class="panel-col">
       <div class="sec-label">工程需求追溯矩陣 / TRACEABILITY MATRIX</div>
-      <table class="bp-table a" style="--a:fade;--d:0.20s">
+      <div class="table-scroll-wrap" data-noclick><table class="bp-table a" style="--a:fade;--d:0.20s">
         <thead>
           <tr>
             <th style="width:11%">編號</th>
@@ -1178,7 +1575,7 @@ html, body {
           <tr><td class="mono">REQ-07</td><td>NAND 儲存維修性</td><td>主板外側可及</td><td class="mono c-warn">封入雙層主板夾層</td><td class="st-warn">▲ 關注</td></tr>
           <tr><td class="mono">REQ-08</td><td>開蓋螢幕邊框完整性</td><td>無明顯斷裂</td><td class="mono c-err">3/4 樣機塑膠框開裂</td><td class="st-err">× 整改</td></tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
   </div>
 </section>
@@ -1427,11 +1824,12 @@ html, body {
         </div>
         <div class="exploded-hud" id="bom-hud">懸停編號 01–10 檢視元件工程備註</div>
       </div>
+      <div class="mobile-bom-hud" id="mobile-bom-hud">點選上方編號 01–10 或下方列表檢視元件工程備註</div>
     </div>
     <div class="panel-col">
       <div class="sec-label">10 大核心模組清單 / BILL OF MATERIALS</div>
       <div class="bom-table-wrap a" style="--a:slide;--d:0.18s">
-        <table class="bp-table bp-table-compact" id="bom-table">
+        <div class="table-scroll-wrap" data-noclick><table class="bp-table bp-table-compact" id="bom-table">
           <thead>
             <tr>
               <th style="width:9%">項次</th>
@@ -1519,7 +1917,7 @@ html, body {
               <td colspan="2" class="mono c-accent" style="text-align:right">EU 拆解深度 2.75｜iFixit 7/10</td>
             </tr>
           </tfoot>
-        </table>
+        </table></div>
       </div>
     </div>
   </div>
@@ -1577,7 +1975,7 @@ html, body {
         <div class="hm-sub">四組物理檔位：f/1.48、f/1.8、f/2.8、f/4.0（磁力驅動 6 片葉片）</div>
       </div>
       <div class="sec-label" style="margin-top:16px">光學與封裝架構比較 / PARAMETER COMPARISON</div>
-      <table class="bp-table a" style="--a:fade;--d:0.20s">
+      <div class="table-scroll-wrap" data-noclick><table class="bp-table a" style="--a:fade;--d:0.20s">
         <thead>
           <tr>
             <th style="width:34%">關鍵參數</th>
@@ -1592,7 +1990,7 @@ html, body {
           <tr><td>主板散熱位置</td><td>三明治夾層內</td><td class="mono c-ok">外移主板外側直貼 VC</td></tr>
           <tr><td>模組單獨可修性</td><td>整組相機更換</td><td class="mono c-warn">葉片不可單修 (整組替換)</td></tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
     <div class="panel-col">
       <div class="sec-label">高負載持續效能維持率雙曲線圖 / SUSTAINED PERFORMANCE (0–30 MIN)</div>
@@ -1772,7 +2170,7 @@ html, body {
       </div>
       <div class="panel-col">
         <div class="sec-label">風險登記與待辦責任表 / RISK REGISTER &amp; ACTIONS</div>
-        <table class="bp-table bp-table-compact a" style="--a:slide;--d:0.18s" id="risk-table">
+        <div class="table-scroll-wrap" data-noclick><table class="bp-table bp-table-compact a" style="--a:slide;--d:0.18s" id="risk-table">
           <thead>
             <tr>
               <th style="width:9%">編號</th>
@@ -1812,7 +2210,7 @@ html, body {
       </tr>
     
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
     <div class="rf-bottom a" style="--a:fade;--d:0.26s">
@@ -1855,7 +2253,16 @@ html, body {
   <button type="button" id="btn-theme" title="切換藍圖配色 (E)">換色 E</button>
   <button type="button" id="btn-fs" title="全螢幕 (F)">全螢幕 F</button>
   <button type="button" id="btn-help" title="快捷鍵說明 (?)">?</button>
+  <button type="button" id="btn-hamburger" title="開啟功能選單">☰ 選單</button>
 </nav>
+
+<div id="mobile-menu-drawer" data-noclick aria-label="手機功能選單">
+  <button type="button" data-mact="overview"><span>📑 簡報總覽 (共 8 頁)</span><span class="mono c-accent">O</span></button>
+  <button type="button" data-mact="notes"><span>🎙️ 口語講稿抽屜</span><span class="mono c-accent">S</span></button>
+  <button type="button" data-mact="theme"><span>🎨 切換藍圖配色</span><span class="mono c-accent">E</span></button>
+  <button type="button" data-mact="fs"><span>⛶ 切換全螢幕模式</span><span class="mono c-accent">F</span></button>
+  <button type="button" data-mact="help"><span>❓ 快捷鍵與操作說明</span><span class="mono c-accent">?</span></button>
+</div>
 
 <aside id="notes-drawer" data-noclick>
   <div class="nd-head">
@@ -1935,14 +2342,27 @@ html, body {
   const themes = ['prussian', 'deep-cyan', 'slate'];
   let themeIdx = 0;
 
-  // Proportional 1920x1080 scaling
+  // Responsive Dual-Mode: Desktop 1920x1080 proportional stage vs Mobile/Tablet fluid layout
+  let isMobile = false;
   function fitStage() {
-    const sw = window.innerWidth / 1920;
-    const sh = window.innerHeight / 1080;
-    const scale = Math.min(sw, sh);
-    stage.style.transform = 'scale(' + scale + ')';
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    isMobile = (w <= 1024) || (h > w && w < 1200);
+    document.body.classList.toggle('mobile-mode', isMobile);
+    document.documentElement.classList.toggle('mobile-html', isMobile);
+    if (isMobile) {
+      stage.style.transform = 'none';
+    } else {
+      const sw = w / 1920;
+      const sh = h / 1080;
+      const scale = Math.min(sw, sh);
+      stage.style.transform = 'scale(' + scale + ')';
+      const mDrawer = document.getElementById('mobile-menu-drawer');
+      if (mDrawer) mDrawer.classList.remove('open');
+    }
   }
   window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
   fitStage();
 
   // Clamped Tooltip helper (Never clips right or bottom edge)
@@ -1976,6 +2396,9 @@ html, body {
     clearDrawing();
     hideTooltip();
     updateOverviewActive();
+    const mDrawer = document.getElementById('mobile-menu-drawer');
+    if (mDrawer) mDrawer.classList.remove('open');
+    if (isMobile) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function buildOverview() {
@@ -2056,18 +2479,50 @@ html, body {
     document.body.setAttribute('data-theme', themes[themeIdx]);
   });
 
-  // Click to advance (respects data-noclick)
+  // Mobile Hamburger Menu & Page Indicator quick overview
+  const mMenuDrawer = document.getElementById('mobile-menu-drawer');
+  const btnHamburger = document.getElementById('btn-hamburger');
+  if (btnHamburger && mMenuDrawer) {
+    btnHamburger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mMenuDrawer.classList.toggle('open');
+    });
+    mMenuDrawer.querySelectorAll('button[data-mact]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.mact;
+        mMenuDrawer.classList.remove('open');
+        if (act === 'overview') overviewModal.classList.toggle('open');
+        else if (act === 'notes') notesDrawer.classList.toggle('open');
+        else if (act === 'theme') document.getElementById('btn-theme').click();
+        else if (act === 'fs') document.getElementById('btn-fs').click();
+        else if (act === 'help') helpModal.classList.toggle('open');
+      });
+    });
+  }
+  pageInd.addEventListener('click', () => {
+    if (isMobile) overviewModal.classList.toggle('open');
+  });
+
+  // Click to advance on Desktop only (Mobile uses buttons & horizontal swipe so tapping content never accidentally flips)
   stage.addEventListener('click', (e) => {
-    if (drawOn || e.target.closest('[data-noclick]')) return;
+    if (isMobile || drawOn || e.target.closest('[data-noclick]')) return;
     goTo(current + 1);
   });
 
-  // Touch swipe
-  let touchStartX = 0;
-  stage.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+  // Smart Touch Swipe (does not interfere with vertical scroll or horizontal table/diagram scrolling)
+  let touchStartX = 0, touchStartY = 0, touchIgnore = false;
+  stage.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+    touchIgnore = !!e.target.closest('.table-scroll-wrap, .bom-table-wrap, .arch-wrap, .exploded-stage');
+  }, { passive: true });
   stage.addEventListener('touchend', (e) => {
+    if (touchIgnore) return;
     const dx = e.changedTouches[0].screenX - touchStartX;
-    if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      goTo(dx < 0 ? current + 1 : current - 1);
+    }
   }, { passive: true });
 
   // Keyboard shortcuts
@@ -2111,14 +2566,18 @@ html, body {
   // ===== SLIDE 4: Interactive Exploded BOM Sync =====
   const bomData = [{"id": "01", "name": "螢幕總成 (6.3\" OLED)", "spec": "2622×1206 / 超瓷晶盾 2", "status": "warn", "note": "拆解開蓋時塑膠邊框易斷裂 (3/4 樣機)", "x": 20.5, "y": 46.0}, {"id": "02", "name": "前置相機與螢幕下 Face ID", "spec": "18MP + 螢幕下紅外線感測", "status": "ok", "note": "紅外線移至螢幕下方，動態島縮小", "x": 27.5, "y": 29.0}, {"id": "03", "name": "鋁合金一體成型中框", "spec": "150.0×71.9×8.75 mm / IP68", "status": "ok", "note": "高剛性結構與散熱擴散基底", "x": 33.0, "y": 48.0}, {"id": "04", "name": "A20 Pro 雙層主機板", "spec": "SoC 外置並排 + NAND 內層", "status": "warn", "note": "導熱佳但 NAND 夾層資料救援門檻高", "x": 40.5, "y": 50.0}, {"id": "05", "name": "3× VC 均熱板散熱系統", "spec": "面積為前代 3 倍 / 去離子水", "status": "ok", "note": "零距離貼合 A20 Pro，持續效能 +40%", "x": 47.5, "y": 52.0}, {"id": "06", "name": "電控易拆電池與金屬托盤", "spec": "4,288 mAh (16.76 Wh) / 13 螺絲", "status": "ok", "note": "12V 通電 90 秒解膠，更換便利", "x": 52.5, "y": 58.0}, {"id": "07", "name": "48MP 可變光圈三鏡頭", "spec": "f/1.48–4.0 四檔 6 片葉片", "status": "warn", "note": "精密模組化，光圈葉片不可單獨修復", "x": 58.5, "y": 48.0}, {"id": "08", "name": "Taptic Engine 與 USB-C", "spec": "USB 3 (10 Gb/s) / 60W 有線", "status": "ok", "note": "底部獨立模組，支援反向供電", "x": 55.0, "y": 75.0}, {"id": "09", "name": "MagSafe 與 Qi2 線圈", "spec": "最高 25W 無線充電磁吸陣列", "status": "ok", "note": "整合於背蓋內側，維修拆卸簡便", "x": 65.5, "y": 65.0}, {"id": "10", "name": "超瓷晶盾玻璃背蓋總成", "spec": "抗刮霧面玻璃 / 獨立可拆", "status": "ok", "note": "背蓋可獨立拆卸，歐盟維修分 3.14", "x": 73.5, "y": 64.0}];
   const bomHud = document.getElementById('bom-hud');
+  const mobileBomHud = document.getElementById('mobile-bom-hud');
   function highlightBom(id) {
     document.querySelectorAll('.bom-pin, .bom-row').forEach(el => el.classList.toggle('hl', el.dataset.bom === id));
     const item = bomData.find(d => d.id === id);
-    if (item && bomHud) {
-      bomHud.innerHTML = '<strong class="c-accent">[' + item.id + '] ' + item.name + '</strong> — ' + item.spec + '｜' + item.note;
+    if (item) {
+      const msg = '<strong class="c-accent">[' + item.id + '] ' + item.name + '</strong> — ' + item.spec + '｜' + item.note;
+      if (bomHud) bomHud.innerHTML = msg;
+      if (mobileBomHud) mobileBomHud.innerHTML = msg;
     }
   }
   function clearBom() {
+    if (isMobile) return;
     document.querySelectorAll('.bom-pin, .bom-row').forEach(el => el.classList.remove('hl'));
     if (bomHud) bomHud.textContent = '懸停編號 01–10 檢視元件工程備註';
   }
